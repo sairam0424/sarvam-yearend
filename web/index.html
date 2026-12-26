@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Say after me</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <h1>Say after me</h1>
+    <p class="lead">Talk about your day in Hindi, Tamil, Telugu, Bengali or seven more languages. Get four short lines, hear each one, and say it back.</p>
+
+    <div class="controls">
+      <button id="record" class="record" type="button">Start talking</button>
+      <span id="clock" class="clock" hidden></span>
+      <label class="language">Lines in
+        <select id="language">
+          <option value="auto">the language I speak</option>
+          <option value="hi-IN" data-name="Hindi">हिन्दी (Hindi)</option>
+          <option value="en-IN" data-name="English">English</option>
+          <option value="bn-IN" data-name="Bengali">বাংলা (Bengali)</option>
+          <option value="ta-IN" data-name="Tamil">தமிழ் (Tamil)</option>
+          <option value="te-IN" data-name="Telugu">తెలుగు (Telugu)</option>
+          <option value="gu-IN" data-name="Gujarati">ગુજરાતી (Gujarati)</option>
+          <option value="kn-IN" data-name="Kannada">ಕನ್ನಡ (Kannada)</option>
+          <option value="ml-IN" data-name="Malayalam">മലയാളം (Malayalam)</option>
+          <option value="mr-IN" data-name="Marathi">मराठी (Marathi)</option>
+          <option value="pa-IN" data-name="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
+          <option value="od-IN" data-name="Odia">ଓଡ଼ିଆ (Odia)</option>
+        </select>
+      </label>
+    </div>
+
+    <p id="status" class="status" role="status"></p>
+
+    <section id="result" aria-labelledby="result-title" hidden>
+      <div class="result-head">
+        <h2 id="result-title">Your four lines</h2>
+        <button id="practise" class="practise" type="button">Practise all four</button>
+      </div>
+      <p id="said" class="said"></p>
+      <ol id="lines" class="lines"></ol>
+    </section>
+
+    <footer>Your voice is sent to Sarvam AI to be turned into text. This app does not save the recording. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4.</footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>

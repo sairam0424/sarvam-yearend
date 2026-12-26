@@ -1,0 +1,428 @@
+"use strict";
+
+const MAX_SECONDS = 29; // Sarvam's speech-to-text takes at most 30 seconds.
+const RECORDING_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+const PRACTISE_LABEL = "Practise all four";
+const FALLBACK_ERROR = "Something went wrong. Try again.";
+const NO_ANSWER =
+  "The app on this computer did not answer. Is it still running?";
+const MIC_ERRORS = {
+  NotAllowedError:
+    "The microphone is blocked. Allow it for this page and try again.",
+  NotFoundError: "No microphone was found. Connect one and try again.",
+  NotReadableError:
+    "Another app is using the microphone. Close it and try again.",
+};
+
+const byId = (id) => document.getElementById(id);
+const recordButton = byId("record");
+const clock = byId("clock");
+const languageSelect = byId("language");
+const statusLine = byId("status");
+const result = byId("result");
+const resultTitle = byId("result-title");
+const said = byId("said");
+const list = byId("lines");
+const practiseButton = byId("practise");
+
+let recorder = null;
+let ticker = 0;
+let lines = [];
+let practising = false;
+let turns = new AbortController(); // Aborting it stops whatever is playing or counting down.
+
+// One audio element for every line: Safari only lets a page play sound later through an
+// element that was first started by a tap.
+const player = new Audio();
+let playerUnlocked = false;
+
+function tell(message, kind = "") {
+  statusLine.textContent = message;
+  statusLine.className = `status ${kind}`.trim();
+}
+
+async function errorFrom(response) {
+  try {
+    return (await response.json()).error || FALLBACK_ERROR;
+  } catch {
+    return FALLBACK_ERROR;
+  }
+}
+
+/* ---- recording ---- */
+
+// The old lines leave the screen while a new take is made, so nothing can play into it.
+function hideResult(hide) {
+  result.hidden = hide || lines.length === 0;
+}
+
+function showRecordButton() {
+  recordButton.classList.remove("recording");
+  recordButton.classList.toggle("again", lines.length > 0);
+  recordButton.textContent = lines.length ? "Talk again" : "Start talking";
+}
+
+async function startRecording() {
+  stopPlayback();
+  if (!navigator.mediaDevices || !window.MediaRecorder) {
+    tell("This browser cannot record. Try a recent Chrome or Safari.", "error");
+    return;
+  }
+  recordButton.disabled = true;
+  hideResult(true);
+  let stream = null;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    beginRecording(stream);
+  } catch (error) {
+    if (stream) stream.getTracks().forEach((track) => track.stop());
+    hideResult(false);
+    tell(
+      MIC_ERRORS[error.name] || "Could not start recording. Try again.",
+      "error",
+    );
+  } finally {
+    recordButton.disabled = false;
+  }
+}
+
+function beginRecording(stream) {
+  const mimeType = RECORDING_TYPES.find((type) =>
+    MediaRecorder.isTypeSupported(type),
+  );
+  const active = new MediaRecorder(stream, mimeType ? { mimeType } : {});
+  let chunks = [];
+  active.addEventListener("dataavailable", (event) => {
+    chunks = [...chunks, event.data];
+  });
+  active.addEventListener("stop", () => {
+    clearInterval(ticker);
+    stream.getTracks().forEach((track) => track.stop());
+    recorder = null;
+    clock.hidden = true;
+    showRecordButton();
+    requestLines(new Blob(chunks, { type: active.mimeType }));
+  });
+
+  active.start();
+  recorder = active;
+  recordButton.classList.remove("again");
+  recordButton.classList.add("recording");
+  recordButton.textContent = "Stop";
+  tell("Listening. Say three or four sentences about what happened.");
+  startClock();
+}
+
+function startClock() {
+  const startedAt = Date.now();
+  const show = () => {
+    const seconds = Math.floor((Date.now() - startedAt) / 1000);
+    clock.textContent = `0:${String(seconds).padStart(2, "0")} of 0:${MAX_SECONDS}`;
+    if (seconds >= MAX_SECONDS) stopRecording();
+  };
+  clock.hidden = false;
+  show();
+  ticker = setInterval(show, 250);
+}
+
+function stopRecording() {
+  if (recorder && recorder.state === "recording") recorder.stop();
+}
+
+async function requestLines(recording) {
+  if (!recording.size) {
+    hideResult(false);
+    tell("Nothing was recorded. Try again.", "error");
+    return;
+  }
+  recordButton.disabled = true;
+  tell("Writing your four lines…", "busy");
+  let arrived = false;
+  // The dropdown can change while we wait, so remember what was asked for.
+  const wanted = languageSelect.value;
+  try {
+    const response = await fetch(
+      `/api/lines?language=${encodeURIComponent(wanted)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": recording.type || "audio/webm" },
+        body: recording,
+      },
+    );
+    if (!response.ok) {
+      tell(await errorFrom(response), "error");
+      return;
+    }
+    showLines(await response.json(), wanted);
+    arrived = true;
+  } catch {
+    tell(NO_ANSWER, "error");
+  } finally {
+    recordButton.disabled = false;
+    hideResult(false);
+    showRecordButton();
+    if (arrived) practiseButton.focus({ preventScroll: true });
+  }
+}
+
+/* ---- the four lines ---- */
+
+// "od-IN" is what Sarvam calls Odia; the web's own tag for it is "or-IN".
+const webLanguage = (code) => (code === "od-IN" ? "or-IN" : code);
+
+function languageName(code) {
+  const option = [...languageSelect.options].find(
+    (each) => each.value === code,
+  );
+  return (option && option.dataset.name) || "";
+}
+
+async function fetchSpeech(text, language) {
+  const response = await fetch("/api/speak", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, language }),
+  });
+  if (!response.ok) throw new Error(await errorFrom(response));
+  return URL.createObjectURL(await response.blob());
+}
+
+function element(tag, className, text = "") {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+function makeLine(text, language, number) {
+  const item = element("li", "line");
+  const words = element("p", "words", text);
+  words.lang = webLanguage(language);
+  const hear = element("button", "hear", "Hear it");
+  hear.type = "button";
+  hear.setAttribute("aria-label", `Hear line ${number}`);
+  const cue = element("div", "cue");
+  const turn = element("span", "turn");
+  const bar = element("progress", "bar");
+  bar.max = 1;
+  bar.value = 0;
+  bar.setAttribute("aria-hidden", "true");
+  cue.append(turn, bar);
+  item.append(words, hear, cue);
+
+  let speech = null; // Fetched once, then replayed for free.
+  const line = {
+    number,
+    item,
+    turn,
+    bar,
+    audio() {
+      speech =
+        speech ||
+        fetchSpeech(text, language).catch((error) => {
+          speech = null;
+          throw error;
+        });
+      return speech;
+    },
+    release() {
+      if (speech) speech.then(URL.revokeObjectURL, () => {});
+    },
+  };
+  hear.addEventListener("click", async () => {
+    stopPlayback();
+    unlockPlayer();
+    tell("");
+    if (await takeTurn(line, turns.signal)) tell("");
+  });
+  return line;
+}
+
+function showLines(data, wanted) {
+  stopPlayback();
+  lines.forEach((line) => line.release());
+  lines = data.lines.map((text, index) =>
+    makeLine(text, data.language, index + 1),
+  );
+
+  resultTitle.textContent = `Your four lines in ${languageName(data.language)}`;
+  const heardName = languageName(data.spoken_language);
+  const words = element("span", "", data.transcript);
+  if (heardName) words.lang = webLanguage(data.spoken_language);
+  said.replaceChildren(
+    heardName ? `Heard in ${heardName}: ` : "You said: ",
+    words,
+  );
+  list.replaceChildren(...lines.map((line) => line.item));
+  // Fetch the voices now so that each line plays the moment it is asked for.
+  lines.forEach((line) => line.audio().catch(() => {}));
+
+  const fellBack =
+    wanted === "auto" && data.spoken_language !== data.language;
+  tell(
+    fellBack
+      ? "I can’t write lines in that language yet, so these are in English. Pick another under “Lines in”."
+      : "Press “Practise all four”, then say each line after you hear it.",
+  );
+}
+
+/* ---- listen, then your turn ---- */
+
+function silentWav() {
+  // A 44-byte WAV header and a tenth of a second of silence (8 kHz, 8-bit, mono).
+  const samples = 800;
+  const bytes = new Uint8Array(44 + samples).fill(128);
+  const view = new DataView(bytes.buffer);
+  const write = (at, word) =>
+    [...word].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  write(0, "RIFF");
+  view.setUint32(4, 36 + samples, true);
+  write(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, 8000, true);
+  view.setUint32(28, 8000, true);
+  view.setUint16(32, 1, true);
+  view.setUint16(34, 8, true);
+  write(36, "data");
+  view.setUint32(40, samples, true);
+  return new Blob([bytes], { type: "audio/wav" });
+}
+
+// Call from inside a tap, before anything is awaited.
+function unlockPlayer() {
+  if (playerUnlocked) return;
+  playerUnlocked = true;
+  player.src = URL.createObjectURL(silentWav());
+  player.play().catch(() => {});
+}
+
+function setCue(line, state) {
+  line.item.dataset.state = state;
+  line.turn.textContent =
+    { wait: "Getting the voice", listen: "Listen", say: "Your turn" }[state] ||
+    "";
+  line.bar.value = 0;
+}
+
+function endOfPlayback(signal) {
+  return new Promise((resolve, reject) => {
+    player.addEventListener("ended", resolve, { once: true, signal });
+    player.addEventListener(
+      "error",
+      () => reject(new Error("Could not play that line.")),
+      { once: true, signal },
+    );
+    signal.addEventListener("abort", resolve, { once: true });
+  });
+}
+
+function wait(milliseconds, signal) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, milliseconds);
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+  });
+}
+
+// Draws the bar while a phase runs. The phase itself ends on the audio or on a timer, so
+// practice carries on when the page is hidden and drawing pauses.
+async function showPhase(line, signal, progress, phaseEnd) {
+  let running = true;
+  const draw = () => {
+    if (!running || signal.aborted) return;
+    line.bar.value = progress();
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+  try {
+    await phaseEnd;
+  } finally {
+    running = false;
+  }
+  return !signal.aborted;
+}
+
+function playbackMessage(error) {
+  if (error.name === "NotAllowedError")
+    return "The browser blocked the sound. Press “Hear it” on that line.";
+  if (error.name === "TypeError") return NO_ANSWER;
+  return error.message || "Could not play that line.";
+}
+
+// Plays one line, then leaves time to say it. Resolves false if stopped or failed.
+async function takeTurn(line, signal) {
+  try {
+    setCue(line, "wait");
+    line.item.scrollIntoView({ block: "nearest" });
+    const url = await line.audio();
+    if (signal.aborted) return false;
+
+    player.src = url;
+    const ended = endOfPlayback(signal);
+    ended.catch(() => {}); // Handled where it is awaited; this covers play() failing first.
+    await player.play();
+    if (signal.aborted) return false;
+    setCue(line, "listen");
+    const heard = () => player.currentTime / player.duration || 0;
+    if (!(await showPhase(line, signal, heard, ended))) return false;
+
+    // Give a little longer than the voice took.
+    const seconds = Number.isFinite(player.duration) ? player.duration : 3;
+    const length = (seconds * 1.3 + 1.2) * 1000;
+    const startedAt = performance.now();
+    setCue(line, "say");
+    tell(`Line ${line.number} of ${lines.length}: your turn.`);
+    const spent = () => (performance.now() - startedAt) / length;
+    if (!(await showPhase(line, signal, spent, wait(length, signal))))
+      return false;
+    setCue(line, "");
+    return true;
+  } catch (error) {
+    if (!signal.aborted) {
+      stopPlayback();
+      tell(playbackMessage(error), "error");
+    }
+    return false;
+  }
+}
+
+function stopPlayback() {
+  turns.abort();
+  turns = new AbortController();
+  player.pause();
+  practising = false;
+  practiseButton.textContent = PRACTISE_LABEL;
+  lines.forEach((line) => setCue(line, ""));
+}
+
+async function practiseAll() {
+  if (practising) {
+    stopPlayback();
+    tell("Stopped.");
+    return;
+  }
+  stopPlayback();
+  unlockPlayer();
+  practising = true;
+  practiseButton.textContent = "Stop";
+  tell("Listen, then say it back.");
+  const { signal } = turns;
+  for (const line of lines) {
+    if (!(await takeTurn(line, signal))) return;
+  }
+  stopPlayback();
+  tell("That was all four. Now say them to your camera.");
+}
+
+recordButton.addEventListener("click", () =>
+  recorder ? stopRecording() : startRecording(),
+);
+practiseButton.addEventListener("click", practiseAll);

@@ -1,0 +1,261 @@
+:root {
+  --paper: #f3f4fb;
+  --surface: #ffffff;
+  --ink: #1c1a4a;
+  --quiet: #55537a;
+  --rule: #d5d6ea;
+  --listen: #3d36c9;     /* the app's turn */
+  --your-turn: #e8890c;  /* the person's turn */
+  --record: #c4264f;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  font-size: clamp(2.25rem, 8vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+}
+
+.lead {
+  max-width: 32rem;
+  margin: 0 0 1.5rem;
+  color: var(--quiet);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 150ms var(--ease), background-color 150ms var(--ease);
+}
+
+button:active { transform: scale(0.97); }
+button:disabled { opacity: 0.5; cursor: progress; }
+
+:focus-visible {
+  outline: 3px solid var(--listen);
+  outline-offset: 3px;
+}
+
+.record {
+  padding: 1rem 2rem;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.record::before {
+  content: "";
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-right: 0.6em;
+  border-radius: 50%;
+  background: var(--record);
+}
+
+.record.recording {
+  border-color: var(--record);
+  background: var(--record);
+}
+
+.record.recording::before {
+  border-radius: 2px;
+  background: #fff;
+}
+
+/* Once there are lines, practising is the main thing to do. */
+.record.again {
+  padding: 0.6rem 1.25rem;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.0625rem;
+}
+
+.status.busy { animation: breathe 1.2s ease-in-out infinite; }
+
+@keyframes breathe {
+  50% { opacity: 0.35; }
+}
+
+.clock { font-variant-numeric: tabular-nums; }
+
+.language {
+  margin-left: auto;
+  color: var(--quiet);
+}
+
+select {
+  margin-left: 0.35rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.status {
+  min-height: 1.6em;
+  margin: 1.25rem 0;
+}
+
+.status.error {
+  color: var(--record);
+  font-weight: 600;
+}
+
+.said {
+  margin: 0 0 1rem;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
+/* The lines are a real sequence, so they are numbered. */
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: line;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr auto;
+  column-gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.75rem;
+  border-top: 1px solid var(--rule);
+  border-left: 6px solid transparent;
+  counter-increment: line;
+}
+
+.line::before {
+  content: counter(line);
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.words {
+  margin: 0;
+  font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* The cue bar: whose turn it is, and how long is left of it. */
+.cue {
+  display: none;
+  grid-column: 2 / -1;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.line[data-state="wait"],
+.line[data-state="listen"],
+.line[data-state="say"] { background: var(--surface); }
+.line[data-state="listen"] { border-left-color: var(--listen); }
+.line[data-state="say"] { border-left-color: var(--your-turn); }
+.line[data-state="wait"] .cue,
+.line[data-state="listen"] .cue,
+.line[data-state="say"] .cue { display: flex; }
+
+.turn {
+  min-width: 7rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 0.35rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.line[data-state="listen"] .turn { background: var(--listen); color: #fff; }
+.line[data-state="say"] .turn { background: var(--your-turn); color: var(--ink); }
+
+progress {
+  flex: 1;
+  height: 0.75rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rule);
+  appearance: none;
+}
+
+progress::-webkit-progress-bar { background: var(--rule); }
+.line[data-state="listen"] progress::-webkit-progress-value { background: var(--listen); }
+.line[data-state="say"] progress::-webkit-progress-value { background: var(--your-turn); }
+.line[data-state="listen"] progress::-moz-progress-bar { background: var(--listen); }
+.line[data-state="say"] progress::-moz-progress-bar { background: var(--your-turn); }
+
+.practise {
+  border-color: var(--listen);
+  background: var(--listen);
+  color: #fff;
+  font-weight: 600;
+}
+
+footer {
+  max-width: 34rem;
+  margin-top: 3rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 34rem) {
+  .line { grid-template-columns: 1.25rem 1fr; }
+  .hear { grid-column: 2; justify-self: start; margin-top: 0.5rem; }
+  .language { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
