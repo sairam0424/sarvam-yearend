@@ -10,6 +10,18 @@ KEY_NAME = "SARVAM_API_KEY"
 
 PORT = 8000
 
+# A public copy is recognised by the address Render gives it; without one the app stays
+# on this computer. See sayafterme/guard.py for what a public copy adds.
+PUBLIC_HOST_NAME = "RENDER_EXTERNAL_HOSTNAME"
+PUBLIC_BIND = "0.0.0.0"
+PUBLIC_PORT = 10000  # Render's default for a web service
+STORE_URL_NAME = "UPSTASH_REDIS_REST_URL"
+STORE_TOKEN_NAME = "UPSTASH_REDIS_REST_TOKEN"
+DAILY_CAP_NAME = "DAILY_CAP_CREDITS"
+TOTAL_CAP_NAME = "TOTAL_CAP_CREDITS"
+DAILY_CAP_CREDITS = 100
+TOTAL_CAP_CREDITS = 400
+
 # Languages that speech-to-text, the chat model and text-to-speech all cover.
 # code: (name the chat model is told, bulbul:v4-flash voice)
 LANGUAGES = {
@@ -39,7 +51,7 @@ AUDIO_TYPES = {
     "audio/wav": "recording.wav",
     "audio/x-wav": "recording.wav",
 }
-MAX_AUDIO_BYTES = 5 * 1024 * 1024
+MAX_AUDIO_BYTES = 2 * 1024 * 1024
 MAX_JSON_BYTES = 4 * 1024
 MAX_LINE_CHARS = 200
 MAX_SPEAK_CHARS = MAX_LINE_CHARS

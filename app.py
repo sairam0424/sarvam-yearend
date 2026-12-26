@@ -1,11 +1,23 @@
 #!/usr/bin/env python3
-"""Start SayAfterMe on this computer: python3 app.py [port]"""
+"""Start SayAfterMe on this computer: python3 app.py [port]
+
+On Render, which sets RENDER_EXTERNAL_HOSTNAME, it starts as a public copy instead.
+"""
 
 import logging
+import os
 import sys
 
-from sayafterme import config, server
+from sayafterme import config, guard, server
 from sayafterme.sarvam import SarvamClient
+
+
+def choose_port(args: list, environ, public: bool) -> int:
+    if args:
+        return int(args[0])
+    if public:
+        return int(environ.get("PORT") or config.PUBLIC_PORT)
+    return config.PORT
 
 
 def main() -> int:
@@ -19,15 +31,21 @@ def main() -> int:
     if config.key_problem(key):
         print(config.key_problem(key))
         return 2
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else config.PORT
     try:
-        httpd = server.create_server(SarvamClient(key), port)
+        site = guard.site_from(os.environ)
+    except guard.SetupError as error:
+        print(error)
+        return 2
+    port = choose_port(sys.argv[1:], os.environ, public=site is not None)
+    try:
+        httpd = server.create_server(SarvamClient(key), port, site=site)
     except OSError as error:
         print(
             f"Could not use port {port}: {error.strerror}. Try: python3 app.py {port + 1}"
         )
         return 1
-    print(f"SayAfterMe is running at http://127.0.0.1:{port}  (Ctrl+C to stop)")
+    address = site.origin if site else f"http://127.0.0.1:{port}"
+    print(f"SayAfterMe is running at {address}  (Ctrl+C to stop)", flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

@@ -5,7 +5,9 @@ const RECORDING_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
 const PRACTISE_LABEL = "Practise all four";
 const FALLBACK_ERROR = "Something went wrong. Try again.";
 const NO_ANSWER =
-  "The app on this computer did not answer. Is it still running?";
+  location.hostname === "127.0.0.1"
+    ? "The app on this computer did not answer. Is it still running?"
+    : "The app did not answer. Wait a moment and try again.";
 const MIC_ERRORS = {
   NotAllowedError:
     "The microphone is blocked. Allow it for this page and try again.",
@@ -177,11 +179,12 @@ function languageName(code) {
   return (option && option.dataset.name) || "";
 }
 
-async function fetchSpeech(text, language) {
+// A public copy sends a token with each line and reads aloud only lines that carry one.
+async function fetchSpeech(text, language, token) {
   const response = await fetch("/api/speak", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, language }),
+    body: JSON.stringify({ text, language, token }),
   });
   if (!response.ok) throw new Error(await errorFrom(response));
   return URL.createObjectURL(await response.blob());
@@ -194,7 +197,7 @@ function element(tag, className, text = "") {
   return node;
 }
 
-function makeLine(text, language, number) {
+function makeLine(text, language, number, token) {
   const item = element("li", "line");
   const words = element("p", "words", text);
   words.lang = webLanguage(language);
@@ -219,7 +222,7 @@ function makeLine(text, language, number) {
     audio() {
       speech =
         speech ||
-        fetchSpeech(text, language).catch((error) => {
+        fetchSpeech(text, language, token).catch((error) => {
           speech = null;
           throw error;
         });
@@ -242,7 +245,7 @@ function showLines(data, wanted) {
   stopPlayback();
   lines.forEach((line) => line.release());
   lines = data.lines.map((text, index) =>
-    makeLine(text, data.language, index + 1),
+    makeLine(text, data.language, index + 1, data.tokens?.[index]),
   );
 
   resultTitle.textContent = `Your four lines in ${languageName(data.language)}`;
@@ -257,8 +260,7 @@ function showLines(data, wanted) {
   // Fetch the voices now so that each line plays the moment it is asked for.
   lines.forEach((line) => line.audio().catch(() => {}));
 
-  const fellBack =
-    wanted === "auto" && data.spoken_language !== data.language;
+  const fellBack = wanted === "auto" && data.spoken_language !== data.language;
   tell(
     fellBack
       ? "I can’t write lines in that language yet, so these are in English. Pick another under “Lines in”."

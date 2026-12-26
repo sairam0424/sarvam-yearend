@@ -11,8 +11,9 @@ Solo build for the Sarvam AI Year-End Hackathon, 25 to 30 December 2026. Work in
 
 ## How it works
 
-The browser records up to 29 seconds and sends it to a small server on your computer, which
-holds the API key. The server calls three Sarvam APIs in turn:
+The browser records up to 29 seconds and sends it to a small server, which holds the API
+key. You run that server on your own computer, or as a public copy (below). The server calls
+three Sarvam APIs in turn:
 
 | Step | Model |
 |---|---|
@@ -44,13 +45,55 @@ python3 scripts/smoke_live.py
 The first runs offline. The second makes one real round trip through all three APIs and
 uses about one credit.
 
+## Put a public copy online
+
+The app has a public mode for a Render web service. It needs a free Upstash Redis database to
+count what has been spent, because Render's free service forgets everything when it sleeps.
+
+1. Create a second Sarvam API key for the server, so you can delete it without touching yours.
+2. Create an Upstash Redis database and copy its REST address and token.
+3. On Render, make a web service from this repository with the Python runtime.
+   Build command: `pip install -r requirements.txt`. Start command: `python3 app.py`.
+   Leave the health check path empty.
+4. Add these environment variables:
+
+| Name | Value |
+|---|---|
+| `SARVAM_API_KEY` | the server's own key |
+| `UPSTASH_REDIS_REST_URL` | from Upstash |
+| `UPSTASH_REDIS_REST_TOKEN` | from Upstash |
+| `DAILY_CAP_CREDITS` | optional, 100 if not set |
+| `TOTAL_CAP_CREDITS` | optional, 400 if not set |
+
+Public mode switches on when `RENDER_EXTERNAL_HOSTNAME` is set, which Render does itself. It
+will not start without the two Upstash values. A free service sleeps when idle, so the first
+visit after a quiet spell is slow.
+
+### Limits on a public copy
+
+- Each call is charged to the counter before it is made: 0.40 credits for a recording, 0.0025
+  for each character read aloud. These are set above Sarvam's list prices. A call that reaches
+  Sarvam is never refunded; a call a cap refuses is not charged.
+- If the counter cannot be reached, nothing is spent.
+- The daily cap resets at 00:00 UTC, which is 5:30 in India.
+- One visitor: 3 recordings a minute and 10 a day, 12 voice lines a minute and 40 a day.
+- Everyone together: 10 recordings and 40 voice lines a minute, 8 calls at once.
+- Only lines the server wrote can be read aloud. An upload can be 2 MB at most.
+
+The daily and total caps are the firm limit. The per-visitor limits depend on the visitor
+address the host passes on.
+
 ## Privacy and safety
 
-- Your recording is sent to Sarvam to be turned into text. The app does not write it to disk.
+- Your recording goes to the server and on to Sarvam to be turned into text. The app does not
+  write it to disk.
 - The voice that reads the lines is AI-generated.
-- The server listens on this computer only and refuses requests that other web pages send it.
-- It has no sign-in, rate limit or spending cap: other programs on your computer can call it.
-  Stop it when you are not using it, and do not put it on a public address as it is.
+- On your computer the server listens to that computer only and refuses requests that other
+  web pages send it. It has no rate limit or spending cap there: other programs on your
+  computer can call it. Stop it when you are not using it.
+- A public copy has the limits above and no sign-in: anyone with the link can use it until a
+  limit is reached. Its log holds the path, the result, the charge and a short visitor
+  fingerprint, and no address, recording or words.
 
 ## Make it yours
 

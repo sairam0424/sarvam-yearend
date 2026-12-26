@@ -250,6 +250,8 @@ footer {
   font-size: 0.875rem;
 }
 
+footer a { color: inherit; }
+
 @media (max-width: 34rem) {
   .line { grid-template-columns: 1.25rem 1fr; }
   .hear { grid-column: 2; justify-self: start; margin-top: 0.5rem; }

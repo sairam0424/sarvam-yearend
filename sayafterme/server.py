@@ -1,11 +1,18 @@
-"""The local web server: the page, four lines from a recording, and speech for a line."""
+"""The web server: the page, four lines from a recording, and speech for a line.
 
+On a person's own computer it listens to that computer only. A public copy (see
+sayafterme/guard.py) listens for the host's proxy and puts limits on every call.
+"""
+
+import contextlib
 import json
 import logging
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
-from . import config, lines
+from . import config, guard, lines
+from .guard import Refused
 from .sarvam import SarvamError, UnusableReply, media_type
 
 log = logging.getLogger("sayafterme")
@@ -16,6 +23,8 @@ STATIC = {
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
 }
+API_PATHS = ("/api/lines", "/api/speak")
+METHODS = ("GET", "HEAD", "POST")
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
@@ -28,16 +37,13 @@ SECURITY_HEADERS = {
 }
 
 
-class Refused(Exception):
-    """A request we will not serve, with a sentence for the person."""
-
-    def __init__(self, status: int, message: str):
-        super().__init__(message)
-        self.status = status
-        self.message = message
-
-
-def write_lines(client, audio: bytes, content_type: str, wanted_language: str) -> dict:
+def write_lines(
+    client,
+    audio: bytes,
+    content_type: str,
+    wanted_language: str,
+    show_detail: bool = True,
+) -> dict:
     """Recording in, four lines out."""
     transcript, spoken = client.transcribe(audio, content_type)
     if not transcript:
@@ -55,7 +61,11 @@ def write_lines(client, audio: bytes, content_type: str, wanted_language: str) -
         except (ValueError, UnusableReply) as error:
             # %r: text from outside must not be able to write terminal escapes.
             why = getattr(error, "detail", "") or str(error)
-            log.info("unusable reply on attempt %s: %r", attempt, why)
+            log.info(
+                "unusable reply on attempt %s: %r",
+                attempt,
+                why if show_detail else "",
+            )
             continue
         return {
             "transcript": transcript,
@@ -70,6 +80,7 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "SayAfterMe"
     sys_version = ""
     timeout = 30
+    _note = ""  # what the public log adds about a call: a fingerprint and its cost
 
     def do_GET(self):
         self._answer(self._get)
@@ -77,29 +88,56 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self._answer(self._post)
 
+    def do_HEAD(self):
+        self._answer(self._get)  # _send leaves the body off
+
+    def log_request(self, code="-", size="-"):
+        if self.server.site is None:
+            super().log_request(code, size)
+        elif not self.server.quiet:
+            # The public copy logs no address, no query and no words. Method and path
+            # are the caller's own text, so only the ones we know are written down.
+            # split, not urlsplit: urlsplit raises on a broken address.
+            path = getattr(self, "path", "").split("?", 1)[0]
+            if path not in STATIC and path not in API_PATHS:
+                path = "(other)"
+            method = self.command if self.command in METHODS else "(other)"
+            status = getattr(code, "value", code)
+            log.info("%s %s %s%s", method, path, status, self._note)
+
     def log_message(self, format, *args):
-        if not self.server.quiet:
+        # The built-in lines carry addresses and raw request lines.
+        if not self.server.quiet and self.server.site is None:
             super().log_message(format, *args)
 
     def _answer(self, handle):
+        public = self.server.site is not None
         try:
             handle()
         except Refused as refused:
             self._send_json(refused.status, {"error": refused.message})
         except SarvamError as error:
             # %r: reply text from outside must not be able to write terminal escapes.
-            log.error("Sarvam failed: %r", error.detail or error.message)
+            # It can also repeat what someone said, so a public copy leaves it out.
+            why = error.message if public else error.detail or error.message
+            log.error("Sarvam failed: %r", why)
             self._send_json(502, {"error": error.message})
         except ConnectionError:
             log.info("the browser closed the connection")
-        except Exception:
-            log.exception("request failed")
+        except Exception as error:
+            if public:
+                # A crash message can hold someone's words: log only where it happened.
+                where = "".join(traceback.format_tb(error.__traceback__))
+                log.error("request failed: %s\n%s", type(error).__name__, where)
+            else:
+                log.exception("request failed")
             self._send_json(500, {"error": "Something went wrong here. Try again."})
 
     def _check_host(self):
-        # Stops another site reaching this server through a name that points at 127.0.0.1.
+        # Stops another site reaching this server through a name that points at it.
         if self.headers.get("Host") not in self.server.allowed_hosts:
-            raise Refused(403, "Open this page at its 127.0.0.1 address.")
+            where = "own" if self.server.site else "127.0.0.1"
+            raise Refused(403, f"Open this page at its {where} address.")
 
     def _get(self):
         self._check_host()
@@ -123,7 +161,10 @@ class Handler(BaseHTTPRequestHandler):
         body = self._read_body(limit)
         self._check_host()
         # Browsers send Origin on every POST, so another page cannot spend our credits.
-        if self.headers.get("Origin") != f"http://{self.headers.get('Host')}":
+        # A script can forge it, so a public copy also has spending limits.
+        site = self.server.site
+        own_origin = site.origin if site else f"http://{self.headers.get('Host')}"
+        if self.headers.get("Origin") != own_origin:
             raise Refused(403, "This request did not come from the app's own page.")
         if route is None:
             raise Refused(404, "Not found.")
@@ -137,6 +178,21 @@ class Handler(BaseHTTPRequestHandler):
             raise Refused(413, "That is too large.")
         return self.rfile.read(int(declared))
 
+    @contextlib.contextmanager
+    def _metered(self, kind: str, cost: int):
+        """On a public copy, hold the call to its limits before it is made."""
+        site = self.server.site
+        if site is None:
+            yield
+            return
+        visitor = guard.visitor_address(
+            self.headers.get("CF-Connecting-IP", ""), self.client_address[0]
+        )
+        self._note = f" visitor={site.guard.tag(visitor)}"
+        with site.guard.spend(kind, visitor, cost):
+            self._note += f" reserved={cost}"
+            yield
+
     def _lines(self, body: bytes, query: dict):
         kind = media_type(self.headers.get("Content-Type", ""))
         if kind not in config.AUDIO_TYPES:
@@ -146,7 +202,17 @@ class Handler(BaseHTTPRequestHandler):
         language = query.get("language", [config.AUTO_LANGUAGE])[0]
         if language != config.AUTO_LANGUAGE and language not in config.LANGUAGES:
             raise Refused(400, "That language is not supported.")
-        self._send_json(200, write_lines(self.server.client, body, kind, language))
+        site = self.server.site
+        with self._metered("lines", guard.RECORDING_COST):
+            written = write_lines(
+                self.server.client, body, kind, language, show_detail=site is None
+            )
+        if site:
+            tokens = [
+                site.guard.sign(line, written["language"]) for line in written["lines"]
+            ]
+            written = {**written, "tokens": tokens}
+        self._send_json(200, written)
 
     def _speak(self, body: bytes, query: dict):
         if media_type(self.headers.get("Content-Type", "")) != "application/json":
@@ -164,30 +230,43 @@ class Handler(BaseHTTPRequestHandler):
             raise Refused(400, "The line is empty or too long.")
         if not isinstance(language, str) or language not in config.LANGUAGES:
             raise Refused(400, "That language is not supported.")
-        self._send(200, "audio/mpeg", self.server.client.speak(text, language))
+        site = self.server.site
+        # A public copy reads aloud only the lines it wrote itself.
+        if site and not site.guard.signed(data.get("token"), text, language):
+            raise Refused(403, "Those lines have expired. Talk again to make new ones.")
+        with self._metered("speak", len(text) * guard.SPEECH_COST_PER_CHAR):
+            audio = self.server.client.speak(text, language)
+        self._send(200, "audio/mpeg", audio)
 
     def _send_json(self, status: int, data: dict):
         body = json.dumps(data, ensure_ascii=False).encode()
         self._send(status, "application/json; charset=utf-8", body)
 
     def _send(self, status: int, kind: str, body: bytes):
+        # Cloudflare, in front of a public copy, can swap its own page in for a 502
+        # and the person would never see our sentence.
+        if status == 502 and self.server.site:
+            status = 503
         self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         for name, value in SECURITY_HEADERS.items():
             self.send_header(name, value)
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
 
 def create_server(
-    client, port: int = config.PORT, quiet: bool = False
+    client, port: int = config.PORT, quiet: bool = False, site=None
 ) -> ThreadingHTTPServer:
-    """A server bound to this computer only."""
-    server = ThreadingHTTPServer((HOST, port), Handler)
+    """A server bound to this computer only, or, given `site`, the public copy."""
+    bind = config.PUBLIC_BIND if site else HOST
+    server = ThreadingHTTPServer((bind, port), Handler)
     bound = server.server_address[1]
     server.client = client
     server.quiet = quiet
+    server.site = site
     # Not "localhost": another program could answer to that name on the IPv6 side.
-    server.allowed_hosts = {f"127.0.0.1:{bound}"}
+    server.allowed_hosts = {site.host} if site else {f"127.0.0.1:{bound}"}
     return server
