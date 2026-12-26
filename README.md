@@ -2,7 +2,10 @@
 
 Talk about your day in your own language. Get four short lines, hear each one, and say it back.
 
-**[Watch the demo video](https://drive.google.com/file/d/1YzGUDUG1PILIFQEnIt5IMV_2RE4yYnZi/view?usp=sharing)**
+**[Try it live](https://say-after-me.onrender.com)** · **[Watch the demo video](https://drive.google.com/file/d/1YzGUDUG1PILIFQEnIt5IMV_2RE4yYnZi/view?usp=sharing)**
+
+The live copy runs on a free host that sleeps when nobody is using it. If you see a 502 page,
+wait a few seconds and reload.
 
 Posting a video is hard when you don't know what to say. This is a practice tool for that
 moment: it turns what you already told it into lines short enough to say in one breath,
@@ -86,8 +89,10 @@ count what has been spent, because Render's free service forgets everything when
 | `TOTAL_CAP_CREDITS` | optional, 400 if not set |
 
 Public mode switches on when `RENDER_EXTERNAL_HOSTNAME` is set, which Render does itself. It
-will not start without the two Upstash values. A free service sleeps when idle, so the first
-visit after a quiet spell is slow, and lines left on an open page expire.
+will not start without the two Upstash values. A free service sleeps after 15 idle minutes. In
+our tries the first request after that got a 502 page at once, and a reload started the
+service in about 15 seconds. Lines left on an open page expire. A scheduled GET of the front page every
+10 minutes stops it sleeping; Render gives each workspace 750 free hours a month in total.
 
 Once it is up, make one recording. A wrong token does not stop the app from starting; it shows
 then, as a message that the demo is paused. Paste the values without quotes, and use the token
@@ -126,8 +131,9 @@ The total cap never resets. A full practice with the check on counts as about 2 
   web pages send it. It has no rate limit or spending cap there: other programs on your
   computer can call it. Stop it when you are not using it.
 - A public copy has the limits above and no sign-in: anyone with the link can use it until a
-  limit is reached. Its log holds the path, the result, the charge and a short visitor
-  fingerprint, and no address, recording or words.
+  limit is reached. Its log holds the path, the result, the charge, a short visitor
+  fingerprint and whether the address came from the host's header, and no address, recording
+  or words.
 
 ## Make it yours
 
