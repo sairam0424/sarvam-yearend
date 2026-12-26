@@ -1,4 +1,5 @@
-"""The web server: the page, four lines from a recording, and speech for a line.
+"""The web server: the page, four lines from a recording, speech for a line, and the
+check of a line said back.
 
 On a person's own computer it listens to that computer only. A public copy (see
 sayafterme/guard.py) listens for the host's proxy and puts limits on every call.
@@ -9,9 +10,9 @@ import json
 import logging
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
-from . import config, guard, lines
+from . import config, guard, heard, lines
 from .guard import Refused
 from .sarvam import SarvamError, UnusableReply, media_type
 
@@ -21,9 +22,10 @@ HOST = "127.0.0.1"
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/check.js": ("check.js", "text/javascript; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
 }
-API_PATHS = ("/api/lines", "/api/speak")
+API_PATHS = ("/api/lines", "/api/speak", "/api/heard")
 METHODS = ("GET", "HEAD", "POST")
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
@@ -155,6 +157,7 @@ class Handler(BaseHTTPRequestHandler):
         routes = {
             "/api/lines": (self._lines, config.MAX_AUDIO_BYTES),
             "/api/speak": (self._speak, config.MAX_JSON_BYTES),
+            "/api/heard": (self._heard, config.MAX_HEARD_BYTES),
         }
         route, limit = routes.get(url.path, (None, config.MAX_JSON_BYTES))
         # Read first: refusing with bytes still unread can reset the connection.
@@ -193,12 +196,17 @@ class Handler(BaseHTTPRequestHandler):
             self._note += f" reserved={cost}"
             yield
 
-    def _lines(self, body: bytes, query: dict):
+    def _recording_type(self, body: bytes) -> str:
+        """The kind of audio that was uploaded, or a refusal."""
         kind = media_type(self.headers.get("Content-Type", ""))
         if kind not in config.AUDIO_TYPES:
             raise Refused(415, "That is not a recording this app can read.")
         if not body:
             raise Refused(400, "The recording was empty. Try again.")
+        return kind
+
+    def _lines(self, body: bytes, query: dict):
+        kind = self._recording_type(body)
         language = query.get("language", [config.AUTO_LANGUAGE])[0]
         if language != config.AUTO_LANGUAGE and language not in config.LANGUAGES:
             raise Refused(400, "That language is not supported.")
@@ -237,6 +245,34 @@ class Handler(BaseHTTPRequestHandler):
         with self._metered("speak", len(text) * guard.SPEECH_COST_PER_CHAR):
             audio = self.server.client.speak(text, language)
         self._send(200, "audio/mpeg", audio)
+
+    def _line_said_back(self) -> str:
+        """The line being practised. It travels in a header so no log picks it up."""
+        header = self.headers.get("X-Line", "")
+        try:
+            line = unquote(header, errors="strict") if header.isascii() else ""
+        except UnicodeDecodeError:
+            line = ""
+        if not line.strip() or len(line) > config.MAX_LINE_CHARS:
+            raise Refused(400, "The line is empty or too long.")
+        return line
+
+    def _heard(self, body: bytes, query: dict):
+        kind = self._recording_type(body)
+        language = query.get("language", [""])[0]
+        if language not in config.LANGUAGES:
+            raise Refused(400, "That language is not supported.")
+        line = self._line_said_back()
+        site = self.server.site
+        # As with speaking: a public copy works only on lines it wrote itself.
+        if site and not site.guard.signed(self.headers.get("X-Token"), line, language):
+            raise Refused(403, "Those lines have expired. Talk again to make new ones.")
+        with self._metered("heard", guard.HEARD_COST):
+            transcript, _ = self.server.client.transcribe(
+                body, kind, language, heard.transcribe_mode(line)
+            )
+        result = heard.compare(line, transcript)
+        self._send_json(200, {"transcript": transcript, **result})
 
     def _send_json(self, status: int, data: dict):
         body = json.dumps(data, ensure_ascii=False).encode()

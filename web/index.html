@@ -40,11 +40,14 @@
         <button id="practise" class="practise" type="button">Practise all four</button>
       </div>
       <p id="said" class="said"></p>
+      <label class="check"><input id="check" type="checkbox" checked> Check what I say</label>
+      <p class="note">Records your turn, then puts a solid line under the words speech to text picked up and a dotted line under the ones it did not. Words it cannot compare fairly get neither, and if very little matches, nothing is marked. It is not a pronunciation score.</p>
       <ol id="lines" class="lines"></ol>
     </section>
 
-    <footer>Your voice goes through this app to Sarvam AI to be turned into text. This app does not save the recording. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4 Flash. <a href="https://github.com/sairam0424/sarvam-yearend">Source and setup</a>.</footer>
+    <footer>Your voice goes through this app to Sarvam AI to be turned into text: what you say at the start, and your turns while “Check what I say” is ticked. This app does not save either. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4 Flash. <a href="https://github.com/sairam0424/sarvam-yearend">Source and setup</a>.</footer>
   </main>
+  <script src="/check.js" defer></script>
   <script src="/app.js" defer></script>
 </body>
 </html>

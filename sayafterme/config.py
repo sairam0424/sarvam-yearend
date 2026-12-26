@@ -52,6 +52,7 @@ AUDIO_TYPES = {
     "audio/x-wav": "recording.wav",
 }
 MAX_AUDIO_BYTES = 2 * 1024 * 1024
+MAX_HEARD_BYTES = 1024 * 1024  # one say-back turn is a few seconds long
 MAX_JSON_BYTES = 4 * 1024
 MAX_LINE_CHARS = 200
 MAX_SPEAK_CHARS = MAX_LINE_CHARS

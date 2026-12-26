@@ -28,6 +28,8 @@ MICRO = 1_000_000  # one credit, in the whole numbers the counter adds up
 # What a call is charged before it is made: above list price plus 18% tax.
 RECORDING_COST = 400_000  # 0.40 credits: speech to text and both chat attempts
 SPEECH_COST_PER_CHAR = 2_500  # 0.0025 credits for each character read aloud
+# 0.30 credits to check one say-back: a clip of up to 30 seconds, the most Sarvam takes.
+HEARD_COST = 300_000
 
 DAY_KEY = "sayafterme:day:"
 TOTAL_KEY = "sayafterme:total"
@@ -39,6 +41,7 @@ MAX_BUCKETS = 10_000
 RATES = {
     "lines": (((3, 60), (10, 86400)), (10, 60)),
     "speak": (((12, 60), (40, 86400)), (40, 60)),
+    "heard": (((12, 60), (40, 86400)), (40, 60)),
 }
 
 TOO_FAST = "That was a lot at once. Wait a minute and try again."
@@ -203,7 +206,9 @@ class Guard:
 
     def _reserve(self, cost: int):
         now = datetime.datetime.fromtimestamp(self._clock(), datetime.timezone.utc)
-        day_key = DAY_KEY + now.date().isoformat()  # a day in UTC: 5:30 to 5:30 in India
+        day_key = (
+            DAY_KEY + now.date().isoformat()
+        )  # a day in UTC: 5:30 to 5:30 in India
         if self._all_used:
             raise Refused(429, ALL_USED_UP)
         if self._full_day == day_key:

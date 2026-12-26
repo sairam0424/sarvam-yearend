@@ -6,7 +6,8 @@ Talk about your day in your own language. Get four short lines, hear each one, a
 
 Posting a video is hard when you don't know what to say. This is a practice tool for that
 moment: it turns what you already told it into lines short enough to say in one breath,
-then reads each one to you and waits while you say it. The last line is a question to your
+then reads each one to you and waits while you say it. With "Check what I say" ticked, it
+also shows which words of the line it picked up from you. The last line is a question to your
 viewers.
 
 Solo build for the Sarvam AI Year-End Hackathon, 25 to 30 December 2026. Work in progress.
@@ -22,9 +23,26 @@ three Sarvam APIs in turn:
 | Your speech to text, in the language you spoke | `saaras:v4` |
 | Text to four short lines | `sarvam-105b-conversations` |
 | Each line read aloud | `bulbul:v4-flash` |
+| Your turn turned into text and compared with the line | `saaras:v4` |
 
 Lines can be in Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi,
 Punjabi, Odia or English: the language you spoke, or another one you pick.
+
+### What the check does and does not tell you
+
+The words speech to text picked up have a solid underline, the ones it did not have a dotted
+one, and there is no score. It is not a judge of pronunciation: speech to text often writes
+the right word for one that was said badly. When something else was heard in a word's place
+and the difference may only be in the writing, the word is left unmarked rather than called
+a miss: a number, a short form such as "I'm", a word in another script, or a longer Indian
+word spelled almost the same way. So a wrong number can go unmarked. If fewer than a third
+of the words it can check match, nothing is marked. The microphone records only during your
+turn. It is also opened for a moment when you press Practise or Hear it, so that the browser
+can ask your permission before the line plays. Untick the box to turn the check off, even
+during a turn.
+
+A line without digits is written down in Sarvam's `verbatim` mode, so that "two" comes back
+as "two" and not "2". A line with digits uses `transcribe` mode.
 
 ## Run it
 
@@ -74,21 +92,24 @@ visit after a quiet spell is slow.
 ### Limits on a public copy
 
 - Each call is charged to the counter before it is made: 0.40 credits for a recording, 0.0025
-  for each character read aloud. These are set above Sarvam's list prices. A call that reaches
-  Sarvam is never refunded; a call a cap refuses is not charged.
+  for each character read aloud, 0.30 for each turn checked. These are set above Sarvam's list
+  prices. A call that reaches Sarvam is never refunded; a call a cap refuses is not charged.
 - If the counter cannot be reached, nothing is spent.
 - The daily cap resets at 00:00 UTC, which is 5:30 in India.
-- One visitor: 3 recordings a minute and 10 a day, 12 voice lines a minute and 40 a day.
-- Everyone together: 10 recordings and 40 voice lines a minute, 8 calls at once.
-- Only lines the server wrote can be read aloud. An upload can be 2 MB at most.
+- One visitor: 3 recordings a minute and 10 a day; 12 voice lines and 12 checked turns a
+  minute, and 40 of each a day.
+- Everyone together: 10 recordings, 40 voice lines and 40 checked turns a minute, 8 calls at
+  once.
+- Only lines the server wrote can be read aloud or checked. A recording can be 2 MB at most,
+  and a turn 1 MB.
 
 The daily and total caps are the firm limit. The per-visitor limits depend on the visitor
 address the host passes on.
 
 ## Privacy and safety
 
-- Your recording goes to the server and on to Sarvam to be turned into text. The app does not
-  write it to disk.
+- Your recording, and each turn while "Check what I say" is ticked, goes to the server and on
+  to Sarvam to be turned into text. The app writes neither to disk.
 - The voice that reads the lines is AI-generated.
 - On your computer the server listens to that computer only and refuses requests that other
   web pages send it. It has no rate limit or spending cap there: other programs on your
@@ -99,5 +120,6 @@ address the host passes on.
 
 ## Make it yours
 
-`sayafterme/line_style.py` holds the few sentences that decide how the lines sound. Change
-them, stop the app (Ctrl+C), run `python3 app.py` again, then talk to it.
+`sayafterme/line_style.py` holds the few sentences that decide how the lines sound, and
+`sayafterme/word_match.py` decides when a word you said counts as the word in the line.
+Change either, stop the app (Ctrl+C), run `python3 app.py` again, then talk to it.

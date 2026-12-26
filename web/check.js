@@ -1,0 +1,185 @@
+"use strict";
+
+// "Check what I say": records each of the person's turns and marks the words of the line
+// that speech to text picked up. It records only during a turn, so it never hears the
+// app's own voice and the voice never plays while it is on.
+// Uses element, wait, errorFrom, tell and stopPlayback from app.js when they are called.
+
+const ECHO_TAIL_MS = 250; // let the last of the voice die away before listening
+const START_WAIT_MS = 1000; // a browser that never reports the start still gets its turn
+const TURN_AUDIO = { echoCancellation: true, noiseSuppression: true };
+const NOT_RECORDED = "This turn was not recorded, so it was not checked.";
+const MARK_CLASSES = new Map([
+  [true, "got"],
+  [false, "missed"],
+]);
+const checkBox = document.getElementById("check");
+let openTurn = null; // the turn that holds the microphone, if one does
+
+function release(stream) {
+  stream.getTracks().forEach((track) => track.stop());
+}
+
+// Asks for the microphone before the first line, so that no permission prompt lands in the
+// middle of a turn. Resolves false if the check is off or cannot run.
+async function mayListen() {
+  if (!checkBox.checked || !navigator.mediaDevices || !window.MediaRecorder)
+    return false;
+  try {
+    release(await navigator.mediaDevices.getUserMedia({ audio: TURN_AUDIO }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const mayRecord = (signal) =>
+  !signal.aborted && !document.hidden && checkBox.checked;
+
+// Opens the microphone for one turn. Resolves once it is recording, with a `finish` that
+// closes it and gives back the recording, or null if the turn was dropped; or resolves
+// with null at once, and the turn goes unchecked. Stopping practice or unticking the box
+// closes the microphone and drops what it recorded.
+async function startListening(signal) {
+  await wait(ECHO_TAIL_MS, signal);
+  if (!mayRecord(signal)) return null;
+  let stream = null;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: TURN_AUDIO });
+    // Stop, the box and the page can all change while the microphone is opening.
+    if (!mayRecord(signal)) {
+      release(stream);
+      return null;
+    }
+    const mimeType = RECORDING_TYPES.find((type) =>
+      MediaRecorder.isTypeSupported(type),
+    );
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
+    let chunks = [];
+    recorder.addEventListener("dataavailable", (event) => {
+      chunks = [...chunks, event.data];
+    });
+    const once = (name) =>
+      new Promise((resolve) =>
+        recorder.addEventListener(name, resolve, { once: true }),
+      );
+    const started = once("start");
+    const stopped = once("stop");
+    let dropped = false;
+    const turn = {
+      close() {
+        if (recorder.state !== "inactive") recorder.stop();
+        release(stream);
+        if (openTurn === turn) openTurn = null;
+      },
+      drop() {
+        dropped = true;
+        turn.close();
+      },
+      async finish() {
+        if (recorder.state !== "inactive") recorder.stop();
+        await stopped;
+        turn.close();
+        return dropped ? null : new Blob(chunks, { type: recorder.mimeType });
+      },
+    };
+    recorder.start();
+    openTurn = turn;
+    signal.addEventListener("abort", turn.close, { once: true });
+    await Promise.race([started, wait(START_WAIT_MS, signal)]);
+    return dropped ? null : turn; // unticked before recording had even begun
+  } catch {
+    if (stream) release(stream);
+    return null;
+  }
+}
+
+// Each sentence is text, or a list of text and elements.
+function report(line, sentences) {
+  line.report.replaceChildren(
+    ...sentences.map((sentence) => {
+      const paragraph = element("p", "");
+      paragraph.append(...[sentence].flat());
+      return paragraph;
+    }),
+  );
+}
+
+// Text in the line's own language, tagged so that a screen reader says it in it.
+function inItsLanguage(line, text) {
+  const span = element("span", "", text);
+  span.lang = line.words.lang;
+  return span;
+}
+
+// Back to the plain line; an answer still on its way for an earlier turn is dropped.
+function clearMarks(line) {
+  line.attempt += 1;
+  line.words.textContent = line.text;
+  report(line, []);
+}
+
+function showMarks(line, result) {
+  const spans = result.words.map(([word, mark]) =>
+    element("span", MARK_CLASSES.get(mark) || "", word),
+  );
+  line.words.replaceChildren(
+    ...spans.flatMap((span, index) => (index ? [" ", span] : [span])),
+  );
+  const missed = result.words
+    .filter(([, mark]) => mark === false)
+    .map(([word]) => word);
+  let summary = "I did not catch your line. Press “Hear it” to try again.";
+  if (result.caught)
+    summary = missed.length
+      ? ["Not picked up: ", inItsLanguage(line, missed.join(" "))]
+      : "Every word I could check was picked up.";
+  const heard = ["Sarvam heard: ", inItsLanguage(line, result.transcript)];
+  report(line, result.transcript ? [summary, heard] : [summary]);
+}
+
+// Sends one turn and marks its line. Not awaited: the next line plays meanwhile.
+async function checkTurn(line, turn) {
+  const attempt = line.attempt;
+  report(line, ["Checking what you said…"]);
+  try {
+    const recording = await turn.finish();
+    // Unticked since the turn began: nothing leaves the browser.
+    if (!recording || !checkBox.checked) {
+      if (attempt === line.attempt)
+        report(line, checkBox.checked ? [NOT_RECORDED] : []);
+      return;
+    }
+    const response = await fetch(
+      `/api/heard?language=${encodeURIComponent(line.language)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": recording.type || "audio/webm",
+          "X-Line": encodeURIComponent(line.text),
+          ...(line.token && { "X-Token": line.token }),
+        },
+        body: recording,
+      },
+    );
+    if (!response.ok) throw new Error(await errorFrom(response));
+    const result = await response.json();
+    if (attempt === line.attempt) showMarks(line, result);
+  } catch (error) {
+    if (attempt !== line.attempt) return;
+    const why = error.name === "TypeError" ? NO_ANSWER : error.message;
+    report(line, [`Could not check this line. ${why}`]);
+  }
+}
+
+checkBox.addEventListener("change", () => {
+  if (checkBox.checked || !openTurn) return;
+  openTurn.drop();
+  tell("Checking is off and the microphone is closed.");
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden || !openTurn) return;
+  stopPlayback();
+  tell("Stopped, because the page was hidden while the microphone was on.");
+});

@@ -243,6 +243,46 @@ progress::-webkit-progress-bar { background: var(--rule); }
   font-weight: 600;
 }
 
+/* "Check what I say": the words picked up are underlined, the others dotted. */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.check input { width: 1.1rem; height: 1.1rem; accent-color: var(--listen); }
+
+.note {
+  max-width: 34rem;
+  margin: 0.25rem 0 1rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+.words span.got,
+.words span.missed {
+  text-decoration-line: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.3em;
+}
+
+.words span.got { text-decoration-color: var(--listen); }
+
+.words span.missed {
+  color: var(--quiet);
+  text-decoration-style: dotted;
+}
+
+.report {
+  grid-column: 2 / -1;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.report p { margin: 0.35rem 0 0; }
+
 footer {
   max-width: 34rem;
   margin-top: 3rem;

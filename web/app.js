@@ -211,14 +211,22 @@ function makeLine(text, language, number, token) {
   bar.value = 0;
   bar.setAttribute("aria-hidden", "true");
   cue.append(turn, bar);
-  item.append(words, hear, cue);
+  const report = element("div", "report");
+  report.setAttribute("aria-live", "polite");
+  item.append(words, hear, cue, report);
 
   let speech = null; // Fetched once, then replayed for free.
   const line = {
     number,
+    text,
+    language,
+    token,
     item,
+    words,
     turn,
     bar,
+    report,
+    attempt: 0, // counts turns, so that a late answer cannot mark a newer one
     audio() {
       speech =
         speech ||
@@ -236,7 +244,10 @@ function makeLine(text, language, number, token) {
     stopPlayback();
     unlockPlayer();
     tell("");
-    if (await takeTurn(line, turns.signal)) tell("");
+    const { signal } = turns;
+    const listening = await mayListen();
+    if (signal.aborted) return;
+    if (await takeTurn(line, signal, listening)) tell("");
   });
   return line;
 }
@@ -359,9 +370,11 @@ function playbackMessage(error) {
   return error.message || "Could not play that line.";
 }
 
-// Plays one line, then leaves time to say it. Resolves false if stopped or failed.
-async function takeTurn(line, signal) {
+// Plays one line, then leaves time to say it, recording the turn if `listening`.
+// Resolves false if stopped or failed.
+async function takeTurn(line, signal, listening) {
   try {
+    clearMarks(line);
     setCue(line, "wait");
     line.item.scrollIntoView({ block: "nearest" });
     const url = await line.audio();
@@ -376,16 +389,25 @@ async function takeTurn(line, signal) {
     const heard = () => player.currentTime / player.duration || 0;
     if (!(await showPhase(line, signal, heard, ended))) return false;
 
-    // Give a little longer than the voice took.
+    // Give a little longer than the voice took, and longer still when it is recorded, so
+    // that the last words are not cut off.
     const seconds = Number.isFinite(player.duration) ? player.duration : 3;
-    const length = (seconds * 1.3 + 1.2) * 1000;
+    const recording = listening ? await startListening(signal) : null;
+    if (signal.aborted) return false;
+    const length = recording
+      ? Math.min(seconds * 1.5 + 1.5, MAX_SECONDS) * 1000
+      : (seconds * 1.3 + 1.2) * 1000;
     const startedAt = performance.now();
     setCue(line, "say");
-    tell(`Line ${line.number} of ${lines.length}: your turn.`);
+    const mic = recording ? " The microphone is on." : "";
+    tell(`Line ${line.number} of ${lines.length}: your turn.${mic}`);
     const spent = () => (performance.now() - startedAt) / length;
     if (!(await showPhase(line, signal, spent, wait(length, signal))))
       return false;
     setCue(line, "");
+    tell("Listen, then say it back."); // the microphone is closed again
+    if (recording) checkTurn(line, recording);
+    else if (checkBox.checked) report(line, [NOT_RECORDED]);
     return true;
   } catch (error) {
     if (!signal.aborted) {
@@ -415,13 +437,20 @@ async function practiseAll() {
   unlockPlayer();
   practising = true;
   practiseButton.textContent = "Stop";
-  tell("Listen, then say it back.");
   const { signal } = turns;
+  const wanted = checkBox.checked; // only then was the microphone asked for
+  const listening = await mayListen();
+  if (signal.aborted) return;
+  tell("Listen, then say it back.");
   for (const line of lines) {
-    if (!(await takeTurn(line, signal))) return;
+    if (!(await takeTurn(line, signal, listening))) return;
   }
   stopPlayback();
-  tell("That was all four. Now say them to your camera.");
+  const unchecked =
+    wanted && checkBox.checked && !listening
+      ? " Your turns were not checked, because the microphone is not available."
+      : "";
+  tell(`That was all four.${unchecked} Now say them to your camera.`);
 }
 
 recordButton.addEventListener("click", () =>

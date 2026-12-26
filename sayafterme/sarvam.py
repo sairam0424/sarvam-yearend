@@ -130,10 +130,19 @@ class SarvamClient:
     def _post_json(self, path: str, payload: dict) -> dict:
         return self._post(path, json.dumps(payload).encode(), "application/json")
 
-    def transcribe(self, audio: bytes, content_type: str):
-        """Return (the words, the language code or None)."""
+    def transcribe(
+        self,
+        audio: bytes,
+        content_type: str,
+        language: str = "unknown",
+        mode: str = "transcribe",
+    ):
+        """Return (the words, the language code or None).
+
+        "transcribe" writes numbers as digits; "verbatim" writes them as they were said.
+        """
         kind = media_type(content_type)
-        fields = {"model": STT_MODEL, "mode": "transcribe", "language_code": "unknown"}
+        fields = {"model": STT_MODEL, "mode": mode, "language_code": language}
         body, header = build_multipart(
             fields, config.AUDIO_TYPES.get(kind, "recording.webm"), kind, audio
         )
