@@ -85,6 +85,25 @@ class ChatTests(unittest.TestCase):
             sarvam.SarvamClient(KEY, send).chat([])
 
 
+class ChatShapeTests(unittest.TestCase):
+    def sent_format(self, **options):
+        send = FakeSend(chat_reply("ok"))
+        sarvam.SarvamClient(KEY, send).chat([], **options)
+        return json.loads(send.calls[0]["body"])["response_format"]
+
+    def test_the_first_try_asks_for_any_json_object(self):
+        self.assertEqual(self.sent_format(), {"type": "json_object"})
+
+    def test_a_strict_try_fixes_the_shape_to_four_lines(self):
+        sent = self.sent_format(strict=True)
+
+        self.assertEqual(sent["type"], "json_schema")
+        schema = sent["json_schema"]["schema"]
+        self.assertEqual(schema["required"], ["lines"])
+        lines_schema = schema["properties"]["lines"]
+        self.assertEqual((lines_schema["minItems"], lines_schema["maxItems"]), (4, 4))
+
+
 class UnusableReplyTests(unittest.TestCase):
     def test_a_cut_off_or_empty_reply_can_be_retried(self):
         for reply in (chat_reply("half", finish_reason="length"), chat_reply(None)):

@@ -51,7 +51,7 @@ def write_lines(client, audio: bytes, content_type: str, wanted_language: str) -
     messages = lines.build_messages(transcript, config.LANGUAGES[language][0])
     for attempt in (1, 2):
         try:
-            found = lines.parse_lines(client.chat(messages))
+            found = lines.parse_lines(client.chat(messages, strict=attempt == 2))
         except (ValueError, UnusableReply) as error:
             # %r: text from outside must not be able to write terminal escapes.
             why = getattr(error, "detail", "") or str(error)

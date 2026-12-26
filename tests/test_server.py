@@ -19,6 +19,7 @@ class FakeClient:
         self.error = None
         self.spoken = []
         self.chats = []
+        self.strictness = []
 
     def transcribe(self, audio, content_type):
         if self.error:
@@ -26,8 +27,9 @@ class FakeClient:
         self.heard = (audio, content_type)
         return self.transcript
 
-    def chat(self, messages):
+    def chat(self, messages, strict=False):
         self.chats.append(messages)
+        self.strictness.append(strict)
         return self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
 
     def speak(self, text, language_code):
@@ -161,6 +163,15 @@ class LinesTests(ServerTestCase):
         self.assertEqual(response.status, 200)
         self.assertEqual(len(self.client.chats), 2)
 
+    def test_only_the_retry_forces_the_shape(self):
+        # Seen live: Malayalam often came back as {} until the shape was fixed.
+        self.client.replies = ["{}", GOOD_REPLY]
+
+        response, _ = self.post_audio()
+
+        self.assertEqual(response.status, 200)
+        self.assertEqual(self.client.strictness, [False, True])
+
     def test_two_bad_replies_give_up(self):
         self.client.replies = ["nonsense"]
 
@@ -174,10 +185,10 @@ class LinesTests(ServerTestCase):
         real_chat = self.client.chat
         failures = [UnusableReply("try again")]
 
-        def chat(messages):
+        def chat(messages, strict=False):
             if failures:
                 raise failures.pop()
-            return real_chat(messages)
+            return real_chat(messages, strict)
 
         self.client.chat = chat
 
@@ -186,7 +197,7 @@ class LinesTests(ServerTestCase):
         self.assertEqual(response.status, 200)
 
     def test_the_log_says_why_a_reply_was_unusable(self):
-        def chat(messages):
+        def chat(messages, strict=False):
             raise UnusableReply("try again", "chat stopped early: length")
 
         self.client.chat = chat

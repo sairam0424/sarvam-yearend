@@ -9,6 +9,7 @@ import urllib.request
 import uuid
 
 from . import config
+from .lines import LINE_COUNT
 
 BASE_URL = "https://api.sarvam.ai"
 STT_MODEL = "saaras:v4"
@@ -18,6 +19,28 @@ TIMEOUT_SECONDS = 45
 CHAT_MAX_TOKENS = 800
 # Low on purpose: at 0.6 the model changed facts ("first three days" became "last three").
 CHAT_TEMPERATURE = 0.2
+ANY_JSON = {"type": "json_object"}
+# Forces the shape. Used only on the retry: on short input it pads more than ANY_JSON does.
+FOUR_LINES = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "lines",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {
+                "lines": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "minItems": LINE_COUNT,
+                    "maxItems": LINE_COUNT,
+                }
+            },
+            "required": ["lines"],
+            "additionalProperties": False,
+        },
+    },
+}
 TRY_AGAIN = "Sarvam could not finish that. Try again."
 
 
@@ -122,7 +145,7 @@ class SarvamClient:
                 TRY_AGAIN, f"speech-to-text reply: {reply!r:.200}"
             ) from error
 
-    def chat(self, messages: list) -> str:
+    def chat(self, messages: list, strict: bool = False) -> str:
         reply = self._post_json(
             "/v2/chat/completions",
             {
@@ -130,7 +153,7 @@ class SarvamClient:
                 "messages": messages,
                 "temperature": CHAT_TEMPERATURE,
                 "max_tokens": CHAT_MAX_TOKENS,
-                "response_format": {"type": "json_object"},
+                "response_format": FOUR_LINES if strict else ANY_JSON,
             },
         )
         try:
