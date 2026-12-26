@@ -2,6 +2,8 @@
 
 Talk about your day in your own language. Get four short lines, hear each one, and say it back.
 
+**[Watch the demo video](https://drive.google.com/file/d/1YzGUDUG1PILIFQEnIt5IMV_2RE4yYnZi/view?usp=sharing)**
+
 Posting a video is hard when you don't know what to say. This is a practice tool for that
 moment: it turns what you already told it into lines short enough to say in one breath,
 then reads each one to you and waits while you say it. The last line is a question to your
