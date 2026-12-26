@@ -45,12 +45,17 @@ TRY_AGAIN = "Sarvam could not finish that. Try again."
 
 
 class SarvamError(Exception):
-    """A failed call. `message` is safe to show; `detail` is for the server log."""
+    """A failed call. `message` is safe to show.
 
-    def __init__(self, message: str, detail: str = ""):
+    `detail` is for the log on your own computer and can repeat what someone said. `where`
+    names the call and how it failed, never words, so a public copy may log it.
+    """
+
+    def __init__(self, message: str, detail: str = "", where: str = ""):
         super().__init__(message)
         self.message = message
         self.detail = detail
+        self.where = where
 
 
 class UnusableReply(SarvamError):
@@ -85,11 +90,13 @@ def send_http(url: str, body: bytes, headers: dict, timeout: float) -> bytes:
         raise SarvamError(
             describe_failure(error.code, reply),
             f"HTTP {error.code} from {url}: {reply}",
+            f"HTTP {error.code} from {url}",
         ) from error
     except (OSError, http.client.HTTPException) as error:
         raise SarvamError(
             "Could not reach Sarvam. Check your connection and try again.",
             f"{url}: {error}",
+            f"{type(error).__name__} from {url}",
         ) from error
 
 
@@ -125,7 +132,8 @@ class SarvamClient:
         try:
             return json.loads(raw)
         except ValueError as error:
-            raise SarvamError(TRY_AGAIN, f"{path}: reply was not JSON") from error
+            why = f"reply was not JSON from {path}"
+            raise SarvamError(TRY_AGAIN, why, why) from error
 
     def _post_json(self, path: str, payload: dict) -> dict:
         return self._post(path, json.dumps(payload).encode(), "application/json")
@@ -151,7 +159,9 @@ class SarvamClient:
             return reply["transcript"].strip(), reply.get("language_code")
         except (KeyError, AttributeError, TypeError) as error:
             raise SarvamError(
-                TRY_AGAIN, f"speech-to-text reply: {reply!r:.200}"
+                TRY_AGAIN,
+                f"speech-to-text reply: {reply!r:.200}",
+                "unexpected reply from /speech-to-text",
             ) from error
 
     def chat(self, messages: list, strict: bool = False) -> str:
@@ -169,7 +179,11 @@ class SarvamClient:
             choice = reply["choices"][0]
             text, finished = choice["message"]["content"], choice.get("finish_reason")
         except (KeyError, IndexError, TypeError) as error:
-            raise SarvamError(TRY_AGAIN, f"chat reply: {reply!r:.200}") from error
+            raise SarvamError(
+                TRY_AGAIN,
+                f"chat reply: {reply!r:.200}",
+                "unexpected reply from /v2/chat/completions",
+            ) from error
         if finished == "length" or not isinstance(text, str):
             raise UnusableReply(TRY_AGAIN, f"chat stopped early: {finished}")
         return text
@@ -189,4 +203,8 @@ class SarvamClient:
         try:
             return base64.b64decode(reply["audios"][0], validate=True)
         except (KeyError, IndexError, TypeError, binascii.Error) as error:
-            raise SarvamError(TRY_AGAIN, "text-to-speech reply had no audio") from error
+            raise SarvamError(
+                TRY_AGAIN,
+                "text-to-speech reply had no audio",
+                "no audio from /text-to-speech",
+            ) from error

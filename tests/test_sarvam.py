@@ -113,13 +113,18 @@ class UnusableReplyTests(unittest.TestCase):
 
 class RedirectTests(unittest.TestCase):
     def test_the_key_is_not_carried_to_a_redirect_target(self):
-        with mock.patch("urllib.request.urlopen", side_effect=urllib.error.URLError("x")) as opened:
+        with mock.patch(
+            "urllib.request.urlopen", side_effect=urllib.error.URLError("x")
+        ) as opened:
             with self.assertRaises(sarvam.SarvamError):
-                sarvam.send_http("https://api.sarvam.ai/x", b"{}", {"api-subscription-key": KEY}, 5)
+                sarvam.send_http(
+                    "https://api.sarvam.ai/x", b"{}", {"api-subscription-key": KEY}, 5
+                )
         request = opened.call_args.args[0]
 
         redirected = urllib.request.HTTPRedirectHandler().redirect_request(
-            request, None, 302, "Found", {}, "http://elsewhere.example/")
+            request, None, 302, "Found", {}, "http://elsewhere.example/"
+        )
 
         self.assertEqual(request.get_header("Api-subscription-key"), KEY)
         self.assertIsNone(redirected.get_header("Api-subscription-key"))
@@ -145,6 +150,29 @@ class SpeakTests(unittest.TestCase):
             sarvam.SarvamClient(KEY, send).speak("hello", "en-IN")
 
 
+class WhereTests(unittest.TestCase):
+    def where_from(self, reply: bytes, call):
+        client = sarvam.SarvamClient(KEY, lambda url, body, headers, timeout: reply)
+        with self.assertRaises(sarvam.SarvamError) as caught:
+            call(client)
+        return caught.exception.where
+
+    def test_an_unreadable_reply_still_says_which_call_it_was(self):
+        marker = "my-private-sentence"
+        calls = {
+            "/speech-to-text": lambda client: client.transcribe(b"a", "audio/webm"),
+            "/v2/chat/completions": lambda client: client.chat([]),
+            "/text-to-speech": lambda client: client.speak("hello", "en-IN"),
+        }
+        for path, call in calls.items():
+            for reply in (f"<html>{marker}".encode(), json.dumps({marker: 1}).encode()):
+                with self.subTest(path=path, reply=reply):
+                    where = self.where_from(reply, call)
+
+                    self.assertIn(path, where)
+                    self.assertNotIn(marker, where)
+
+
 class HttpErrorTests(unittest.TestCase):
     def raise_from_urlopen(self, status, body):
         error = urllib.error.HTTPError(
@@ -165,6 +193,22 @@ class HttpErrorTests(unittest.TestCase):
             self.assertNotIn("internal", error.message)
             self.assertNotIn(KEY, error.message + error.detail)
 
+    def test_says_which_call_failed_and_how_without_the_reply(self):
+        error = self.raise_from_urlopen(400, b'{"error":{"message":"internal"}}')
+
+        self.assertEqual(error.where, "HTTP 400 from https://api.sarvam.ai/x")
+
+    def test_says_which_call_could_not_be_reached(self):
+        with mock.patch(
+            "urllib.request.urlopen", side_effect=urllib.error.URLError("offline")
+        ):
+            with self.assertRaises(sarvam.SarvamError) as caught:
+                sarvam.send_http("https://api.sarvam.ai/x", b"", {}, 5)
+
+        self.assertEqual(
+            caught.exception.where, "URLError from https://api.sarvam.ai/x"
+        )
+
     def test_a_long_recording_says_so(self):
         error = self.raise_from_urlopen(
             400,
@@ -174,7 +218,9 @@ class HttpErrorTests(unittest.TestCase):
         self.assertIn("30 seconds", error.message)
 
     def test_a_reply_cut_off_on_the_way_is_a_sarvam_error(self):
-        with mock.patch("urllib.request.urlopen", side_effect=http.client.IncompleteRead(b"ab")):
+        with mock.patch(
+            "urllib.request.urlopen", side_effect=http.client.IncompleteRead(b"ab")
+        ):
             with self.assertRaises(sarvam.SarvamError) as caught:
                 sarvam.send_http("https://api.sarvam.ai/x", b"", {}, 5)
 

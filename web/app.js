@@ -412,7 +412,11 @@ async function takeTurn(line, signal, listening) {
   } catch (error) {
     if (!signal.aborted) {
       stopPlayback();
-      tell(playbackMessage(error), "error");
+      const why = playbackMessage(error);
+      tell(why, "error");
+      // Under the line too: on a phone the status line is off screen.
+      report(line, [why]);
+      line.report.scrollIntoView({ block: "nearest" });
     }
     return false;
   }

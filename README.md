@@ -87,7 +87,14 @@ count what has been spent, because Render's free service forgets everything when
 
 Public mode switches on when `RENDER_EXTERNAL_HOSTNAME` is set, which Render does itself. It
 will not start without the two Upstash values. A free service sleeps when idle, so the first
-visit after a quiet spell is slow.
+visit after a quiet spell is slow, and lines left on an open page expire.
+
+Once it is up, make one recording. A wrong token does not stop the app from starting; it shows
+then, as a message that the demo is paused. Paste the values without quotes, and use the token
+that can write, not the read-only one. Share the `onrender.com` address: a custom domain is
+refused.
+
+Upstash deletes a free database that gets no requests for about 30 days, and emails first.
 
 ### Limits on a public copy
 
@@ -104,7 +111,11 @@ visit after a quiet spell is slow.
   and a turn 1 MB.
 
 The daily and total caps are the firm limit. The per-visitor limits depend on the visitor
-address the host passes on.
+address the host passes on. They count tries, failed ones included, and are kept in memory, so
+they start again whenever the service sleeps, restarts or is redeployed.
+
+The total cap never resets. A full practice with the check on counts as about 2 credits, so
+400 is around 200 practices; raise `TOTAL_CAP_CREDITS` if you need more.
 
 ## Privacy and safety
 

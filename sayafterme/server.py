@@ -120,9 +120,12 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(refused.status, {"error": refused.message})
         except SarvamError as error:
             # %r: reply text from outside must not be able to write terminal escapes.
-            # It can also repeat what someone said, so a public copy leaves it out.
-            why = error.message if public else error.detail or error.message
-            log.error("Sarvam failed: %r", why)
+            # It can also repeat what someone said, so a public copy leaves it out and
+            # logs only which call failed and how.
+            if public:
+                log.error("Sarvam failed: %r %s", error.message, error.where)
+            else:
+                log.error("Sarvam failed: %r", error.detail or error.message)
             self._send_json(502, {"error": error.message})
         except ConnectionError:
             log.info("the browser closed the connection")

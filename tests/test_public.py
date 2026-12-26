@@ -221,6 +221,21 @@ class QuietLogTests(PublicTestCase):
         self.assertIn("Credits have run out.", everything)
         self.assertNotIn(self.SECRET_WORDS, everything)
 
+    def test_a_sarvam_failure_is_logged_with_the_call_and_its_status(self):
+        error = SarvamError(
+            "Sarvam could not finish that. Try again.",
+            detail=f"HTTP 400 from somewhere: {self.SECRET_WORDS}",
+        )
+        error.where = "HTTP 400 from https://api.sarvam.ai/speech-to-text"
+        self.client.error = error
+
+        with self.assertLogs("sayafterme", "INFO") as logged:
+            self.record()
+
+        everything = "\n".join(logged.output)
+        self.assertIn(error.where, everything)
+        self.assertNotIn(self.SECRET_WORDS, everything)
+
     def test_an_unusable_reply_is_logged_without_what_it_said(self):
         def chat(messages, strict=False):
             raise UnusableReply("try again", self.SECRET_WORDS)
