@@ -255,11 +255,18 @@ class Guard:
         return self._digest(f"visitor\n{visitor}")[:8]
 
 
+def proxy_address(header: str):
+    """The address the proxy's header carries, or None if it carries none."""
+    try:
+        return ipaddress.ip_address(header.strip())
+    except ValueError:
+        return None
+
+
 def visitor_address(header: str, peer: str) -> str:
     """One visitor: from the proxy's header, or else from the connection itself."""
-    try:
-        address = ipaddress.ip_address(header.strip())
-    except ValueError:
+    address = proxy_address(header)
+    if address is None:
         address = ipaddress.ip_address(peer)
     if address.version == 4:
         return str(address)

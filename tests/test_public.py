@@ -91,6 +91,13 @@ class AddressTests(PublicTestCase):
             self.assertEqual(response.status, 403, name)
             self.assertNotIn(b"127.0.0.1", body)
 
+    def test_tells_browsers_to_keep_using_https(self):
+        response, _ = self.request("GET", "/")
+
+        self.assertEqual(
+            response.getheader("Strict-Transport-Security"), "max-age=31536000"
+        )
+
     def test_takes_posts_only_from_its_own_https_page(self):
         for origin in (f"http://{HOST}", "https://evil.example", "null"):
             response, _ = self.record(Origin=origin)
@@ -208,6 +215,18 @@ class QuietLogTests(PublicTestCase):
         self.assertIn("visitor=", everything)
         for private in (self.SECRET_WORDS, "203.0.113.55", "language=", "one"):
             self.assertNotIn(private, everything)
+
+    def test_the_log_says_where_the_visitor_address_came_from(self):
+        # On a hosted copy, "connection" means everyone behind the proxy shares a limit.
+        for sent, source in (
+            ({"CF-Connecting-IP": "203.0.113.55"}, "header"),
+            ({}, "connection"),
+            ({"CF-Connecting-IP": "not an address"}, "connection"),
+        ):
+            with self.assertLogs("sayafterme", "INFO") as logged:
+                self.record(**sent)
+
+            self.assertIn(f" from={source} reserved=", "\n".join(logged.output), sent)
 
     def test_a_sarvam_failure_is_logged_without_its_reply_text(self):
         self.client.error = SarvamError(

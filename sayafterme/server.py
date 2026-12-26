@@ -36,6 +36,8 @@ SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",
+    # Browsers read this over https only, so a local copy is unaffected.
+    "Strict-Transport-Security": "max-age=31536000",
 }
 
 
@@ -191,10 +193,11 @@ class Handler(BaseHTTPRequestHandler):
         if site is None:
             yield
             return
-        visitor = guard.visitor_address(
-            self.headers.get("CF-Connecting-IP", ""), self.client_address[0]
-        )
-        self._note = f" visitor={site.guard.tag(visitor)}"
+        header = self.headers.get("CF-Connecting-IP", "")
+        visitor = guard.visitor_address(header, self.client_address[0])
+        # "connection" on a hosted copy means everyone behind the proxy shares a limit.
+        source = "connection" if guard.proxy_address(header) is None else "header"
+        self._note = f" visitor={site.guard.tag(visitor)} from={source}"
         with site.guard.spend(kind, visitor, cost):
             self._note += f" reserved={cost}"
             yield
