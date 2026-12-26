@@ -428,6 +428,7 @@ function stopPlayback() {
   player.pause();
   practising = false;
   practiseButton.textContent = PRACTISE_LABEL;
+  practiseButton.classList.remove("floating");
   lines.forEach((line) => setCue(line, ""));
 }
 
@@ -441,6 +442,7 @@ async function practiseAll() {
   unlockPlayer();
   practising = true;
   practiseButton.textContent = "Stop";
+  practiseButton.classList.add("floating");
   const { signal } = turns;
   const wanted = checkBox.checked; // only then was the microphone asked for
   const listening = await mayListen();

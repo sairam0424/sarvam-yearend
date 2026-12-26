@@ -12,6 +12,9 @@
 
 * { box-sizing: border-box; }
 
+/* Keeps whatever is scrolled to, by the app or the keyboard, clear of the status and Stop. */
+html { scroll-padding-block: 5rem; }
+
 body {
   margin: 0;
   background: var(--paper);
@@ -145,7 +148,16 @@ select {
 
 .status {
   min-height: 1.6em;
-  margin: 1.25rem 0;
+  margin: 1rem 0;
+  padding: 0.25rem 0;
+}
+
+/* Practice scrolls the page, so the status follows and keeps saying whose turn it is. */
+.status:not(:empty) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
 }
 
 .status.error {
@@ -241,6 +253,17 @@ progress::-webkit-progress-bar { background: var(--rule); }
   background: var(--listen);
   color: #fff;
   font-weight: 600;
+}
+
+/* On a phone the button scrolls away before the last turn, so while practising it floats. */
+@media (max-width: 34rem), (max-height: 34rem) {
+  .practise.floating {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1;
+    box-shadow: 0 0.25rem 1rem rgb(28 26 74 / 0.35);
+  }
 }
 
 /* "Check what I say": the words picked up are underlined, the others dotted. */

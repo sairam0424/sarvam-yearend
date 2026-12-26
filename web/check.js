@@ -96,6 +96,11 @@ async function startListening(signal) {
 
 // Each sentence is text, or a list of text and elements.
 function report(line, sentences) {
+  // A result for an earlier line pushes the line being said down the page. Follow it, but
+  // only if it was on screen: someone reading higher up is left where they are.
+  const current = lines.find((other) => other.item.dataset.state);
+  const box = current?.item.getBoundingClientRect();
+  const following = box && box.top >= 0 && box.bottom <= window.innerHeight;
   line.report.replaceChildren(
     ...sentences.map((sentence) => {
       const paragraph = element("p", "");
@@ -103,6 +108,7 @@ function report(line, sentences) {
       return paragraph;
     }),
   );
+  if (following) current.item.scrollIntoView({ block: "nearest" });
 }
 
 // Text in the line's own language, tagged so that a screen reader says it in it.
