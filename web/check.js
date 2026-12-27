@@ -129,6 +129,7 @@ function inItsLanguage(line, text) {
 // Back to the plain line; an answer still on its way for an earlier turn is dropped.
 function clearMarks(line) {
   line.attempt += 1;
+  line.forgetTake();
   line.words.textContent = line.text;
   report(line, []);
 }
@@ -164,6 +165,7 @@ async function checkTurn(line, turn) {
         report(line, checkBox.checked ? [NOT_RECORDED] : []);
       return;
     }
+    if (attempt === line.attempt) line.keepTake(recording);
     const response = await fetch(
       `/api/heard?language=${encodeURIComponent(line.language)}`,
       {

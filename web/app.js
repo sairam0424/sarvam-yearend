@@ -18,6 +18,7 @@ const MIC_ERRORS = {
 };
 
 const SMALLEST_LINE_PX = 17;
+const SLOW_RATE = 0.75;
 // Browsers built into other apps often refuse the microphone without asking.
 const IN_APP = /; wv\)|FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent);
 const ASK_HINT_MS = 4000;
@@ -39,6 +40,7 @@ const list = byId("lines");
 const practiseButton = byId("practise");
 const steps = byId("steps");
 const resendButton = byId("resend");
+const slowButton = byId("slow");
 const aidButtons = { roman: byId("roman"), meaning: byId("meaning") };
 let aidsOn = { roman: false, meaning: false };
 
@@ -48,6 +50,7 @@ let lines = [];
 let practising = false;
 let unsent = null; // the last take, while it is still worth sending again
 let screenLock = Promise.resolve(null);
+let slow = false; // stays on from one take to the next
 let turns = new AbortController(); // Aborting it stops whatever is playing or counting down.
 
 // One audio element for every line: Safari only lets a page play sound later through an
@@ -137,7 +140,7 @@ function beginRecording(stream) {
 
   active.start();
   recorder = active;
-  keepTake(null);
+  keepUnsent(null);
   wakeServer();
   recordButton.classList.remove("again");
   recordButton.classList.add("recording");
@@ -162,7 +165,7 @@ function stopRecording() {
   if (recorder && recorder.state === "recording") recorder.stop();
 }
 
-function keepTake(recording) {
+function keepUnsent(recording) {
   unsent = recording;
   resendButton.hidden = !recording;
 }
@@ -188,7 +191,7 @@ async function requestLines(recording) {
     return;
   }
   recordButton.disabled = true;
-  keepTake(null);
+  keepUnsent(null);
   tell("Writing your four lines…", "busy");
   const stopWaitNotes = noteTheWait();
   let arrived = false;
@@ -204,14 +207,14 @@ async function requestLines(recording) {
       },
     );
     if (!response.ok) {
-      if (worthResending(response.status)) keepTake(recording);
+      if (worthResending(response.status)) keepUnsent(recording);
       tell(await errorFrom(response), "error");
       return;
     }
     showLines(await response.json(), wanted);
     arrived = true;
   } catch {
-    keepTake(recording);
+    keepUnsent(recording);
     tell(NO_ANSWER, "error");
   } finally {
     stopWaitNotes();
@@ -292,6 +295,12 @@ function makeLine(text, language, number, token, meaningIn) {
   const hear = element("button", "hear", "Hear it");
   hear.type = "button";
   hear.setAttribute("aria-label", `Hear line ${number}`);
+  const mine = element("button", "mine", "Hear mine");
+  mine.type = "button";
+  mine.setAttribute("aria-label", `Hear your take of line ${number}`);
+  mine.hidden = true;
+  const plays = element("div", "plays");
+  plays.append(hear, mine);
   const cue = element("div", "cue");
   const turn = element("span", "turn");
   const bar = element("progress", "bar");
@@ -301,10 +310,11 @@ function makeLine(text, language, number, token, meaningIn) {
   cue.append(turn, bar);
   const report = element("div", "report");
   report.setAttribute("aria-live", "polite");
-  item.append(words, roman, meaning, hear, cue, report);
+  item.append(words, roman, meaning, plays, cue, report);
 
   let speech = null; // Fetched once, then replayed for free.
   let readings = {}; // Each reading aid is asked for once, then kept.
+  let take = null; // The person's last checked turn. It never leaves the page to be replayed.
   const line = {
     number,
     text,
@@ -336,10 +346,28 @@ function makeLine(text, language, number, token, meaningIn) {
       readings = { ...readings, [aid]: readings[aid] || ask() };
       return readings[aid];
     },
+    keepTake(recording) {
+      this.forgetTake();
+      take = URL.createObjectURL(recording);
+      mine.hidden = false;
+    },
+    forgetTake() {
+      if (take) URL.revokeObjectURL(take);
+      take = null;
+      mine.hidden = true;
+    },
     release() {
       if (speech) speech.then(URL.revokeObjectURL, () => {});
+      this.forgetTake();
     },
   };
+  mine.addEventListener("click", () => {
+    stopPlayback();
+    tell("");
+    player.defaultPlaybackRate = 1; // their own voice at its own speed
+    player.src = take;
+    player.play().catch((error) => report(line, [playbackMessage(error)]));
+  });
   hear.addEventListener("click", async () => {
     stopPlayback();
     unlockPlayer();
@@ -549,6 +577,8 @@ async function takeTurn(line, signal, listening) {
     if (signal.aborted) return false;
 
     player.src = url;
+    player.defaultPlaybackRate = slow ? SLOW_RATE : 1;
+    player.playbackRate = player.defaultPlaybackRate;
     const ended = endOfPlayback(signal);
     ended.catch(() => {}); // Handled where it is awaited; this covers play() failing first.
     await player.play();
@@ -559,7 +589,9 @@ async function takeTurn(line, signal, listening) {
 
     // Give a little longer than the voice took, and longer still when it is recorded, so
     // that the last words are not cut off.
-    const seconds = Number.isFinite(player.duration) ? player.duration : 3;
+    const seconds =
+      (Number.isFinite(player.duration) ? player.duration : 3) /
+      player.playbackRate;
     const recording = listening ? await startListening(signal) : null;
     if (signal.aborted) return false;
     const length = recording
@@ -649,6 +681,10 @@ recordButton.addEventListener("click", () =>
   recorder ? stopRecording() : startRecording(),
 );
 practiseButton.addEventListener("click", practiseAll);
+slowButton.addEventListener("click", () => {
+  slow = !slow;
+  slowButton.setAttribute("aria-pressed", String(slow));
+});
 resendButton.addEventListener("click", async () => {
   if (recorder || recordButton.disabled || !unsent) return;
   stopPlayback();

@@ -46,9 +46,10 @@
         <button id="practise" class="practise" type="button">Practise all four</button>
       </div>
       <label class="check"><input id="check" type="checkbox" checked aria-describedby="check-note"> Check what I say (uses the mic)</label>
-      <div class="aids" role="group" aria-label="Help reading the lines">
+      <div class="aids" role="group" aria-label="Help with the lines">
         <button id="roman" class="aid-toggle" type="button" aria-pressed="false" hidden>English letters</button>
         <button id="meaning" class="aid-toggle" type="button" aria-pressed="false" hidden>What it means</button>
+        <button id="slow" class="aid-toggle" type="button" aria-pressed="false">Slower voice</button>
       </div>
       <div id="steps" class="steps" aria-hidden="true"></div>
       <ol id="lines" class="lines"></ol>
@@ -64,7 +65,7 @@
     <footer>
       <details>
         <summary>About your data, the models and the font</summary>
-        <p>Your voice goes through this app to Sarvam AI to be turned into text: what you say at the start, and your turns while “Check what I say” is ticked. This app does not save either. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4 Flash. “English letters” comes from Sarvam Transliterate and “What it means” from Sarvam Mayura Translate; they are sent only the four lines, and only when you ask. The font is Anek, under the <a href="/fonts/OFL.txt">SIL Open Font License</a>. <a href="https://github.com/sairam0424/sarvam-yearend">Source and setup</a>.</p>
+        <p>Your voice goes through this app to Sarvam AI to be turned into text: what you say at the start, and your turns while “Check what I say” is ticked. This app does not save either. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4 Flash. “English letters” comes from Sarvam Transliterate and “What it means” from Sarvam Mayura Translate; they are sent only the four lines, and only when you ask. “Hear mine” plays your last turn from this page’s memory; it is gone when you close the page. The font is Anek, under the <a href="/fonts/OFL.txt">SIL Open Font License</a>. <a href="https://github.com/sairam0424/sarvam-yearend">Source and setup</a>.</p>
       </details>
     </footer>
   </main>

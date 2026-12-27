@@ -370,10 +370,9 @@ select {
 }
 
 /* Reading aids, off until asked for. */
-.aids { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.aids { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
 
 .aid-toggle {
-  margin-bottom: 0.75rem;
   border-width: 1px;
   border-color: var(--edge);
   font-weight: 400;
@@ -382,7 +381,7 @@ select {
 .aid-toggle[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
 
 .aid {
-  grid-column: 2 / -1;
+  grid-column: 2;
   margin: 0.35rem 0 0;
   color: var(--quiet);
   line-height: var(--lh, 1.55);
@@ -390,6 +389,16 @@ select {
 }
 
 .aid.failed { color: var(--record); }
+
+/* "Hear it" and "Hear mine" sit beside the words and whatever help is under them. */
+.plays {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  grid-column: 3;
+  grid-row: 1 / span 3;
+  width: 7.5rem; /* the same on every line, so the words wrap alike */
+}
 
 /* The cue bar: whose turn it is, and how long is left of it. */
 .cue {
@@ -516,8 +525,8 @@ footer a { color: inherit; }
     color: var(--quiet);
     font: 400 1.0625rem/1.8 var(--ui);
   }
-  .words, .aid, .hear, .cue, .report { grid-column: 1 / -1; }
-  .hear { justify-self: start; margin-top: 0.5rem; }
+  .words, .aid, .plays, .cue, .report { grid-column: 1 / -1; }
+  .plays { grid-row: auto; flex-flow: row wrap; width: auto; margin-top: 0.5rem; }
 }
 
 /* ---- the practice stage ---- */
@@ -552,7 +561,7 @@ body[data-stage="say"] {
 
 body[data-stage] :is(h1, .intro, .controls, .privacy, #result-title, .ai-note, .said, footer, #result details),
 body[data-stage] .line:not([data-state="wait"], [data-state="listen"], [data-state="say"]),
-body[data-stage] :is(.hear, .report, .aids, .resend) { display: none; }
+body[data-stage] :is(.plays, .report, .aids, .resend) { display: none; }
 
 body[data-stage] main { padding-bottom: 7rem; }
 body[data-stage] .status:not(:empty) { background: var(--field); }
