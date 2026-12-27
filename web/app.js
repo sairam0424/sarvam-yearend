@@ -21,6 +21,11 @@ const SMALLEST_LINE_PX = 17;
 // Browsers built into other apps often refuse the microphone without asking.
 const IN_APP = /; wv\)|FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent);
 const ASK_HINT_MS = 4000;
+// A free server that was asleep can take most of a minute: say so instead of going quiet.
+const WAIT_NOTES = [
+  [12_000, "Still writing your four lines…"],
+  [30_000, "Still working. If the app was asleep, waking it can take a minute."],
+];
 
 const byId = (id) => document.getElementById(id);
 const recordButton = byId("record");
@@ -33,6 +38,7 @@ const said = byId("said");
 const list = byId("lines");
 const practiseButton = byId("practise");
 const steps = byId("steps");
+const resendButton = byId("resend");
 const aidButtons = { roman: byId("roman"), meaning: byId("meaning") };
 let aidsOn = { roman: false, meaning: false };
 
@@ -40,6 +46,8 @@ let recorder = null;
 let ticker = 0;
 let lines = [];
 let practising = false;
+let unsent = null; // the last take, while it is still worth sending again
+let screenLock = Promise.resolve(null);
 let turns = new AbortController(); // Aborting it stops whatever is playing or counting down.
 
 // One audio element for every line: Safari only lets a page play sound later through an
@@ -129,6 +137,8 @@ function beginRecording(stream) {
 
   active.start();
   recorder = active;
+  keepTake(null);
+  wakeServer();
   recordButton.classList.remove("again");
   recordButton.classList.add("recording");
   recordButton.textContent = "Stop";
@@ -152,6 +162,25 @@ function stopRecording() {
   if (recorder && recorder.state === "recording") recorder.stop();
 }
 
+function keepTake(recording) {
+  unsent = recording;
+  resendButton.hidden = !recording;
+}
+
+// A 429 or a 5xx is about the wait or about us, not about what was recorded.
+const worthResending = (status) => status === 429 || status >= 500;
+
+// Wakes a sleeping server while the person talks, so that they wait less afterwards.
+const wakeServer = () => fetch("/", { method: "HEAD" }).catch(() => {});
+
+// Returns what takes the notes away again.
+function noteTheWait() {
+  const timers = WAIT_NOTES.map(([after, note]) =>
+    setTimeout(tell, after, note, "busy"),
+  );
+  return () => timers.forEach(clearTimeout);
+}
+
 async function requestLines(recording) {
   if (!recording.size) {
     hideResult(false);
@@ -159,7 +188,9 @@ async function requestLines(recording) {
     return;
   }
   recordButton.disabled = true;
+  keepTake(null);
   tell("Writing your four lines…", "busy");
+  const stopWaitNotes = noteTheWait();
   let arrived = false;
   // The dropdown can change while we wait, so remember what was asked for.
   const wanted = languageSelect.value;
@@ -173,14 +204,17 @@ async function requestLines(recording) {
       },
     );
     if (!response.ok) {
+      if (worthResending(response.status)) keepTake(recording);
       tell(await errorFrom(response), "error");
       return;
     }
     showLines(await response.json(), wanted);
     arrived = true;
   } catch {
+    keepTake(recording);
     tell(NO_ANSWER, "error");
   } finally {
+    stopWaitNotes();
     recordButton.disabled = false;
     hideResult(false);
     showRecordButton();
@@ -556,11 +590,25 @@ async function takeTurn(line, signal, listening) {
   }
 }
 
+// Nobody touches a phone while saying a line back, so ask it not to lock. A browser that
+// cannot, or will not, just carries on.
+function keepScreenOn() {
+  screenLock =
+    navigator.wakeLock?.request("screen").catch(() => null) ??
+    Promise.resolve(null);
+}
+
+function letScreenSleep() {
+  screenLock.then((lock) => lock?.release()).catch(() => {});
+  screenLock = Promise.resolve(null);
+}
+
 function stopPlayback() {
   turns.abort();
   turns = new AbortController();
   player.pause();
   practising = false;
+  letScreenSleep();
   practiseButton.textContent = PRACTISE_LABEL;
   lines.forEach((line) => setCue(line, ""));
   leaveStage();
@@ -577,6 +625,7 @@ async function practiseAll() {
   stopPlayback();
   unlockPlayer();
   practising = true;
+  keepScreenOn();
   practiseButton.textContent = "Stop";
   const { signal } = turns;
   const wanted = checkBox.checked; // only then was the microphone asked for
@@ -600,6 +649,17 @@ recordButton.addEventListener("click", () =>
   recorder ? stopRecording() : startRecording(),
 );
 practiseButton.addEventListener("click", practiseAll);
+resendButton.addEventListener("click", async () => {
+  if (recorder || recordButton.disabled || !unsent) return;
+  stopPlayback();
+  hideResult(true);
+  await requestLines(unsent);
+  if (!resendButton.hidden) resendButton.focus();
+});
+// The browser drops the screen lock when the page is hidden.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && practising) keepScreenOn();
+});
 Object.entries(aidButtons).forEach(([aid, button]) =>
   button.addEventListener("click", () => toggleAid(aid)),
 );

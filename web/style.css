@@ -277,6 +277,8 @@ select {
   font-weight: 600;
 }
 
+.resend { margin: 0 0 1rem; }
+
 .result-head {
   display: flex;
   flex-wrap: wrap;
@@ -550,7 +552,7 @@ body[data-stage="say"] {
 
 body[data-stage] :is(h1, .intro, .controls, .privacy, #result-title, .ai-note, .said, footer, #result details),
 body[data-stage] .line:not([data-state="wait"], [data-state="listen"], [data-state="say"]),
-body[data-stage] :is(.hear, .report, .aids) { display: none; }
+body[data-stage] :is(.hear, .report, .aids, .resend) { display: none; }
 
 body[data-stage] main { padding-bottom: 7rem; }
 body[data-stage] .status:not(:empty) { background: var(--field); }
