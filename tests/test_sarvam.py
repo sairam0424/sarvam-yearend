@@ -151,21 +151,43 @@ class SpeakTests(unittest.TestCase):
 
 
 class ReadingAidTests(unittest.TestCase):
-    def test_transliterate_asks_for_english_letters(self):
-        send = FakeSend({"transliterated_text": "namaste"})
+    def spelt(self, content, line="नमस्ते", language="hi-IN"):
+        send = FakeSend(chat_reply(content))
+        return send, sarvam.SarvamClient(KEY, send).transliterate(line, language)
 
-        text = sarvam.SarvamClient(KEY, send).transliterate("नमस्ते", "hi-IN")
+    def test_english_letters_are_asked_of_the_chat_model(self):
+        send, text = self.spelt('{"roman": "namaste"}')
 
         self.assertEqual(text, "namaste")
-        self.assertEqual(send.calls[0]["url"], "https://api.sarvam.ai/transliterate")
         self.assertEqual(
-            json.loads(send.calls[0]["body"]),
-            {
-                "input": "नमस्ते",
-                "source_language_code": "hi-IN",
-                "target_language_code": "en-IN",
-            },
+            send.calls[0]["url"], "https://api.sarvam.ai/v2/chat/completions"
         )
+        payload = json.loads(send.calls[0]["body"])
+        system, said = payload["messages"]
+        self.assertIn("Hindi", system["content"])
+        self.assertIn("Never translate", system["content"])
+        self.assertEqual(said, {"role": "user", "content": "नमस्ते"})
+        # One line, so a reply that runs away is cut off early and costs little.
+        self.assertLess(payload["max_tokens"], sarvam.CHAT_MAX_TOKENS)
+
+    def test_a_full_stop_in_the_line_stays_a_full_stop(self):
+        _, text = self.spelt('{"roman": "Maine chai banai।"}', line="मैंने चाय बनाई।")
+
+        self.assertEqual(text, "Maine chai banai.")
+
+    def test_a_reply_that_is_not_english_letters_is_refused(self):
+        replies = {
+            "still in its own script": '{"roman": "नमस्ते"}',
+            "half in its own script": '{"roman": "nama स्ते"}',
+            "empty": '{"roman": "  "}',
+            "not JSON": "namaste",
+            "another shape": '{"text": "namaste"}',
+            "not a string": '{"roman": 4}',
+            "stuck repeating": json.dumps({"roman": "gharana" + "-na" * 80}),
+        }
+        for why, content in replies.items():
+            with self.subTest(why), self.assertRaises(sarvam.SarvamError):
+                self.spelt(content)
 
     def test_translate_asks_mayura(self):
         send = FakeSend({"translated_text": "வணக்கம்"})

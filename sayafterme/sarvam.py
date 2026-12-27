@@ -5,6 +5,7 @@ import base64
 import binascii
 import http.client
 import json
+import re
 import urllib.error
 import urllib.request
 import uuid
@@ -44,6 +45,18 @@ FOUR_LINES = {
     },
 }
 TRY_AGAIN = "Sarvam could not finish that. Try again."
+# A line is at most 200 characters; this is room to spare, and it ends a runaway reply.
+ROMAN_MAX_TOKENS = 300
+# Devanagari to Malayalam, without the two full stops (U+0964, U+0965) they share.
+_INDIAN_LETTERS = re.compile("[\u0900-\u0963\u0966-\u0d7f]")
+_SPELL_IT = (
+    "The user sends one sentence written in {language}. Write the same sentence in "
+    "English letters, so that someone who cannot read the script can say it aloud. Spell "
+    "each word the way it is pronounced in {language}. Never translate, never replace a "
+    "word with one from another language, never add or leave out a word. Use only plain "
+    "letters a to z, with no accents. Keep the punctuation. Write a word that is English "
+    'to begin with in its usual English spelling. Reply with JSON only: {{"roman": "..."}}'
+)
 
 
 class SarvamError(Exception):
@@ -166,14 +179,16 @@ class SarvamClient:
                 "unexpected reply from /speech-to-text",
             ) from error
 
-    def chat(self, messages: list, strict: bool = False) -> str:
+    def chat(
+        self, messages: list, strict: bool = False, max_tokens: int = CHAT_MAX_TOKENS
+    ) -> str:
         reply = self._post_json(
             "/v2/chat/completions",
             {
                 "model": CHAT_MODEL,
                 "messages": messages,
                 "temperature": CHAT_TEMPERATURE,
-                "max_tokens": CHAT_MAX_TOKENS,
+                "max_tokens": max_tokens,
                 "response_format": FOUR_LINES if strict else ANY_JSON,
             },
         )
@@ -212,13 +227,33 @@ class SarvamClient:
             ) from error
 
     def transliterate(self, text: str, source_language: str) -> str:
-        """Return `text` written in English letters."""
-        payload = {
-            "input": text,
-            "source_language_code": source_language,
-            "target_language_code": "en-IN",
-        }
-        return self._text_from("/transliterate", payload, "transliterated_text")
+        """Return `text` written in English letters.
+
+        The chat model does this. Tried on 27 Dec 2026, Sarvam's Transliterate put other
+        languages' words into some lines ("Maine" for the Bengali word for "I") and wrote
+        "evening" where a Telugu line said "morning".
+        """
+        name = config.LANGUAGES[source_language][0]
+        reply = self.chat(
+            [
+                {"role": "system", "content": _SPELL_IT.format(language=name)},
+                {"role": "user", "content": text},
+            ],
+            max_tokens=ROMAN_MAX_TOKENS,
+        )
+        try:
+            answer = json.loads(reply[reply.find("{") : reply.rfind("}") + 1])
+            found = answer["roman"].replace("\u0964", ".").strip()
+        except (ValueError, KeyError, TypeError, AttributeError):
+            found = ""
+        # Nothing here can tell a wrong word from a right one. It catches the rest: no
+        # answer, a line left in its own script, and a reply stuck repeating itself.
+        too_long = len(found) > 4 * len(text) + 20
+        if not found or too_long or _INDIAN_LETTERS.search(found):
+            raise SarvamError(
+                TRY_AGAIN, f"English letters reply: {reply!r:.200}", "unusable spelling"
+            )
+        return found
 
     def translate(self, text: str, source_language: str, target_language: str) -> str:
         """Return what `text` means, in `target_language`."""

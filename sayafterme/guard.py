@@ -30,7 +30,8 @@ RECORDING_COST = 400_000  # 0.40 credits: speech to text and both chat attempts
 SPEECH_COST_PER_CHAR = 2_500  # 0.0025 credits for each character read aloud
 # 0.30 credits to check one say-back: a clip of up to 30 seconds, the most Sarvam takes.
 HEARD_COST = 300_000
-# English letters and meanings: Transliterate and Translate list at Rs 2 per 1,000 characters.
+# English letters and meanings: Translate lists at Rs 2 per 1,000 characters, and English
+# letters come from the chat model, about half a paisa a line with its reply capped.
 READING_COST_PER_CHAR = 2_500
 
 DAY_KEY = "sayafterme:day:"

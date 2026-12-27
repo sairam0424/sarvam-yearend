@@ -46,7 +46,7 @@ these Sarvam models:
 | Text to four short lines | `sarvam-105b-conversations` |
 | Each line read aloud | `bulbul:v4-flash` |
 | Your turn turned into text and compared with the line | `saaras:v4` |
-| **English letters**, only when you ask | Sarvam Transliterate |
+| **English letters**, only when you ask | `sarvam-105b-conversations` |
 | **What it means**, only when you ask | `mayura:v1` |
 
 You can ask for lines in Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi,
@@ -162,8 +162,9 @@ English letters and meanings add less than 1 more, so 400 is around 150 to 200 p
 - Your recording, and each turn while "Check what I say" is ticked (it is ticked when the page
   opens), goes to the server and on to Sarvam to be turned into text. The words from your
   recording then go to Sarvam's chat model to write the lines, and all four lines go to Sarvam's
-  voice model as soon as they appear, so they are ready to be read aloud. The lines also go to
-  Sarvam's transliteration or translation service when you ask for English letters or a meaning.
+  voice model as soon as they appear, so they are ready to be read aloud. A line goes back to the
+  chat model when you ask for English letters, and to Sarvam's translation service when you ask
+  for its meaning.
   The app writes no audio to disk, and **Hear mine** plays your turn from the page's own memory.
 - The voice that reads the lines is AI-generated.
 - On your computer the server listens to that computer only and refuses requests that other
