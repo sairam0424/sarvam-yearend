@@ -11,7 +11,7 @@ const NO_ANSWER =
 // Covers a blocked microphone and a question the person closed: a browser reports both alike.
 const MIC_ERRORS = {
   NotAllowedError:
-    "The microphone was not allowed. Tap Start talking and choose Allow. If no question appears, turn it on for this site in your browser’s settings.",
+    "The microphone was not allowed. Tap the button again and choose Allow. If no question appears, turn it on for this site in your browser’s settings.",
   NotFoundError: "No microphone was found. Connect one and try again.",
   NotReadableError:
     "Another app is using the microphone. Close it and try again.",
@@ -19,6 +19,11 @@ const MIC_ERRORS = {
 
 const SMALLEST_LINE_PX = 17;
 const SLOW_RATE = 0.75;
+// Said to a screen reader, since the text lands under lines it may have passed.
+const AID_ARRIVED = {
+  roman: "English letters are under each line.",
+  meaning: "The meaning is under each line.",
+};
 // Browsers built into other apps often refuse the microphone without asking.
 const IN_APP = /; wv\)|FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent);
 const ASK_HINT_MS = 4000;
@@ -29,6 +34,7 @@ const WAIT_NOTES = [
 ];
 
 const byId = (id) => document.getElementById(id);
+const aiNote = document.querySelector(".ai-note");
 const recordButton = byId("record");
 const clock = byId("clock");
 const languageSelect = byId("language");
@@ -78,7 +84,8 @@ async function errorFrom(response) {
 // The old lines leave the screen while a new take is made, so nothing can play into it.
 function hideResult(hide) {
   result.hidden = hide || lines.length === 0;
-  document.body.classList.toggle("has-lines", !result.hidden);
+  // Stays on during a new take, so that the button does not move under the finger.
+  document.body.classList.toggle("has-lines", lines.length > 0);
 }
 
 function showRecordButton() {
@@ -95,6 +102,7 @@ async function startRecording() {
     return;
   }
   recordButton.disabled = true;
+  offerExample(false);
   hideResult(true);
   let stream = null;
   const hint = setTimeout(
@@ -108,11 +116,17 @@ async function startRecording() {
   } catch (error) {
     if (stream) stream.getTracks().forEach((track) => track.stop());
     hideResult(false);
+    offerExample(true);
     tell(micProblem(error), "error");
   } finally {
     clearTimeout(hint);
     recordButton.disabled = false;
   }
+}
+
+// Not offered while a take is being made: its answer would be talked over.
+function offerExample(offered) {
+  exampleButton.hidden = !offered;
 }
 
 function micProblem(error) {
@@ -190,10 +204,12 @@ function noteTheWait() {
 async function requestLines(recording) {
   if (!recording.size) {
     hideResult(false);
+    offerExample(true);
     tell("Nothing was recorded. Try again.", "error");
     return;
   }
   recordButton.disabled = true;
+  offerExample(false);
   keepUnsent(null);
   tell("Writing your four lines…", "busy");
   const stopWaitNotes = noteTheWait();
@@ -210,8 +226,10 @@ async function requestLines(recording) {
       },
     );
     if (!response.ok) {
-      if (worthResending(response.status)) keepUnsent(recording);
-      tell(await errorFrom(response), "error");
+      const refusal = await response.json().catch(() => ({}));
+      if (worthResending(response.status) && !refusal.final)
+        keepUnsent(recording);
+      tell(refusal.error || FALLBACK_ERROR, "error");
       return;
     }
     showLines(await response.json(), wanted);
@@ -222,6 +240,7 @@ async function requestLines(recording) {
   } finally {
     stopWaitNotes();
     recordButton.disabled = false;
+    offerExample(true);
     hideResult(false);
     showRecordButton();
     fitAll();
@@ -297,10 +316,10 @@ function makeLine(text, language, number, token, meaningIn) {
   meaning.hidden = true;
   const hear = element("button", "hear", "Hear it");
   hear.type = "button";
-  hear.setAttribute("aria-label", `Hear line ${number}`);
+  hear.setAttribute("aria-label", `Hear it, line ${number}`);
   const mine = element("button", "mine", "Hear mine");
   mine.type = "button";
-  mine.setAttribute("aria-label", `Hear your take of line ${number}`);
+  mine.setAttribute("aria-label", `Hear mine, line ${number}`);
   mine.hidden = true;
   const plays = element("div", "plays");
   plays.append(hear, mine);
@@ -311,9 +330,9 @@ function makeLine(text, language, number, token, meaningIn) {
   bar.value = 0;
   bar.setAttribute("aria-hidden", "true");
   cue.append(turn, bar);
-  const report = element("div", "report");
-  report.setAttribute("aria-live", "polite");
-  item.append(words, roman, meaning, plays, cue, report);
+  const results = element("div", "report"); // not "report": that is check.js's function
+  results.setAttribute("aria-live", "polite");
+  item.append(words, roman, meaning, plays, cue, results);
 
   let speech = null; // Fetched once, then replayed for free.
   let readings = {}; // Each reading aid is asked for once, then kept.
@@ -329,7 +348,7 @@ function makeLine(text, language, number, token, meaningIn) {
     meaning,
     turn,
     bar,
-    report,
+    report: results,
     attempt: 0, // counts turns, so that a late answer cannot mark a newer one
     audio() {
       speech =
@@ -369,7 +388,10 @@ function makeLine(text, language, number, token, meaningIn) {
     tell("");
     player.defaultPlaybackRate = 1; // their own voice at its own speed
     player.src = take;
-    player.play().catch((error) => report(line, [playbackMessage(error)]));
+    player.play().catch((error) => {
+      // Tapping something else before it starts is not a fault.
+      if (error.name !== "AbortError") report(line, [playbackMessage(error)]);
+    });
   });
   hear.addEventListener("click", async () => {
     stopPlayback();
@@ -403,6 +425,7 @@ function showLines(data, wanted) {
   aidButtons.meaning.hidden = !meaningIn;
 
   isExample = Boolean(data.example);
+  aiNote.hidden = isExample;
   const written = languageName(data.language);
   resultTitle.textContent = isExample
     ? `An example in ${written}`
@@ -424,7 +447,8 @@ function showLines(data, wanted) {
 
 // What was said, under the lines.
 function heardNodes(data) {
-  if (data.example) return ["This is an example. Nothing was recorded."];
+  if (data.example)
+    return ["This is an example, not made from anything you said."];
   const heardName = languageName(data.spoken_language);
   const words = element("span", "", data.transcript);
   if (heardName) words.lang = webLanguage(data.spoken_language);
@@ -478,10 +502,16 @@ async function showAid(line, aid) {
   }
 }
 
-function toggleAid(aid) {
+async function toggleAid(aid) {
   aidsOn = { ...aidsOn, [aid]: !aidsOn[aid] };
   aidButtons[aid].setAttribute("aria-pressed", String(aidsOn[aid]));
-  lines.forEach((line) => showAid(line, aid));
+  const asked = lines;
+  await Promise.all(asked.map((line) => showAid(line, aid)));
+  if (!aidsOn[aid] || asked !== lines || !asked.length) return;
+  const failed = asked.find((line) => line[aid].classList.contains("failed"));
+  byId("announce").textContent = failed
+    ? failed[aid].textContent
+    : AID_ARRIVED[aid];
 }
 
 // A long word in an Indian script can be wider than a phone: make the line a little

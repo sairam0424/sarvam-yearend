@@ -217,6 +217,20 @@ class UsedUpTests(PublicTestCase):
         self.assertIn("Today's free limit is used up", json.loads(body)["error"])
         self.assertFalse(hasattr(self.client, "heard"))
 
+    def test_says_that_waiting_a_minute_will_not_help(self):
+        self.assertIs(json.loads(self.record()[1])["final"], True)
+
+
+class RetryHintTests(PublicTestCase):
+    def test_a_busy_minute_is_worth_waiting_out(self):
+        for _ in range(3):
+            self.record()
+
+        response, body = self.record()
+
+        self.assertEqual(response.status, 429)
+        self.assertNotIn("final", json.loads(body))
+
 
 class QuietLogTests(PublicTestCase):
     SECRET_WORDS = "my-private-sentence"
@@ -454,13 +468,37 @@ class ExampleTests(PublicTestCase):
     def example(self, language="hi-IN"):
         body = json.dumps({"language": language}).encode()
         data = json.loads(self.post("/api/example", body, "application/json")[1])
+        self.assertEqual(len(data["tokens"]), len(data["lines"]))
         return [
             {"text": text, "language": data["language"], "token": token}
-            for text, token in zip(data["lines"], data["tokens"], strict=True)
+            for text, token in zip(data["lines"], data["tokens"])
         ]
 
     def spent(self):
         return dict(self.counter.values)
+
+    def reading(self, line, aid="roman"):
+        body = json.dumps({**line, "aid": aid, "target": "en-IN"}).encode()
+        return self.post("/api/reading", body, "application/json")
+
+    def test_each_of_its_readings_is_paid_for_once(self):
+        line = self.example()[0]
+        for aid in ("roman", "meaning"):
+            first = self.reading(line, aid)[1]
+            after_one = self.spent()
+
+            response, again = self.reading(line, aid)
+
+            self.assertEqual((response.status, again), (200, first), aid)
+            self.assertEqual(self.spent(), after_one, aid)
+        self.assertEqual(len(self.client.read), 2)
+
+    def test_readings_of_other_lines_are_not_kept(self):
+        line = self.signed_line()
+        self.reading(line)
+        self.reading(line)
+
+        self.assertEqual(len(self.client.read), 2)
 
     def test_asking_for_it_costs_nothing(self):
         self.example()

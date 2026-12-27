@@ -143,7 +143,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             handle()
         except Refused as refused:
-            self._send_json(refused.status, {"error": refused.message})
+            hint = {"final": True} if refused.message in guard.FINAL else {}
+            self._send_json(refused.status, {"error": refused.message, **hint})
         except SarvamError as error:
             # %r: reply text from outside must not be able to write terminal escapes.
             # It can also repeat what someone said, so a public copy leaves it out and
@@ -278,15 +279,25 @@ class Handler(BaseHTTPRequestHandler):
     def _speak(self, body: bytes, query: dict):
         data, text, language = self._line_sent(body)
         self._check_signed(data.get("token"), text, language)
-        # Anyone can ask for the example, so each of its voices is paid for only once.
-        audio = self.server.example_voices.get((language, text))
-        if audio is None:
-            with self._metered("speak", len(text) * guard.SPEECH_COST_PER_CHAR):
-                audio = self.server.client.speak(text, language)
-            if text in EXAMPLES.get(language, ()):
-                kept = self.server.example_voices
-                self.server.example_voices = {**kept, (language, text): audio}
+        audio = self._bought_once_for_examples(
+            ("voice", language, text),
+            "speak",
+            len(text) * guard.SPEECH_COST_PER_CHAR,
+            functools.partial(self.server.client.speak, text, language),
+        )
         self._send(200, "audio/mpeg", audio)
+
+    def _bought_once_for_examples(self, key: tuple, kind: str, cost: int, ask):
+        """ask(), metered. Anyone can have the example, so what is bought for its lines
+        is kept. `key` ends with the language and the line."""
+        found = self.server.example_answers.get(key)
+        if found is None:
+            with self._metered(kind, cost):
+                found = ask()
+            language, line = key[-2:]
+            if line in EXAMPLES.get(language, ()):
+                self.server.example_answers = {**self.server.example_answers, key: found}
+        return found
 
     def _example(self, body: bytes, query: dict):
         """Four ready-made lines. Nothing is sent to Sarvam, so nothing is metered."""
@@ -358,8 +369,13 @@ class Handler(BaseHTTPRequestHandler):
         else:
             raise Refused(400, "That reading aid is not available for this line.")
         self._check_signed(data.get("token"), text, language)
-        with self._metered("reading", len(text) * guard.READING_COST_PER_CHAR):
-            found = ask()
+        wanted = target if aid == "meaning" else ""
+        found = self._bought_once_for_examples(
+            (aid, wanted, language, text),
+            "reading",
+            len(text) * guard.READING_COST_PER_CHAR,
+            ask,
+        )
         self._send_json(200, {"text": found})
 
     def _send_json(self, status: int, data: dict):
@@ -392,7 +408,7 @@ def create_server(
     server = ThreadingHTTPServer((bind, port), Handler)
     bound = server.server_address[1]
     server.client = client
-    server.example_voices = {}
+    server.example_answers = {}
     server.quiet = quiet
     server.site = site
     # Not "localhost": another program could answer to that name on the IPv6 side.

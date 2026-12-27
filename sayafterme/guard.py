@@ -63,6 +63,8 @@ PAUSED = (
     "The demo cannot check its spending limit right now, so it is paused. "
     "Try again later."
 )
+# Waiting a minute will not help with these, so the page does not offer to send again.
+FINAL = (TOO_MANY_TODAY, DAY_USED_UP, ALL_USED_UP)
 
 
 class Refused(Exception):

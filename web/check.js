@@ -114,9 +114,14 @@ function report(line, sentences) {
     (current ? current.item : line.report).scrollIntoView({ block: "nearest" });
   // The practice stage hides the other lines, so what lands on one of them is read out here.
   if (sentences.length && sentences[0] !== CHECKING && !line.item.getClientRects().length)
-    byId("announce").textContent = [`Line ${line.number}:`, ...line.report.children]
-      .map((part) => part.textContent ?? part)
-      .join(" ");
+    // Copied, not flattened to text, so that the words stay marked with their language.
+    byId("announce").replaceChildren(
+      `Line ${line.number}:`,
+      ...[...line.report.children].flatMap((part) => [
+        " ",
+        ...part.cloneNode(true).childNodes,
+      ]),
+    );
 }
 
 // Text in the line's own language, tagged so that a screen reader says it in it.

@@ -266,10 +266,12 @@ select {
 }
 
 .status {
-  min-height: 1.55em;
   margin: 0.75rem 0;
   padding: 0.25rem 0;
 }
+
+/* Still there for a screen reader, but taking no room until it says something. */
+.status:empty { margin: 0; padding: 0; }
 
 /* Practice scrolls the page, so the status follows and keeps saying whose turn it is. */
 .status:not(:empty) {
@@ -570,6 +572,8 @@ body[data-stage] :is(h1, .intro, .controls, .privacy, #result-title, .ai-note, .
 body[data-stage] .line:not([data-state="wait"], [data-state="listen"], [data-state="say"]),
 body[data-stage] :is(.plays, .report, .aids, .resend) { display: none; }
 
+/* The strip at the bottom is taller than the usual margin kept clear. */
+html:has(body[data-stage]) { scroll-padding-bottom: 8rem; }
 body[data-stage] main { padding-bottom: 7rem; }
 body[data-stage] .status:not(:empty) { background: var(--field); }
 body[data-stage] :focus-visible { outline-color: var(--on-field); }
