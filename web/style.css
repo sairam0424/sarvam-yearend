@@ -270,8 +270,15 @@ select {
   padding: 0.25rem 0;
 }
 
-/* Still there for a screen reader, but taking no room until it says something. */
-.status:empty { margin: 0; padding: 0; }
+/* Still there for a screen reader, but taking no room until there are lines. Once there
+   are, it keeps its room, so clearing a message cannot move a button under a finger. */
+body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
+.has-lines .status { min-height: calc(1.55em + 0.5rem); }
+
+/* On a phone the usual message takes two lines. */
+@media (max-width: 34rem) {
+  .has-lines .status { min-height: calc(3.1em + 0.5rem); }
+}
 
 /* Practice scrolls the page, so the status follows and keeps saying whose turn it is. */
 .status:not(:empty) {

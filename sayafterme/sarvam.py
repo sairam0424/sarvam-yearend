@@ -45,10 +45,24 @@ FOUR_LINES = {
     },
 }
 TRY_AGAIN = "Sarvam could not finish that. Try again."
-# A line is at most 200 characters; this is room to spare, and it ends a runaway reply.
+# A line is at most 200 characters, so this is room to spare. A shorter line gets less,
+# so a reply that runs away never costs more than guard.py set aside for that line.
 ROMAN_MAX_TOKENS = 300
 # Devanagari to Malayalam, without the two full stops (U+0964, U+0965) they share.
 _INDIAN_LETTERS = re.compile("[\u0900-\u0963\u0966-\u0d7f]")
+# Marks a good reply may keep from the line: the full stop and the abbreviation sign, and
+# each script's digits, which sit at the same place in every block.
+_AS_ENGLISH = str.maketrans(
+    {
+        "\u0964": ".",
+        "\u0970": ".",
+        **{
+            chr(block + 0x66 + digit): str(digit)
+            for block in range(0x0900, 0x0D80, 0x80)
+            for digit in range(10)
+        },
+    }
+)
 _SPELL_IT = (
     "The user sends one sentence written in {language}. Write the same sentence in "
     "English letters, so that someone who cannot read the script can say it aloud. Spell "
@@ -202,7 +216,11 @@ class SarvamClient:
                 "unexpected reply from /v2/chat/completions",
             ) from error
         if finished == "length" or not isinstance(text, str):
-            raise UnusableReply(TRY_AGAIN, f"chat stopped early: {finished}")
+            raise UnusableReply(
+                TRY_AGAIN,
+                f"chat stopped early: {finished}",
+                "unfinished reply from /v2/chat/completions",
+            )
         return text
 
     def speak(self, text: str, language_code: str) -> bytes:
@@ -239,11 +257,11 @@ class SarvamClient:
                 {"role": "system", "content": _SPELL_IT.format(language=name)},
                 {"role": "user", "content": text},
             ],
-            max_tokens=ROMAN_MAX_TOKENS,
+            max_tokens=min(ROMAN_MAX_TOKENS, 40 + 2 * len(text)),
         )
         try:
             answer = json.loads(reply[reply.find("{") : reply.rfind("}") + 1])
-            found = answer["roman"].replace("\u0964", ".").strip()
+            found = answer["roman"].translate(_AS_ENGLISH).strip()
         except (ValueError, KeyError, TypeError, AttributeError):
             found = ""
         # Nothing here can tell a wrong word from a right one. It catches the rest: no

@@ -250,9 +250,14 @@ class StatedLimitTests(unittest.TestCase):
 
         self.assertIn("Wait a minute", refusal(self, limits, kind="reading").message)
 
-    def test_all_visitors_stay_under_sarvams_sixty_reading_aids_a_minute(self):
+    def test_reading_aids_and_line_writing_fit_sarvams_sixty_chat_calls_a_minute(self):
+        lines_together = guard.RATES["lines"][1][0]
+        reading_together = guard.RATES["reading"][1][0]
+        # A recording can ask the chat model twice.
+        self.assertLessEqual(2 * lines_together + reading_together, 60)
+
         limits = make_guard()
-        for number in range(50):
+        for number in range(40):
             run(limits, kind="reading", visitor=f"198.51.100.{number}")
 
         refused = refusal(self, limits, kind="reading", visitor="192.0.2.9")

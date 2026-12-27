@@ -145,7 +145,7 @@ Upstash deletes a free database that gets no requests for about 30 days, and ema
 - One visitor: 3 recordings a minute and 10 a day; 12 voice lines and 12 checked turns a
   minute, and 40 of each a day; 16 lines in English letters or translated a minute, and 48 a
   day.
-- Everyone together: 10 recordings, 40 voice lines, 40 checked turns and 50 readings a minute,
+- Everyone together: 10 recordings, 40 voice lines, 40 checked turns and 40 readings a minute,
   8 calls at once.
 - Only lines the server wrote can be read aloud or checked. A recording can be 2 MB at most,
   and a turn 1 MB.

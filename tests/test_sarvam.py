@@ -7,7 +7,7 @@ import urllib.error
 import urllib.request
 from unittest import mock
 
-from sayafterme import sarvam
+from sayafterme import guard, sarvam
 
 KEY = "test-key-not-real"
 
@@ -174,6 +174,34 @@ class ReadingAidTests(unittest.TestCase):
         _, text = self.spelt('{"roman": "Maine chai banai।"}', line="मैंने चाय बनाई।")
 
         self.assertEqual(text, "Maine chai banai.")
+
+    def test_a_reply_never_costs_more_than_was_set_aside_for_its_line(self):
+        for line in ("हाँ", "मैं आज सुबह बाज़ार गया था।", "क" * 200):
+            send, _ = self.spelt('{"roman": "x"}', line=line)
+            room = json.loads(send.calls[0]["body"])["max_tokens"]
+            # About 200 tokens in at Rs 10 and the reply at Rs 25 a million, plus 18% tax.
+            dearest = (200 * 10 + room * 25) * 1.18
+            with self.subTest(length=len(line)):
+                self.assertGreaterEqual(room, min(sarvam.ROMAN_MAX_TOKENS, len(line) + 30))
+                self.assertLessEqual(dearest, len(line) * guard.READING_COST_PER_CHAR)
+
+    def test_indian_digits_and_marks_do_not_spoil_a_good_reply(self):
+        replies = {
+            '{"roman": "mee ५ vaajta yein."}': "mee 5 vaajta yein.",
+            '{"roman": "Dr॰ Sharma aaye."}': "Dr. Sharma aaye.",
+            '{"roman": "ami ৫tay ashbo."}': "ami 5tay ashbo.",
+        }
+        for content, expected in replies.items():
+            with self.subTest(expected):
+                self.assertEqual(self.spelt(content, line="वह ५ बजे आया।")[1], expected)
+
+    def test_a_cut_off_reply_says_which_call_it_was(self):
+        send = FakeSend(chat_reply('{"roman": "na', finish_reason="length"))
+
+        with self.assertRaises(sarvam.SarvamError) as raised:
+            sarvam.SarvamClient(KEY, send).transliterate("नमस्ते", "hi-IN")
+
+        self.assertIn("/v2/chat/completions", raised.exception.where)
 
     def test_a_reply_that_is_not_english_letters_is_refused(self):
         replies = {

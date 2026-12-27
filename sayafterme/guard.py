@@ -45,8 +45,9 @@ RATES = {
     "lines": (((3, 60), (10, 86400)), (10, 60)),
     "speak": (((12, 60), (40, 86400)), (40, 60)),
     "heard": (((12, 60), (40, 86400)), (40, 60)),
-    # Everyone together stays under the 60 a minute Sarvam allows these two.
-    "reading": (((16, 60), (48, 86400)), (50, 60)),
+    # English letters and line writing share the chat model's 60 a minute, and one
+    # recording can ask it twice, so everyone together reads at most 40 a minute.
+    "reading": (((16, 60), (48, 86400)), (40, 60)),
 }
 
 TOO_FAST = "That was a lot at once. Wait a minute and try again."

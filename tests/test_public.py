@@ -118,6 +118,12 @@ class PageTests(PublicTestCase):
 
         self.assertIn(b"Bulbul v4 Flash", body)
 
+    def test_the_page_names_what_writes_english_letters(self):
+        _, body = self.request("GET", "/")
+
+        self.assertIn("“English letters” comes from Sarvam 105B".encode(), body)
+        self.assertNotIn(b"Transliterate", body)
+
 
 class ReadingAidTests(PublicTestCase):
     def reading(self, payload):
@@ -144,7 +150,6 @@ class ReadingAidTests(PublicTestCase):
 
         spent = self.counter.values[guard.TOTAL_KEY] - before
         self.assertEqual(spent, len(line["text"]) * guard.READING_COST_PER_CHAR)
-
 
 class SignedLineTests(PublicTestCase):
     def test_reads_aloud_a_line_it_wrote(self):

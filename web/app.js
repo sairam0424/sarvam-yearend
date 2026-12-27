@@ -416,6 +416,7 @@ function showLines(data, wanted) {
   lines = data.lines.map((text, index) =>
     makeLine(text, data.language, index + 1, data.tokens?.[index], meaningIn),
   );
+  byId("announce").textContent = "";
   // New lines start with the aids off: each one costs a call.
   aidsOn = { roman: false, meaning: false };
   Object.values(aidButtons).forEach((button) =>
@@ -507,7 +508,11 @@ async function toggleAid(aid) {
   aidButtons[aid].setAttribute("aria-pressed", String(aidsOn[aid]));
   const asked = lines;
   await Promise.all(asked.map((line) => showAid(line, aid)));
-  if (!aidsOn[aid] || asked !== lines || !asked.length) return;
+  if (asked !== lines || !asked.length) return;
+  if (!aidsOn[aid]) {
+    byId("announce").textContent = "";
+    return;
+  }
   const failed = asked.find((line) => line[aid].classList.contains("failed"));
   byId("announce").textContent = failed
     ? failed[aid].textContent
