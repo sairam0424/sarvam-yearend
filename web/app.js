@@ -8,13 +8,18 @@ const NO_ANSWER =
   location.hostname === "127.0.0.1"
     ? "The app on this computer did not answer. Is it still running?"
     : "The app did not answer. Wait a moment and try again.";
+// Covers a blocked microphone and a question the person closed: a browser reports both alike.
 const MIC_ERRORS = {
   NotAllowedError:
-    "The microphone is blocked. Allow it for this page and try again.",
+    "The microphone was not allowed. Tap Start talking and choose Allow. If no question appears, turn it on for this site in your browser’s settings.",
   NotFoundError: "No microphone was found. Connect one and try again.",
   NotReadableError:
     "Another app is using the microphone. Close it and try again.",
 };
+
+// Browsers built into other apps often refuse the microphone without asking.
+const IN_APP = /; wv\)|FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent);
+const ASK_HINT_MS = 4000;
 
 const byId = (id) => document.getElementById(id);
 const recordButton = byId("record");
@@ -73,19 +78,30 @@ async function startRecording() {
   recordButton.disabled = true;
   hideResult(true);
   let stream = null;
+  const hint = setTimeout(
+    () => tell("To start, choose Allow in your browser’s question."),
+    ASK_HINT_MS,
+  );
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    clearTimeout(hint);
     beginRecording(stream);
   } catch (error) {
     if (stream) stream.getTracks().forEach((track) => track.stop());
     hideResult(false);
-    tell(
-      MIC_ERRORS[error.name] || "Could not start recording. Try again.",
-      "error",
-    );
+    tell(micProblem(error), "error");
   } finally {
+    clearTimeout(hint);
     recordButton.disabled = false;
   }
+}
+
+function micProblem(error) {
+  const message =
+    MIC_ERRORS[error.name] || "Could not start recording. Try again.";
+  return IN_APP && error.name === "NotAllowedError"
+    ? `${message} Or open this page in Chrome or Safari.`
+    : message;
 }
 
 function beginRecording(stream) {
@@ -140,7 +156,6 @@ async function requestLines(recording) {
   recordButton.disabled = true;
   tell("Writing your four lines…", "busy");
   let arrived = false;
-  let fellBack = false;
   // The dropdown can change while we wait, so remember what was asked for.
   const wanted = languageSelect.value;
   try {
@@ -156,7 +171,7 @@ async function requestLines(recording) {
       tell(await errorFrom(response), "error");
       return;
     }
-    fellBack = showLines(await response.json(), wanted);
+    showLines(await response.json(), wanted);
     arrived = true;
   } catch {
     tell(NO_ANSWER, "error");
@@ -166,13 +181,10 @@ async function requestLines(recording) {
     showRecordButton();
     if (arrived) {
       practiseButton.focus({ preventScroll: true });
-      // On a phone the lines land below the first screen. Stay put if they fit, or if the
-      // message points at "Lines in", which sits above them.
-      if (
-        !fellBack &&
-        list.getBoundingClientRect().bottom > window.innerHeight
-      ) {
-        result.scrollIntoView({ block: "start" });
+      // On a phone the lines land below the first screen: bring them up under the message.
+      if (list.getBoundingClientRect().bottom > window.innerHeight) {
+        const below = statusLine.offsetHeight + 8;
+        window.scrollBy(0, result.getBoundingClientRect().top - below);
       }
     }
   }
@@ -285,10 +297,9 @@ function showLines(data, wanted) {
   const fellBack = wanted === "auto" && data.spoken_language !== data.language;
   tell(
     fellBack
-      ? "I can’t write lines in that language yet, so these are in English. Pick another under “Lines in”."
+      ? "I can’t write lines in that language yet, so these are in English. Change “Lines in” at the top."
       : "Press “Practise all four”, then say each line after you hear it.",
   );
-  return fellBack;
 }
 
 /* ---- listen, then your turn ---- */
@@ -448,6 +459,8 @@ async function practiseAll() {
   if (practising) {
     stopPlayback();
     tell("Stopped.");
+    // The floating button has just gone back to its place, which may be off screen.
+    practiseButton.scrollIntoView({ block: "nearest" });
     return;
   }
   stopPlayback();
