@@ -126,6 +126,16 @@ class StaticTests(ServerTestCase):
         self.assertLess(page.index('id="lines"'), page.index('id="said"'))
         self.assertLess(page.index('id="lines"'), page.index('class="note"'))
 
+    def test_the_practice_bar_cannot_widen_a_line_on_a_phone(self):
+        # A bare 1fr column grows to fit the bar, which ran past the card on a 360px phone.
+        # This guards the two rules only; the widths themselves are measured in a browser.
+        _, body = self.request("GET", "/style.css")
+
+        css = body.decode()
+
+        self.assertIn(".line { grid-template-columns: 1.25rem minmax(0, 1fr); }", css)
+        self.assertRegex(css, r"progress \{[^}]*\bmin-width: 0;")
+
 
 class LinesTests(ServerTestCase):
     def test_returns_four_lines_in_the_language_spoken(self):

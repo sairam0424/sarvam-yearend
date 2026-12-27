@@ -234,6 +234,7 @@ select {
 
 progress {
   flex: 1;
+  min-width: 0;
   height: 0.75rem;
   overflow: hidden;
   border: 0;
@@ -316,7 +317,7 @@ footer {
 footer a { color: inherit; }
 
 @media (max-width: 34rem) {
-  .line { grid-template-columns: 1.25rem 1fr; }
+  .line { grid-template-columns: 1.25rem minmax(0, 1fr); }
   .hear { grid-column: 2; justify-self: start; margin-top: 0.5rem; }
   .language { margin-left: 0; }
 }
