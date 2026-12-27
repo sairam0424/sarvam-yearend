@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from . import config, guard, heard, lines
 from .guard import Refused
+from .examples import EXAMPLES, MEANINGS_IN
 from .sarvam import SarvamError, UnusableReply, media_type
 
 log = logging.getLogger("sayafterme")
@@ -48,7 +49,7 @@ STATIC = {
     },
 }
 KEPT_BY_THE_BROWSER = "public, max-age=31536000, immutable"
-API_PATHS = ("/api/lines", "/api/speak", "/api/heard", "/api/reading")
+API_PATHS = ("/api/lines", "/api/speak", "/api/heard", "/api/reading", "/api/example")
 METHODS = ("GET", "HEAD", "POST")
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
@@ -188,6 +189,7 @@ class Handler(BaseHTTPRequestHandler):
             "/api/speak": (self._speak, config.MAX_JSON_BYTES),
             "/api/heard": (self._heard, config.MAX_HEARD_BYTES),
             "/api/reading": (self._reading, config.MAX_JSON_BYTES),
+            "/api/example": (self._example, config.MAX_JSON_BYTES),
         }
         route, limit = routes.get(url.path, (None, config.MAX_JSON_BYTES))
         # Read first: refusing with bytes still unread can reset the connection.
@@ -246,12 +248,7 @@ class Handler(BaseHTTPRequestHandler):
             written = write_lines(
                 self.server.client, body, kind, language, show_detail=site is None
             )
-        if site:
-            tokens = [
-                site.guard.sign(line, written["language"]) for line in written["lines"]
-            ]
-            written = {**written, "tokens": tokens}
-        self._send_json(200, written)
+        self._send_json(200, self._signed(written))
 
     def _line_sent(self, body: bytes):
         """(the request, its line, the line's language) from JSON, or a refusal."""
@@ -281,9 +278,43 @@ class Handler(BaseHTTPRequestHandler):
     def _speak(self, body: bytes, query: dict):
         data, text, language = self._line_sent(body)
         self._check_signed(data.get("token"), text, language)
-        with self._metered("speak", len(text) * guard.SPEECH_COST_PER_CHAR):
-            audio = self.server.client.speak(text, language)
+        # Anyone can ask for the example, so each of its voices is paid for only once.
+        audio = self.server.example_voices.get((language, text))
+        if audio is None:
+            with self._metered("speak", len(text) * guard.SPEECH_COST_PER_CHAR):
+                audio = self.server.client.speak(text, language)
+            if text in EXAMPLES.get(language, ()):
+                kept = self.server.example_voices
+                self.server.example_voices = {**kept, (language, text): audio}
         self._send(200, "audio/mpeg", audio)
+
+    def _example(self, body: bytes, query: dict):
+        """Four ready-made lines. Nothing is sent to Sarvam, so nothing is metered."""
+        if media_type(self.headers.get("Content-Type", "")) != "application/json":
+            raise Refused(415, "Send JSON.")
+        try:
+            language = json.loads(body)["language"]
+        except (ValueError, KeyError, TypeError) as error:
+            raise Refused(400, "Send a language.") from error
+        if not isinstance(language, str) or language not in EXAMPLES:
+            raise Refused(400, "There is no example in that language.")
+        written = {
+            "example": True,
+            "transcript": "",
+            "spoken_language": MEANINGS_IN[language],
+            "language": language,
+            "lines": list(EXAMPLES[language]),
+        }
+        self._send_json(200, self._signed(written))
+
+    def _signed(self, written: dict) -> dict:
+        """On a public copy, each line goes out with the token that lets it come back."""
+        site = self.server.site
+        if site is None:
+            return written
+        language = written["language"]
+        tokens = [site.guard.sign(line, language) for line in written["lines"]]
+        return {**written, "tokens": tokens}
 
     def _line_said_back(self) -> str:
         """The line being practised. It travels in a header so no log picks it up."""
@@ -361,6 +392,7 @@ def create_server(
     server = ThreadingHTTPServer((bind, port), Handler)
     bound = server.server_address[1]
     server.client = client
+    server.example_voices = {}
     server.quiet = quiet
     server.site = site
     # Not "localhost": another program could answer to that name on the IPv6 side.

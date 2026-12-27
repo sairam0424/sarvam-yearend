@@ -141,8 +141,15 @@ h2 {
   color: var(--quiet);
 }
 
-/* Once there are lines, the introduction has done its work. */
-.has-lines .intro { display: none; }
+/* Once there are lines, the introduction and the offer of an example have done their work. */
+.has-lines :is(.intro, .example) { display: none; }
+
+.example {
+  margin-top: 0.75rem;
+  border-width: 1px;
+  border-color: var(--edge);
+  font-weight: 400;
+}
 
 .controls {
   display: flex;

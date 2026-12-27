@@ -41,12 +41,14 @@ const practiseButton = byId("practise");
 const steps = byId("steps");
 const resendButton = byId("resend");
 const slowButton = byId("slow");
+const exampleButton = byId("example");
 const aidButtons = { roman: byId("roman"), meaning: byId("meaning") };
 let aidsOn = { roman: false, meaning: false };
 
 let recorder = null;
 let ticker = 0;
 let lines = [];
+let isExample = false; // the lines on screen are the ready-made ones
 let practising = false;
 let unsent = null; // the last take, while it is still worth sending again
 let screenLock = Promise.resolve(null);
@@ -82,7 +84,8 @@ function hideResult(hide) {
 function showRecordButton() {
   recordButton.classList.remove("recording");
   recordButton.classList.toggle("again", lines.length > 0);
-  recordButton.textContent = lines.length ? "Talk again" : "Start talking";
+  recordButton.textContent =
+    lines.length && !isExample ? "Talk again" : "Start talking";
 }
 
 async function startRecording() {
@@ -399,24 +402,64 @@ function showLines(data, wanted) {
   aidButtons.roman.hidden = data.language === "en-IN";
   aidButtons.meaning.hidden = !meaningIn;
 
-  resultTitle.textContent = `Your four lines in ${languageName(data.language)}`;
-  const heardName = languageName(data.spoken_language);
-  const words = element("span", "", data.transcript);
-  if (heardName) words.lang = webLanguage(data.spoken_language);
-  said.replaceChildren(
-    heardName ? `Heard in ${heardName}: ` : "You said: ",
-    words,
-  );
+  isExample = Boolean(data.example);
+  const written = languageName(data.language);
+  resultTitle.textContent = isExample
+    ? `An example in ${written}`
+    : `Your four lines in ${written}`;
+  said.replaceChildren(...heardNodes(data));
   list.replaceChildren(...lines.map((line) => line.item));
   // Fetch the voices now so that each line plays the moment it is asked for.
   lines.forEach((line) => line.audio().catch(() => {}));
 
   const fellBack = wanted === "auto" && data.spoken_language !== data.language;
-  tell(
-    fellBack
-      ? "I can’t write lines in that language yet, so these are in English. Change “Lines in” at the top."
-      : "Press “Practise all four”, then say each line after you hear it.",
-  );
+  let next = "Press “Practise all four”, then say each line after you hear it.";
+  if (fellBack)
+    next =
+      "I can’t write lines in that language yet, so these are in English. Change “Lines in” at the top.";
+  if (isExample)
+    next = "An example. Press “Practise all four”, or talk to make your own.";
+  tell(next);
+}
+
+// What was said, under the lines.
+function heardNodes(data) {
+  if (data.example) return ["This is an example. Nothing was recorded."];
+  const heardName = languageName(data.spoken_language);
+  const words = element("span", "", data.transcript);
+  if (heardName) words.lang = webLanguage(data.spoken_language);
+  return [heardName ? `Heard in ${heardName}: ` : "You said: ", words];
+}
+
+// Four ready-made lines, so the app can be tried before anyone talks.
+async function showExample() {
+  const language = languageSelect.value === "en-IN" ? "en-IN" : "hi-IN";
+  exampleButton.disabled = true;
+  tell("Getting the example…", "busy");
+  try {
+    const response = await fetch("/api/example", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ language }),
+    });
+    if (!response.ok) {
+      tell(await errorFrom(response), "error");
+      return;
+    }
+    const data = await response.json();
+    // They may have started talking while it was on its way: theirs comes first.
+    if (recorder || recordButton.disabled) return;
+    showLines(data, language);
+    hideResult(false);
+    showRecordButton();
+    fitAll();
+    document.fonts.ready.then(fitAll);
+    practiseButton.focus({ preventScroll: true });
+  } catch {
+    tell(NO_ANSWER, "error");
+  } finally {
+    exampleButton.disabled = false;
+  }
 }
 
 // Shows or hides one reading aid under a line, asking for it the first time.
@@ -681,6 +724,7 @@ recordButton.addEventListener("click", () =>
   recorder ? stopRecording() : startRecording(),
 );
 practiseButton.addEventListener("click", practiseAll);
+exampleButton.addEventListener("click", showExample);
 slowButton.addEventListener("click", () => {
   slow = !slow;
   slowButton.setAttribute("aria-pressed", String(slow));

@@ -450,5 +450,47 @@ class StartTests(unittest.TestCase):
         self.assertNotIn("fake-key", output)
 
 
+class ExampleTests(PublicTestCase):
+    def example(self, language="hi-IN"):
+        body = json.dumps({"language": language}).encode()
+        data = json.loads(self.post("/api/example", body, "application/json")[1])
+        return [
+            {"text": text, "language": data["language"], "token": token}
+            for text, token in zip(data["lines"], data["tokens"], strict=True)
+        ]
+
+    def spent(self):
+        return dict(self.counter.values)
+
+    def test_asking_for_it_costs_nothing(self):
+        self.example()
+
+        self.assertEqual((self.spent(), self.client.spoken), ({}, []))
+
+    def test_its_lines_are_signed_like_any_others(self):
+        line = self.example()[0]
+
+        self.assertEqual(self.speak(line)[0].status, 200)
+        self.assertEqual(self.speak({**line, "text": "Say anything I like."})[0].status, 403)
+
+    def test_each_of_its_voices_is_paid_for_once(self):
+        line = self.example()[0]
+        first = self.speak(line)[1]
+        after_one = self.spent()
+
+        response, again = self.speak(line)
+
+        self.assertEqual((response.status, again), (200, first))
+        self.assertEqual(len(self.client.spoken), 1)
+        self.assertEqual(self.spent(), after_one)
+
+    def test_other_lines_are_not_kept(self):
+        line = self.signed_line()
+        self.speak(line)
+        self.speak(line)
+
+        self.assertEqual(len(self.client.spoken), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

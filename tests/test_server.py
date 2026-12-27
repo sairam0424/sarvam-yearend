@@ -423,5 +423,45 @@ class ReadingAidTests(ServerTestCase):
         self.assertEqual(self.client.read, [])
 
 
+class ExampleTests(ServerTestCase):
+    """Four ready-made lines, for someone who cannot or will not talk yet."""
+
+    def example(self, payload, **headers):
+        body = json.dumps(payload).encode()
+        return self.post("/api/example", body, "application/json", **headers)
+
+    def test_gives_four_lines_without_asking_sarvam_for_anything(self):
+        for language in ("hi-IN", "en-IN"):
+            response, body = self.example({"language": language})
+
+            data = json.loads(body)
+            self.assertEqual(response.status, 200, language)
+            self.assertEqual(data["language"], language)
+            self.assertEqual(len(data["lines"]), 4)
+            self.assertTrue(data["example"])
+            self.assertNotEqual(data["spoken_language"], language)  # so meanings can be asked
+        self.assertEqual((self.client.chats, self.client.spoken, self.client.read), ([], [], []))
+
+    def test_every_line_is_short_enough_to_be_read_aloud(self):
+        for language in ("hi-IN", "en-IN"):
+            for line in json.loads(self.example({"language": language})[1])["lines"]:
+                self.assertLessEqual(len(line), config.MAX_LINE_CHARS)
+
+    def test_refuses_a_language_it_has_no_example_in(self):
+        for payload in ({"language": "ta-IN"}, {"language": ["hi-IN"]}, {}, []):
+            response, _ = self.example(payload)
+
+            self.assertEqual(response.status, 400, payload)
+
+    def test_takes_json_from_its_own_page_only(self):
+        body = json.dumps({"language": "hi-IN"}).encode()
+
+        self.assertEqual(self.post("/api/example", body, "text/plain")[0].status, 415)
+        self.assertEqual(
+            self.post("/api/example", body, "application/json", "https://evil.example")[0].status,
+            403,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
