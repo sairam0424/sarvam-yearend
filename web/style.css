@@ -419,17 +419,6 @@ progress::-webkit-progress-bar { background: var(--rule); }
   color: #fff;
 }
 
-/* On a phone the button scrolls away before the last turn, so while practising it floats. */
-@media (max-width: 34rem), (max-height: 34rem) {
-  .practise.floating {
-    position: fixed;
-    right: 1rem;
-    bottom: 1rem;
-    z-index: 1;
-    box-shadow: 0 0.25rem 1rem rgb(11 37 41 / 0.35);
-  }
-}
-
 /* "Check what I say": the words picked up are underlined, the others dotted. */
 .check {
   display: inline-flex;
@@ -505,6 +494,116 @@ footer a { color: inherit; }
   }
   .words, .hear, .cue, .report { grid-column: 1 / -1; }
   .hear { justify-self: start; margin-top: 0.5rem; }
+}
+
+/* ---- the practice stage ---- */
+
+.steps { display: none; }
+
+/* Read by screen readers, not drawn. */
+.announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Peacock while the app speaks, marigold while it is your turn. */
+body[data-stage] {
+  --field: var(--listen);
+  --on-field: #fff;
+  --track: rgb(255 255 255 / 0.3);
+  background: var(--field);
+  color: var(--on-field);
+}
+
+body[data-stage="say"] {
+  --field: var(--say);
+  --on-field: var(--ink);
+  --track: rgb(11 37 41 / 0.2);
+}
+
+body[data-stage] :is(h1, .intro, .controls, .privacy, #result-title, .ai-note, .said, footer, #result details),
+body[data-stage] .line:not([data-state="wait"], [data-state="listen"], [data-state="say"]),
+body[data-stage] :is(.hear, .report) { display: none; }
+
+body[data-stage] main { padding-bottom: 7rem; }
+body[data-stage] .status:not(:empty) { background: var(--field); }
+body[data-stage] :focus-visible { outline-color: var(--on-field); }
+
+body[data-stage] #result:not([hidden]) { display: flex; flex-direction: column; }
+
+body[data-stage] .check { order: 1; align-self: start; margin-top: 1.5rem; }
+body[data-stage] .check input { accent-color: var(--on-field); }
+
+body[data-stage] .steps {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.5rem 0 1.75rem;
+  font-weight: 600;
+}
+
+.steps span { margin-right: 0.5rem; }
+
+.steps i {
+  flex: 1;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.3;
+}
+
+.steps i.reached { opacity: 1; }
+
+body[data-stage] .line {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+body[data-stage] .line::before,
+body[data-stage] .words::before { content: none; }
+
+body[data-stage] .words { font-size: clamp(var(--fs), 8vw, calc(var(--fs) * 1.5)); }
+
+/* Whose turn it is goes above the words, the time left below them. */
+body[data-stage] .line .cue { display: contents; }
+
+body[data-stage] .turn {
+  order: -1;
+  align-self: start;
+  min-width: 0;
+  margin-bottom: 0.75rem;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.5rem;
+}
+
+body[data-stage] progress { flex: none; width: 100%; margin-top: 1.5rem; background: var(--track); }
+body[data-stage] progress::-webkit-progress-bar { background: var(--track); }
+body[data-stage] .line progress::-webkit-progress-value { background: var(--on-field); }
+body[data-stage] .line progress::-moz-progress-bar { background: var(--on-field); }
+
+body[data-stage] .practise {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 1;
+  max-width: 38rem;
+  min-height: 3.5rem;
+  margin-inline: auto;
+  border-color: var(--on-field);
+  background: var(--on-field);
+  color: var(--field);
+  font-size: 1.25rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

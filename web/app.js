@@ -32,6 +32,7 @@ const resultTitle = byId("result-title");
 const said = byId("said");
 const list = byId("lines");
 const practiseButton = byId("practise");
+const steps = byId("steps");
 
 let recorder = null;
 let ticker = 0;
@@ -360,6 +361,25 @@ function setCue(line, state) {
     { wait: "Getting the voice", listen: "Listen", say: "Your turn" }[state] ||
     "";
   line.bar.value = 0;
+  if (practising && state) showStage(line, state);
+}
+
+// The stage: only the line being said stays, on a colour that says whose turn it is.
+function showStage(line, state) {
+  if (!document.body.dataset.stage) window.scrollTo(0, 0);
+  document.body.dataset.stage = state === "say" ? "say" : "listen";
+  steps.replaceChildren(
+    element("span", "", `Line ${line.number} of ${lines.length}`),
+    ...lines.map((other) =>
+      element("i", other.number > line.number ? "" : "reached"),
+    ),
+  );
+  fitWords(line.words); // the stage has its own size, and the line only now has a width
+}
+
+function leaveStage() {
+  delete document.body.dataset.stage;
+  fitAll();
 }
 
 function endOfPlayback(signal) {
@@ -471,15 +491,15 @@ function stopPlayback() {
   player.pause();
   practising = false;
   practiseButton.textContent = PRACTISE_LABEL;
-  practiseButton.classList.remove("floating");
   lines.forEach((line) => setCue(line, ""));
+  leaveStage();
 }
 
 async function practiseAll() {
   if (practising) {
     stopPlayback();
     tell("Stopped.");
-    // The floating button has just gone back to its place, which may be off screen.
+    // The button has just gone back to its place above the lines, which may be off screen.
     practiseButton.scrollIntoView({ block: "nearest" });
     return;
   }
@@ -487,7 +507,6 @@ async function practiseAll() {
   unlockPlayer();
   practising = true;
   practiseButton.textContent = "Stop";
-  practiseButton.classList.add("floating");
   const { signal } = turns;
   const wanted = checkBox.checked; // only then was the microphone asked for
   const listening = await mayListen();
@@ -497,6 +516,8 @@ async function practiseAll() {
     if (!(await takeTurn(line, signal, listening))) return;
   }
   stopPlayback();
+  // Stay with the last line, whose result is still on its way.
+  lines[lines.length - 1].item.scrollIntoView({ block: "nearest" });
   const unchecked =
     wanted && checkBox.checked && !listening
       ? " Your turns were not checked, because the microphone is not available."

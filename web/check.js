@@ -3,12 +3,13 @@
 // "Check what I say": records each of the person's turns and marks the words of the line
 // that speech to text picked up. It records only during a turn, so it never hears the
 // app's own voice and the voice never plays while it is on.
-// Uses element, wait, errorFrom, tell and stopPlayback from app.js when they are called.
+// Uses byId, element, wait, errorFrom, tell and stopPlayback from app.js when called.
 
 const ECHO_TAIL_MS = 250; // let the last of the voice die away before listening
 const START_WAIT_MS = 1000; // a browser that never reports the start still gets its turn
 const TURN_AUDIO = { echoCancellation: true, noiseSuppression: true };
 const NOT_RECORDED = "This turn was not recorded, so it was not checked.";
+const CHECKING = "Checking what you said…";
 const MARK_CLASSES = new Map([
   [true, "got"],
   [false, "missed"],
@@ -111,6 +112,11 @@ function report(line, sentences) {
   );
   if (following && sentences.length)
     (current ? current.item : line.report).scrollIntoView({ block: "nearest" });
+  // The practice stage hides the other lines, so what lands on one of them is read out here.
+  if (sentences.length && sentences[0] !== CHECKING && !line.item.getClientRects().length)
+    byId("announce").textContent = [`Line ${line.number}:`, ...line.report.children]
+      .map((part) => part.textContent ?? part)
+      .join(" ");
 }
 
 // Text in the line's own language, tagged so that a screen reader says it in it.
@@ -149,7 +155,7 @@ function showMarks(line, result) {
 // Sends one turn and marks its line. Not awaited: the next line plays meanwhile.
 async function checkTurn(line, turn) {
   const attempt = line.attempt;
-  report(line, ["Checking what you said…"]);
+  report(line, [CHECKING]);
   try {
     const recording = await turn.finish();
     // Unticked since the turn began: nothing leaves the browser.
