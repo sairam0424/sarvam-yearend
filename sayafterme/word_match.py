@@ -12,6 +12,6 @@ word the person really did miss.
 
 def word_matches(expected: str, heard: str) -> bool:
     """`expected` is from the line, `heard` is what speech to text wrote."""
-    # TODO(you): accept spellings that differ on paper but not out loud, such as
-    # "practised" and "practiced", or "4" and "four".
+    # Exact on purpose: every other spelling accepted here can also hide a word the person
+    # did miss. "Sarvam heard" shows what was written down, so they can judge for themselves.
     return expected == heard

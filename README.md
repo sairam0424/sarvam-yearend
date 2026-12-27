@@ -2,7 +2,7 @@
 
 Talk about your day in your own language. Get four short lines, hear each one, and say it back.
 
-**[Try it live](https://say-after-me.onrender.com)** · **[Watch the demo video](https://drive.google.com/file/d/1YzGUDUG1PILIFQEnIt5IMV_2RE4yYnZi/view?usp=sharing)** (made before the say-back check was added)
+**[Try it live](https://say-after-me.onrender.com)** · **[Watch the demo video](https://drive.google.com/file/d/1YzGUDUG1PILIFQEnIt5IMV_2RE4yYnZi/view?usp=sharing)** (made before the say-back check and the current design were added)
 
 The live copy runs on a free host that sleeps when nobody is using it. If you see a 502 page,
 the app is waking up: wait a minute and reload. It can take a few tries.
@@ -17,21 +17,28 @@ Solo build for the Sarvam AI Year-End Hackathon, 25 to 30 December 2026.
 
 ## Try it
 
-1. Open the [live copy](https://say-after-me.onrender.com). There is no sign-in.
+1. Open the [live copy](https://say-after-me.onrender.com). There is no sign-in. To look before
+   you talk, press **Try an example first**: four ready-made lines in Hindi or English, with no
+   microphone.
 2. To get lines in a language other than the one you speak, pick it under **Lines in** first.
 3. Press **Start talking**, allow the microphone, say three or four sentences about your day,
    then press **Stop**. Recording stops by itself at 29 seconds.
-4. Press **Practise all four**. Each line is read aloud, then it is your turn: say it back.
-   **Hear it** does the same for one line.
+4. Press **Practise all four**. One line at a time fills the screen: it is read aloud, then it
+   is your turn to say it back. **Hear it** does the same for one line without leaving the list.
 5. With **Check what I say** ticked, words that were picked up get a solid underline, words
    that were not get a dotted one, and **Sarvam heard** shows what was written down. Some words
    are left unmarked, and if very little matches, nothing is marked.
+6. **English letters** and **What it means** show each line in Latin letters, or in the language
+   you spoke. **Slower voice** reads at three quarters of the speed and leaves longer to answer.
+   **Hear mine** plays your last checked turn back to you.
+7. If the app does not answer, **Send it again** resends the same recording: you do not have to
+   say it twice.
 
 ## How it works
 
 The browser records up to 29 seconds and sends it to a small server, which holds the API
 key. You run that server on your own computer, or as a public copy (below). The server calls
-three Sarvam APIs in turn:
+these Sarvam models:
 
 | Step | Model |
 |---|---|
@@ -39,6 +46,8 @@ three Sarvam APIs in turn:
 | Text to four short lines | `sarvam-105b-conversations` |
 | Each line read aloud | `bulbul:v4-flash` |
 | Your turn turned into text and compared with the line | `saaras:v4` |
+| **English letters**, only when you ask | Sarvam Transliterate |
+| **What it means**, only when you ask | `mayura:v1` |
 
 You can ask for lines in Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi,
 Punjabi, Odia or English: the language you spoke, or another one you pick. If you pick none and
@@ -49,6 +58,10 @@ speak a language outside this list, the lines come in English.
 - If the chat model's reply is not four usable lines, it is asked once more with a JSON schema.
 - The chat model is told to add no name, number, place, event, plan, feeling or opinion that you
   did not say, and it runs at temperature 0.2.
+- The example lines are written by hand, so showing them calls no model. Their voices, English
+  letters and meanings are bought once and then kept until the server restarts.
+- The page uses the Anek fonts, served by the app itself, under the SIL Open Font License
+  (`web/fonts/OFL.txt`).
 
 ### What the check does and does not tell you
 
@@ -124,14 +137,16 @@ Upstash deletes a free database that gets no requests for about 30 days, and ema
 ### Limits on a public copy
 
 - Each call is charged to the counter before it is made: 0.40 credits for a recording, 0.0025
-  for each character read aloud, 0.30 for each turn checked. These are set above Sarvam's list
+  for each character read aloud, 0.30 for each turn checked, 0.0025 for each character shown in
+  English letters or translated. These are set above Sarvam's list
   prices. A call that reaches Sarvam is never refunded; a call a cap refuses is not charged.
 - If the counter cannot be reached, nothing is spent.
 - The daily cap resets at 00:00 UTC, which is 5:30 in India.
 - One visitor: 3 recordings a minute and 10 a day; 12 voice lines and 12 checked turns a
-  minute, and 40 of each a day.
-- Everyone together: 10 recordings, 40 voice lines and 40 checked turns a minute, 8 calls at
-  once.
+  minute, and 40 of each a day; 16 lines in English letters or translated a minute, and 48 a
+  day.
+- Everyone together: 10 recordings, 40 voice lines, 40 checked turns and 50 readings a minute,
+  8 calls at once.
 - Only lines the server wrote can be read aloud or checked. A recording can be 2 MB at most,
   and a turn 1 MB.
 
@@ -139,16 +154,17 @@ The daily and total caps are the firm limit. The per-visitor limits depend on th
 address the host passes on. They count tries, failed ones included, and are kept in memory, so
 they start again whenever the service sleeps, restarts or is redeployed.
 
-The total cap never resets. A full practice with the check on counts as about 2 credits, so
-400 is around 200 practices; raise `TOTAL_CAP_CREDITS` if you need more.
+The total cap never resets. A full practice with the check on counts as about 2 credits, and
+English letters and meanings add less than 1 more, so 400 is around 150 to 200 practices; raise `TOTAL_CAP_CREDITS` if you need more.
 
 ## Privacy and safety
 
 - Your recording, and each turn while "Check what I say" is ticked (it is ticked when the page
   opens), goes to the server and on to Sarvam to be turned into text. The words from your
   recording then go to Sarvam's chat model to write the lines, and all four lines go to Sarvam's
-  voice model as soon as they appear, so they are ready to be read aloud. The app writes no audio
-  to disk.
+  voice model as soon as they appear, so they are ready to be read aloud. The lines also go to
+  Sarvam's transliteration or translation service when you ask for English letters or a meaning.
+  The app writes no audio to disk, and **Hear mine** plays your turn from the page's own memory.
 - The voice that reads the lines is AI-generated.
 - On your computer the server listens to that computer only and refuses requests that other
   web pages send it. It has no rate limit or spending cap there: other programs on your
