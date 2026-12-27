@@ -3,13 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1f6f5">
   <title>Say after me</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <main>
     <h1>Say after me</h1>
-    <p class="lead">Practise what to say before you record a video. Talk about your day in Hindi, Tamil, Telugu, Bengali or seven more languages, then get four short lines, hear each one, and say it back.</p>
+    <div class="intro">
+      <p class="lead">Talk about your day.<br>Get four short lines.<br>Say them back.</p>
+      <p class="sub">Practise before you record a video, in Hindi, Tamil, Telugu, Bengali or seven more languages.</p>
+    </div>
 
     <div class="controls">
       <button id="record" class="record" type="button">Start talking</button>
@@ -31,6 +35,7 @@
         </select>
       </label>
     </div>
+    <p class="privacy">Your voice goes to Sarvam AI to be turned into text. This app does not save it.</p>
 
     <p id="status" class="status" role="status"></p>
 
@@ -41,11 +46,20 @@
       </div>
       <label class="check"><input id="check" type="checkbox" checked aria-describedby="check-note"> Check what I say (uses the mic)</label>
       <ol id="lines" class="lines"></ol>
+      <p class="ai-note">Lines are written by AI. Read them before you post.</p>
       <p id="said" class="said"></p>
-      <p id="check-note" class="note">Records your turn, then puts a solid line under the words speech to text picked up and a dotted line under the ones it did not. Words it cannot compare fairly get neither, and if very little matches, nothing is marked. It is not a pronunciation score.</p>
+      <details>
+        <summary>What the underlines mean</summary>
+        <p id="check-note" class="note">Records your turn, then puts a solid line under the words speech to text picked up and a dotted line under the ones it did not. Words it cannot compare fairly get neither, and if very little matches, nothing is marked. It is not a pronunciation score.</p>
+      </details>
     </section>
 
-    <footer>Your voice goes through this app to Sarvam AI to be turned into text: what you say at the start, and your turns while “Check what I say” is ticked. This app does not save either. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4 Flash. <a href="https://github.com/sairam0424/sarvam-yearend">Source and setup</a>.</footer>
+    <footer>
+      <details>
+        <summary>About your data, the models and the font</summary>
+        <p>Your voice goes through this app to Sarvam AI to be turned into text: what you say at the start, and your turns while “Check what I say” is ticked. This app does not save either. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4 Flash. The font is Anek, under the <a href="/fonts/OFL.txt">SIL Open Font License</a>. <a href="https://github.com/sairam0424/sarvam-yearend">Source and setup</a>.</p>
+      </details>
+    </footer>
   </main>
   <script src="/check.js" defer></script>
   <script src="/app.js" defer></script>

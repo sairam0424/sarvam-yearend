@@ -19,19 +19,41 @@ from .sarvam import SarvamError, UnusableReply, media_type
 log = logging.getLogger("sayafterme")
 
 HOST = "127.0.0.1"
+# Anek, under the SIL Open Font License (web/fonts/OFL.txt). One file per script, so a
+# visitor downloads only what their lines need. The version is in the name because the
+# browser keeps a font for a year.
+FONTS = (
+    "latin-400",
+    "latin-600",
+    "devanagari-600",
+    "bengali-600",
+    "tamil-600",
+    "telugu-600",
+    "gujarati-600",
+    "kannada-600",
+    "malayalam-600",
+    "gurmukhi-600",
+    "odia-600",
+)
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/check.js": ("check.js", "text/javascript; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
+    "/fonts/OFL.txt": ("fonts/OFL.txt", "text/plain; charset=utf-8"),
+    **{
+        f"/fonts/anek-{face}-v6.woff2": (f"fonts/anek-{face}-v6.woff2", "font/woff2")
+        for face in FONTS
+    },
 }
+KEPT_BY_THE_BROWSER = "public, max-age=31536000, immutable"
 API_PATHS = ("/api/lines", "/api/speak", "/api/heard")
 METHODS = ("GET", "HEAD", "POST")
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
-        "media-src blob:; img-src 'self'; base-uri 'none'; form-action 'none'; "
-        "frame-ancestors 'none'"
+        "font-src 'self'; media-src blob:; img-src 'self'; base-uri 'none'; "
+        "form-action 'none'; frame-ancestors 'none'"
     ),
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
@@ -155,7 +177,8 @@ class Handler(BaseHTTPRequestHandler):
         if path not in STATIC:
             raise Refused(404, "Not found.")
         name, kind = STATIC[path]
-        self._send(200, kind, (config.WEB_DIR / name).read_bytes())
+        kept = KEPT_BY_THE_BROWSER if kind == "font/woff2" else None
+        self._send(200, kind, (config.WEB_DIR / name).read_bytes(), kept)
 
     def _post(self):
         url = urlsplit(self.path)
@@ -284,7 +307,7 @@ class Handler(BaseHTTPRequestHandler):
         body = json.dumps(data, ensure_ascii=False).encode()
         self._send(status, "application/json; charset=utf-8", body)
 
-    def _send(self, status: int, kind: str, body: bytes):
+    def _send(self, status: int, kind: str, body: bytes, cache: str = None):
         # Cloudflare, in front of a public copy, can swap its own page in for a 502
         # and the person would never see our sentence.
         if status == 502 and self.server.site:
@@ -292,7 +315,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
-        for name, value in SECURITY_HEADERS.items():
+        headers = SECURITY_HEADERS
+        if cache:
+            headers = {**headers, "Cache-Control": cache}
+        for name, value in headers.items():
             self.send_header(name, value)
         self.end_headers()
         if self.command != "HEAD":

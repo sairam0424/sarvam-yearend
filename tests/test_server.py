@@ -137,6 +137,45 @@ class StaticTests(ServerTestCase):
         self.assertRegex(css, r"progress \{[^}]*\bmin-width: 0;")
 
 
+class FontTests(ServerTestCase):
+    def fonts_named_by_the_style_sheet(self):
+        _, body = self.request("GET", "/style.css")
+        return re.findall(r'url\("(/fonts/[^"]+)"\)', body.decode())
+
+    def test_serves_every_font_the_style_sheet_names(self):
+        named = self.fonts_named_by_the_style_sheet()
+
+        self.assertEqual(len(named), 11)
+        for path in named:
+            response, body = self.request("GET", path)
+            self.assertEqual(response.status, 200, path)
+            self.assertEqual(response.getheader("Content-Type"), "font/woff2", path)
+            self.assertEqual(body[:4], b"wOF2", path)
+
+    def test_fonts_are_kept_by_the_browser_and_nothing_else_is(self):
+        # The whole header: a second Cache-Control line would leave "no-store" in force.
+        font = self.fonts_named_by_the_style_sheet()[0]
+        kept, _ = self.request("GET", font)
+
+        self.assertEqual(
+            kept.getheader("Cache-Control"), "public, max-age=31536000, immutable"
+        )
+        for path in ("/", "/app.js", "/check.js", "/style.css"):
+            response, _ = self.request("GET", path)
+            self.assertEqual(response.getheader("Cache-Control"), "no-store", path)
+
+    def test_the_page_may_load_fonts_from_this_app_only(self):
+        response, _ = self.request("GET", "/")
+
+        self.assertIn("font-src 'self';", response.getheader("Content-Security-Policy"))
+
+    def test_the_font_licence_travels_with_the_fonts(self):
+        response, body = self.request("GET", "/fonts/OFL.txt")
+
+        self.assertEqual(response.status, 200)
+        self.assertIn(b"SIL OPEN FONT LICENSE", body)
+
+
 class LinesTests(ServerTestCase):
     def test_returns_four_lines_in_the_language_spoken(self):
         response, body = self.post_audio()

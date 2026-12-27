@@ -17,6 +17,7 @@ const MIC_ERRORS = {
     "Another app is using the microphone. Close it and try again.",
 };
 
+const SMALLEST_LINE_PX = 17;
 // Browsers built into other apps often refuse the microphone without asking.
 const IN_APP = /; wv\)|FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent);
 const ASK_HINT_MS = 4000;
@@ -61,6 +62,7 @@ async function errorFrom(response) {
 // The old lines leave the screen while a new take is made, so nothing can play into it.
 function hideResult(hide) {
   result.hidden = hide || lines.length === 0;
+  document.body.classList.toggle("has-lines", !result.hidden);
 }
 
 function showRecordButton() {
@@ -179,6 +181,9 @@ async function requestLines(recording) {
     recordButton.disabled = false;
     hideResult(false);
     showRecordButton();
+    fitAll();
+    // Measuring above started the script's font download; fit again once it is here.
+    document.fonts.ready.then(fitAll);
     if (arrived) {
       practiseButton.focus({ preventScroll: true });
       // On a phone the lines land below the first screen: bring them up under the message.
@@ -301,6 +306,21 @@ function showLines(data, wanted) {
       : "Press “Practise all four”, then say each line after you hear it.",
   );
 }
+
+// A long word in an Indian script can be wider than a phone: make the line a little
+// smaller before the browser splits the word.
+function fitWords(words) {
+  words.style.fontSize = "";
+  words.style.overflowWrap = "normal";
+  let size = parseFloat(getComputedStyle(words).fontSize);
+  while (size > SMALLEST_LINE_PX && words.scrollWidth > words.clientWidth) {
+    size -= 1;
+    words.style.fontSize = `${size}px`;
+  }
+  words.style.overflowWrap = "";
+}
+
+const fitAll = () => lines.forEach((line) => fitWords(line.words));
 
 /* ---- listen, then your turn ---- */
 
@@ -488,3 +508,6 @@ recordButton.addEventListener("click", () =>
   recorder ? stopRecording() : startRecording(),
 );
 practiseButton.addEventListener("click", practiseAll);
+// A script's font can arrive after its lines are drawn, and turning the phone changes widths.
+document.fonts.addEventListener("loadingdone", fitAll);
+window.addEventListener("resize", fitAll);
