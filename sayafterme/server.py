@@ -1,11 +1,12 @@
-"""The web server: the page, four lines from a recording, speech for a line, and the
-check of a line said back.
+"""The web server: the page, four lines from a recording, speech for a line, the check
+of a line said back, and a line in English letters or with its meaning.
 
 On a person's own computer it listens to that computer only. A public copy (see
 sayafterme/guard.py) listens for the host's proxy and puts limits on every call.
 """
 
 import contextlib
+import functools
 import json
 import logging
 import traceback
@@ -47,7 +48,7 @@ STATIC = {
     },
 }
 KEPT_BY_THE_BROWSER = "public, max-age=31536000, immutable"
-API_PATHS = ("/api/lines", "/api/speak", "/api/heard")
+API_PATHS = ("/api/lines", "/api/speak", "/api/heard", "/api/reading")
 METHODS = ("GET", "HEAD", "POST")
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
@@ -186,6 +187,7 @@ class Handler(BaseHTTPRequestHandler):
             "/api/lines": (self._lines, config.MAX_AUDIO_BYTES),
             "/api/speak": (self._speak, config.MAX_JSON_BYTES),
             "/api/heard": (self._heard, config.MAX_HEARD_BYTES),
+            "/api/reading": (self._reading, config.MAX_JSON_BYTES),
         }
         route, limit = routes.get(url.path, (None, config.MAX_JSON_BYTES))
         # Read first: refusing with bytes still unread can reset the connection.
@@ -251,7 +253,8 @@ class Handler(BaseHTTPRequestHandler):
             written = {**written, "tokens": tokens}
         self._send_json(200, written)
 
-    def _speak(self, body: bytes, query: dict):
+    def _line_sent(self, body: bytes):
+        """(the request, its line, the line's language) from JSON, or a refusal."""
         if media_type(self.headers.get("Content-Type", "")) != "application/json":
             raise Refused(415, "Send JSON.")
         try:
@@ -267,10 +270,17 @@ class Handler(BaseHTTPRequestHandler):
             raise Refused(400, "The line is empty or too long.")
         if not isinstance(language, str) or language not in config.LANGUAGES:
             raise Refused(400, "That language is not supported.")
+        return data, text, language
+
+    def _check_signed(self, token, line: str, language: str):
+        # A public copy works only on the lines it wrote itself.
         site = self.server.site
-        # A public copy reads aloud only the lines it wrote itself.
-        if site and not site.guard.signed(data.get("token"), text, language):
+        if site and not site.guard.signed(token, line, language):
             raise Refused(403, "Those lines have expired. Talk again to make new ones.")
+
+    def _speak(self, body: bytes, query: dict):
+        data, text, language = self._line_sent(body)
+        self._check_signed(data.get("token"), text, language)
         with self._metered("speak", len(text) * guard.SPEECH_COST_PER_CHAR):
             audio = self.server.client.speak(text, language)
         self._send(200, "audio/mpeg", audio)
@@ -292,16 +302,34 @@ class Handler(BaseHTTPRequestHandler):
         if language not in config.LANGUAGES:
             raise Refused(400, "That language is not supported.")
         line = self._line_said_back()
-        site = self.server.site
-        # As with speaking: a public copy works only on lines it wrote itself.
-        if site and not site.guard.signed(self.headers.get("X-Token"), line, language):
-            raise Refused(403, "Those lines have expired. Talk again to make new ones.")
+        self._check_signed(self.headers.get("X-Token"), line, language)
         with self._metered("heard", guard.HEARD_COST):
             transcript, _ = self.server.client.transcribe(
                 body, kind, language, heard.transcribe_mode(line)
             )
         result = heard.compare(line, transcript)
         self._send_json(200, {"transcript": transcript, **result})
+
+    def _reading(self, body: bytes, query: dict):
+        """A line in English letters, or what it means in another language."""
+        data, text, language = self._line_sent(body)
+        aid, target = data.get("aid"), data.get("target")
+        client = self.server.client
+        if aid == "roman" and language != "en-IN":
+            ask = functools.partial(client.transliterate, text, language)
+        elif (
+            aid == "meaning"
+            and isinstance(target, str)
+            and target in config.LANGUAGES
+            and target != language
+        ):
+            ask = functools.partial(client.translate, text, language, target)
+        else:
+            raise Refused(400, "That reading aid is not available for this line.")
+        self._check_signed(data.get("token"), text, language)
+        with self._metered("reading", len(text) * guard.READING_COST_PER_CHAR):
+            found = ask()
+        self._send_json(200, {"text": found})
 
     def _send_json(self, status: int, data: dict):
         body = json.dumps(data, ensure_ascii=False).encode()

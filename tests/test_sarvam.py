@@ -150,6 +150,50 @@ class SpeakTests(unittest.TestCase):
             sarvam.SarvamClient(KEY, send).speak("hello", "en-IN")
 
 
+class ReadingAidTests(unittest.TestCase):
+    def test_transliterate_asks_for_english_letters(self):
+        send = FakeSend({"transliterated_text": "namaste"})
+
+        text = sarvam.SarvamClient(KEY, send).transliterate("नमस्ते", "hi-IN")
+
+        self.assertEqual(text, "namaste")
+        self.assertEqual(send.calls[0]["url"], "https://api.sarvam.ai/transliterate")
+        self.assertEqual(
+            json.loads(send.calls[0]["body"]),
+            {
+                "input": "नमस्ते",
+                "source_language_code": "hi-IN",
+                "target_language_code": "en-IN",
+            },
+        )
+
+    def test_translate_asks_mayura(self):
+        send = FakeSend({"translated_text": "வணக்கம்"})
+
+        text = sarvam.SarvamClient(KEY, send).translate("नमस्ते", "hi-IN", "ta-IN")
+
+        self.assertEqual(text, "வணக்கம்")
+        self.assertEqual(send.calls[0]["url"], "https://api.sarvam.ai/translate")
+        self.assertEqual(
+            json.loads(send.calls[0]["body"]),
+            {
+                "input": "नमस्ते",
+                "source_language_code": "hi-IN",
+                "target_language_code": "ta-IN",
+                "model": "mayura:v1",
+            },
+        )
+
+    def test_a_reply_without_the_text_is_a_sarvam_error(self):
+        for reply in ({}, {"translated_text": 3}, {"translated_text": "  "}, []):
+            client = sarvam.SarvamClient(KEY, FakeSend(reply))
+
+            with self.assertRaises(sarvam.SarvamError) as caught:
+                client.translate("नमस्ते", "hi-IN", "ta-IN")
+
+            self.assertIn("/translate", caught.exception.where, reply)
+
+
 class WhereTests(unittest.TestCase):
     def where_from(self, reply: bytes, call):
         client = sarvam.SarvamClient(KEY, lambda url, body, headers, timeout: reply)

@@ -330,42 +330,64 @@ select {
   overflow-wrap: anywhere;
 }
 
-.words:lang(hi), .words:lang(mr) {
+:is(.words, .aid):lang(hi), :is(.words, .aid):lang(mr) {
   --lh: 1.55; --under: 0.35em;
   font-family: "SAM Deva", var(--ui);
 }
-.words:lang(bn) {
+:is(.words, .aid):lang(bn) {
   --fs: 1.875rem; --lh: 1.55; --under: 0.35em;
   font-family: "SAM Beng", var(--ui);
 }
-.words:lang(ta) {
+:is(.words, .aid):lang(ta) {
   --fs: 1.5rem; --lh: 1.6; --under: 0.35em;
   font-family: "SAM Taml", var(--ui);
 }
-.words:lang(te) {
+:is(.words, .aid):lang(te) {
   --fs: 1.625rem; --lh: 1.7; --under: 0.45em;
   font-family: "SAM Telu", var(--ui);
 }
-.words:lang(gu) {
+:is(.words, .aid):lang(gu) {
   --lh: 1.55; --under: 0.35em;
   font-family: "SAM Gujr", var(--ui);
 }
-.words:lang(kn) {
+:is(.words, .aid):lang(kn) {
   --fs: 1.625rem; --lh: 1.7; --under: 0.45em;
   font-family: "SAM Knda", var(--ui);
 }
-.words:lang(ml) {
+:is(.words, .aid):lang(ml) {
   --fs: 1.5rem; --lh: 1.7; --under: 0.45em;
   font-family: "SAM Mlym", var(--ui);
 }
-.words:lang(pa) {
+:is(.words, .aid):lang(pa) {
   --lh: 1.55; --under: 0.35em;
   font-family: "SAM Guru", var(--ui);
 }
-.words:lang(or) {
+:is(.words, .aid):lang(or) {
   --fs: 1.625rem; --lh: 1.7; --under: 0.45em;
   font-family: "SAM Orya", var(--ui);
 }
+
+/* Reading aids, off until asked for. */
+.aids { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.aid-toggle {
+  margin-bottom: 0.75rem;
+  border-width: 1px;
+  border-color: var(--edge);
+  font-weight: 400;
+}
+
+.aid-toggle[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+
+.aid {
+  grid-column: 2 / -1;
+  margin: 0.35rem 0 0;
+  color: var(--quiet);
+  line-height: var(--lh, 1.55);
+  overflow-wrap: anywhere;
+}
+
+.aid.failed { color: var(--record); }
 
 /* The cue bar: whose turn it is, and how long is left of it. */
 .cue {
@@ -492,7 +514,7 @@ footer a { color: inherit; }
     color: var(--quiet);
     font: 400 1.0625rem/1.8 var(--ui);
   }
-  .words, .hear, .cue, .report { grid-column: 1 / -1; }
+  .words, .aid, .hear, .cue, .report { grid-column: 1 / -1; }
   .hear { justify-self: start; margin-top: 0.5rem; }
 }
 
@@ -528,7 +550,7 @@ body[data-stage="say"] {
 
 body[data-stage] :is(h1, .intro, .controls, .privacy, #result-title, .ai-note, .said, footer, #result details),
 body[data-stage] .line:not([data-state="wait"], [data-state="listen"], [data-state="say"]),
-body[data-stage] :is(.hear, .report) { display: none; }
+body[data-stage] :is(.hear, .report, .aids) { display: none; }
 
 body[data-stage] main { padding-bottom: 7rem; }
 body[data-stage] .status:not(:empty) { background: var(--field); }
@@ -572,6 +594,9 @@ body[data-stage] .words::before { content: none; }
 
 body[data-stage] .words { font-size: clamp(var(--fs), 8vw, calc(var(--fs) * 1.5)); }
 
+body[data-stage] .aid { margin-top: 0.75rem; color: inherit; font-size: 1.25rem; }
+body[data-stage] .aid.meaning { font-size: 1.0625rem; }
+
 /* Whose turn it is goes above the words, the time left below them. */
 body[data-stage] .line .cue { display: contents; }
 
@@ -586,7 +611,28 @@ body[data-stage] .turn {
   font-size: 1.5rem;
 }
 
-body[data-stage] progress { flex: none; width: 100%; margin-top: 1.5rem; background: var(--track); }
+/* The time left and Stop stay put, on a strip that long lines scroll under. */
+body[data-stage]::after {
+  content: "";
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 7.25rem;
+  background: linear-gradient(transparent, var(--field) 0.75rem);
+}
+
+body[data-stage] progress {
+  position: fixed;
+  right: 0;
+  bottom: 5rem;
+  left: 0;
+  z-index: 1;
+  width: calc(100% - 2rem);
+  max-width: 38rem;
+  margin: 0 auto;
+  background: var(--track);
+}
 body[data-stage] progress::-webkit-progress-bar { background: var(--track); }
 body[data-stage] .line progress::-webkit-progress-value { background: var(--on-field); }
 body[data-stage] .line progress::-moz-progress-bar { background: var(--on-field); }

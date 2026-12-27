@@ -240,6 +240,25 @@ class StatedLimitTests(unittest.TestCase):
 
         self.assertIn("Many people", refused.message)
 
+    def test_reading_aids_are_priced_like_speech(self):
+        self.assertEqual(guard.READING_COST_PER_CHAR, 2_500)
+
+    def test_one_visitor_gets_sixteen_reading_aids_a_minute(self):
+        limits = make_guard()
+        for _ in range(16):
+            run(limits, kind="reading")
+
+        self.assertIn("Wait a minute", refusal(self, limits, kind="reading").message)
+
+    def test_all_visitors_stay_under_sarvams_sixty_reading_aids_a_minute(self):
+        limits = make_guard()
+        for number in range(50):
+            run(limits, kind="reading", visitor=f"198.51.100.{number}")
+
+        refused = refusal(self, limits, kind="reading", visitor="192.0.2.9")
+
+        self.assertIn("Many people", refused.message)
+
     def test_eight_calls_at_once(self):
         limits = make_guard(slot_wait=0)
         for number in range(8):

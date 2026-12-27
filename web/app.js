@@ -33,6 +33,8 @@ const said = byId("said");
 const list = byId("lines");
 const practiseButton = byId("practise");
 const steps = byId("steps");
+const aidButtons = { roman: byId("roman"), meaning: byId("meaning") };
+let aidsOn = { roman: false, meaning: false };
 
 let recorder = null;
 let ticker = 0;
@@ -219,6 +221,23 @@ async function fetchSpeech(text, language, token) {
   return URL.createObjectURL(await response.blob());
 }
 
+// "roman": the line in English letters. "meaning": what it says, in `target`.
+async function fetchReading(aid, line, target) {
+  const response = await fetch("/api/reading", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      aid,
+      target,
+      text: line.text,
+      language: line.language,
+      token: line.token,
+    }),
+  });
+  if (!response.ok) throw new Error(await errorFrom(response));
+  return (await response.json()).text;
+}
+
 function element(tag, className, text = "") {
   const node = document.createElement(tag);
   node.className = className;
@@ -226,10 +245,16 @@ function element(tag, className, text = "") {
   return node;
 }
 
-function makeLine(text, language, number, token) {
+function makeLine(text, language, number, token, meaningIn) {
   const item = element("li", "line");
   const words = element("p", "words", text);
   words.lang = webLanguage(language);
+  const roman = element("p", "aid roman");
+  roman.lang = `${webLanguage(language).split("-")[0]}-Latn`;
+  const meaning = element("p", "aid meaning");
+  meaning.lang = webLanguage(meaningIn);
+  roman.hidden = true;
+  meaning.hidden = true;
   const hear = element("button", "hear", "Hear it");
   hear.type = "button";
   hear.setAttribute("aria-label", `Hear line ${number}`);
@@ -242,9 +267,10 @@ function makeLine(text, language, number, token) {
   cue.append(turn, bar);
   const report = element("div", "report");
   report.setAttribute("aria-live", "polite");
-  item.append(words, hear, cue, report);
+  item.append(words, roman, meaning, hear, cue, report);
 
   let speech = null; // Fetched once, then replayed for free.
+  let readings = {}; // Each reading aid is asked for once, then kept.
   const line = {
     number,
     text,
@@ -252,6 +278,8 @@ function makeLine(text, language, number, token) {
     token,
     item,
     words,
+    roman,
+    meaning,
     turn,
     bar,
     report,
@@ -264,6 +292,15 @@ function makeLine(text, language, number, token) {
           throw error;
         });
       return speech;
+    },
+    read(aid) {
+      const ask = () =>
+        fetchReading(aid, this, meaningIn).catch((error) => {
+          readings = { ...readings, [aid]: null };
+          throw error;
+        });
+      readings = { ...readings, [aid]: readings[aid] || ask() };
+      return readings[aid];
     },
     release() {
       if (speech) speech.then(URL.revokeObjectURL, () => {});
@@ -284,9 +321,21 @@ function makeLine(text, language, number, token) {
 function showLines(data, wanted) {
   stopPlayback();
   lines.forEach((line) => line.release());
+  // A meaning is worth showing only when the lines are not in the language spoken.
+  const meaningIn =
+    data.spoken_language !== data.language && languageName(data.spoken_language)
+      ? data.spoken_language
+      : "";
   lines = data.lines.map((text, index) =>
-    makeLine(text, data.language, index + 1, data.tokens?.[index]),
+    makeLine(text, data.language, index + 1, data.tokens?.[index], meaningIn),
   );
+  // New lines start with the aids off: each one costs a call.
+  aidsOn = { roman: false, meaning: false };
+  Object.values(aidButtons).forEach((button) =>
+    button.setAttribute("aria-pressed", "false"),
+  );
+  aidButtons.roman.hidden = data.language === "en-IN";
+  aidButtons.meaning.hidden = !meaningIn;
 
   resultTitle.textContent = `Your four lines in ${languageName(data.language)}`;
   const heardName = languageName(data.spoken_language);
@@ -306,6 +355,28 @@ function showLines(data, wanted) {
       ? "I can’t write lines in that language yet, so these are in English. Change “Lines in” at the top."
       : "Press “Practise all four”, then say each line after you hear it.",
   );
+}
+
+// Shows or hides one reading aid under a line, asking for it the first time.
+async function showAid(line, aid) {
+  const node = line[aid];
+  node.hidden = !aidsOn[aid];
+  if (node.hidden) return;
+  if (!node.textContent || node.classList.contains("failed"))
+    node.textContent = "…";
+  node.classList.remove("failed");
+  try {
+    node.textContent = await line.read(aid);
+  } catch (error) {
+    node.classList.add("failed");
+    node.textContent = error.name === "TypeError" ? NO_ANSWER : error.message;
+  }
+}
+
+function toggleAid(aid) {
+  aidsOn = { ...aidsOn, [aid]: !aidsOn[aid] };
+  aidButtons[aid].setAttribute("aria-pressed", String(aidsOn[aid]));
+  lines.forEach((line) => showAid(line, aid));
 }
 
 // A long word in an Indian script can be wider than a phone: make the line a little
@@ -529,6 +600,9 @@ recordButton.addEventListener("click", () =>
   recorder ? stopRecording() : startRecording(),
 );
 practiseButton.addEventListener("click", practiseAll);
+Object.entries(aidButtons).forEach(([aid, button]) =>
+  button.addEventListener("click", () => toggleAid(aid)),
+);
 // A script's font can arrive after its lines are drawn, and turning the phone changes widths.
 document.fonts.addEventListener("loadingdone", fitAll);
 window.addEventListener("resize", fitAll);

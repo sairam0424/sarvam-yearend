@@ -1,4 +1,5 @@
-"""The three Sarvam calls this app makes: speech to text, chat, text to speech."""
+"""The Sarvam calls this app makes: speech to text, chat, text to speech, and two
+reading aids (English letters and meaning)."""
 
 import base64
 import binascii
@@ -15,6 +16,7 @@ BASE_URL = "https://api.sarvam.ai"
 STT_MODEL = "saaras:v4"
 CHAT_MODEL = "sarvam-105b-conversations"
 TTS_MODEL = "bulbul:v4-flash"
+TRANSLATE_MODEL = "mayura:v1"
 TIMEOUT_SECONDS = 45
 CHAT_MAX_TOKENS = 800
 # Low on purpose: at 0.6 the model changed facts ("first three days" became "last three").
@@ -208,3 +210,34 @@ class SarvamClient:
                 "text-to-speech reply had no audio",
                 "no audio from /text-to-speech",
             ) from error
+
+    def transliterate(self, text: str, source_language: str) -> str:
+        """Return `text` written in English letters."""
+        payload = {
+            "input": text,
+            "source_language_code": source_language,
+            "target_language_code": "en-IN",
+        }
+        return self._text_from("/transliterate", payload, "transliterated_text")
+
+    def translate(self, text: str, source_language: str, target_language: str) -> str:
+        """Return what `text` means, in `target_language`."""
+        payload = {
+            "input": text,
+            "source_language_code": source_language,
+            "target_language_code": target_language,
+            "model": TRANSLATE_MODEL,
+        }
+        return self._text_from("/translate", payload, "translated_text")
+
+    def _text_from(self, path: str, payload: dict, field: str) -> str:
+        reply = self._post_json(path, payload)
+        try:
+            text = reply[field].strip()
+        except (KeyError, AttributeError, TypeError):
+            text = ""
+        if not text:
+            raise SarvamError(
+                TRY_AGAIN, f"{path} reply: {reply!r:.200}", f"unexpected reply from {path}"
+            )
+        return text

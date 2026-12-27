@@ -18,6 +18,7 @@ class FakeClient:
         self.replies = [GOOD_REPLY]
         self.error = None
         self.spoken = []
+        self.read = []
         self.chats = []
         self.strictness = []
 
@@ -37,6 +38,19 @@ class FakeClient:
             raise self.error
         self.spoken.append((text, language_code))
         return b"MP3DATA"
+
+
+    def transliterate(self, text, source_language):
+        if self.error:
+            raise self.error
+        self.read.append(("roman", text, source_language))
+        return "namaste"
+
+    def translate(self, text, source_language, target_language):
+        if self.error:
+            raise self.error
+        self.read.append(("meaning", text, source_language, target_language))
+        return "hello"
 
 
 class ServerTestCase(unittest.TestCase):
@@ -355,6 +369,58 @@ class FailureTests(ServerTestCase):
         response, _ = self.post("/api/nothing", b"x", "audio/webm")
 
         self.assertEqual(response.status, 404)
+
+
+class ReadingAidTests(ServerTestCase):
+    def post_reading(self, payload, content_type="application/json", origin=None):
+        body = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
+        return self.post("/api/reading", body, content_type, origin)
+
+    def test_writes_a_line_in_english_letters(self):
+        response, body = self.post_reading(
+            {"text": "नमस्ते", "language": "hi-IN", "aid": "roman"}
+        )
+
+        self.assertEqual(response.status, 200)
+        self.assertEqual(json.loads(body), {"text": "namaste"})
+        self.assertEqual(self.client.read, [("roman", "नमस्ते", "hi-IN")])
+
+    def test_gives_the_meaning_in_another_language(self):
+        response, body = self.post_reading(
+            {"text": "வணக்கம்", "language": "ta-IN", "aid": "meaning", "target": "hi-IN"}
+        )
+
+        self.assertEqual(response.status, 200)
+        self.assertEqual(json.loads(body), {"text": "hello"})
+        self.assertEqual(self.client.read, [("meaning", "வணக்கம்", "ta-IN", "hi-IN")])
+
+    def test_refuses_what_it_cannot_do(self):
+        line = {"text": "नमस्ते", "language": "hi-IN"}
+        for payload in (
+            {**line, "language": "en-IN", "aid": "roman"},
+            {**line, "aid": "meaning"},
+            {**line, "aid": "meaning", "target": "hi-IN"},
+            {**line, "aid": "meaning", "target": "fr-FR"},
+            {**line, "aid": "shout"},
+            {**line, "aid": ["roman"]},
+            {**line, "text": "  ", "aid": "roman"},
+            {**line, "text": "x" * (config.MAX_LINE_CHARS + 1), "aid": "roman"},
+            {"language": "hi-IN", "aid": "roman"},
+            ["not", "an", "object"],
+            b"not json",
+        ):
+            response, _ = self.post_reading(payload)
+
+            self.assertEqual(response.status, 400, payload)
+        self.assertEqual(self.client.read, [])
+
+    def test_takes_json_from_its_own_page_only(self):
+        payload = {"text": "नमस्ते", "language": "hi-IN", "aid": "roman"}
+
+        self.assertEqual(self.post_reading(payload, "text/plain")[0].status, 415)
+        foreign, _ = self.post_reading(payload, origin="https://evil.example")
+        self.assertEqual(foreign.status, 403)
+        self.assertEqual(self.client.read, [])
 
 
 if __name__ == "__main__":

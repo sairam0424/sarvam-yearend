@@ -30,6 +30,8 @@ RECORDING_COST = 400_000  # 0.40 credits: speech to text and both chat attempts
 SPEECH_COST_PER_CHAR = 2_500  # 0.0025 credits for each character read aloud
 # 0.30 credits to check one say-back: a clip of up to 30 seconds, the most Sarvam takes.
 HEARD_COST = 300_000
+# English letters and meanings: Transliterate and Translate list at Rs 2 per 1,000 characters.
+READING_COST_PER_CHAR = 2_500
 
 DAY_KEY = "sayafterme:day:"
 TOTAL_KEY = "sayafterme:total"
@@ -42,6 +44,8 @@ RATES = {
     "lines": (((3, 60), (10, 86400)), (10, 60)),
     "speak": (((12, 60), (40, 86400)), (40, 60)),
     "heard": (((12, 60), (40, 86400)), (40, 60)),
+    # Everyone together stays under the 60 a minute Sarvam allows these two.
+    "reading": (((16, 60), (48, 86400)), (50, 60)),
 }
 
 TOO_FAST = "That was a lot at once. Wait a minute and try again."

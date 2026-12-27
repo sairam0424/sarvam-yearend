@@ -119,6 +119,33 @@ class PageTests(PublicTestCase):
         self.assertIn(b"Bulbul v4 Flash", body)
 
 
+class ReadingAidTests(PublicTestCase):
+    def reading(self, payload):
+        body = json.dumps(payload).encode()
+        return self.post("/api/reading", body, "application/json")
+
+    def test_works_only_on_lines_it_wrote(self):
+        line = {**self.signed_line(), "aid": "roman"}
+
+        for payload in (
+            {**line, "token": "0" * 64},
+            {**line, "text": "read my advert"},
+            {key: value for key, value in line.items() if key != "token"},
+        ):
+            self.assertEqual(self.reading(payload)[0].status, 403, payload)
+        self.assertEqual(self.client.read, [])
+        self.assertEqual(self.reading(line)[0].status, 200)
+
+    def test_charges_by_the_character(self):
+        line = {**self.signed_line(), "aid": "roman"}
+        before = self.counter.values[guard.TOTAL_KEY]
+
+        self.reading(line)
+
+        spent = self.counter.values[guard.TOTAL_KEY] - before
+        self.assertEqual(spent, len(line["text"]) * guard.READING_COST_PER_CHAR)
+
+
 class SignedLineTests(PublicTestCase):
     def test_reads_aloud_a_line_it_wrote(self):
         response, body = self.speak(self.signed_line())
