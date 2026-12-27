@@ -1,10 +1,10 @@
 """How the four lines should sound.
 
-This is the one file that decides what the app feels like. Rewrite the text below in
-your own words; everything else keeps working. Run the tests, then try it by talking.
+This is the one file that decides what the app feels like. The text below can be changed
+without touching anything else: run the tests, then try it by talking.
 """
 
-# Yours to rewrite. These words go to the chat model exactly as written.
+# These words go to the chat model exactly as written.
 LINE_STYLE = """\
 Write them the way a person talks to friends, not the way an advert reads.
 Line 1 opens with the most interesting thing that was said.

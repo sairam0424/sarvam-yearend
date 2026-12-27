@@ -2,18 +2,30 @@
 
 Talk about your day in your own language. Get four short lines, hear each one, and say it back.
 
-**[Try it live](https://say-after-me.onrender.com)** · **[Watch the demo video](https://drive.google.com/file/d/1YzGUDUG1PILIFQEnIt5IMV_2RE4yYnZi/view?usp=sharing)**
+**[Try it live](https://say-after-me.onrender.com)** · **[Watch the demo video](https://drive.google.com/file/d/1YzGUDUG1PILIFQEnIt5IMV_2RE4yYnZi/view?usp=sharing)** (made before the say-back check was added)
 
 The live copy runs on a free host that sleeps when nobody is using it. If you see a 502 page,
-wait a few seconds and reload.
+the app is waking up: wait a minute and reload. It can take a few tries.
 
 Posting a video is hard when you don't know what to say. This is a practice tool for that
 moment: it turns what you already told it into lines short enough to say in one breath,
-then reads each one to you and waits while you say it. With "Check what I say" ticked, it
-also shows which words of the line it picked up from you. The last line is a question to your
-viewers.
+then reads each one to you and leaves you time to say it. "Check what I say" is ticked when the
+page opens; it shows which words of the line were picked up from you. The last line is a
+question to your viewers.
 
-Solo build for the Sarvam AI Year-End Hackathon, 25 to 30 December 2026. Work in progress.
+Solo build for the Sarvam AI Year-End Hackathon, 25 to 30 December 2026.
+
+## Try it
+
+1. Open the [live copy](https://say-after-me.onrender.com). There is no sign-in.
+2. To get lines in a language other than the one you speak, pick it under **Lines in** first.
+3. Press **Start talking**, allow the microphone, say three or four sentences about your day,
+   then press **Stop**. Recording stops by itself at 29 seconds.
+4. Press **Practise all four**. Each line is read aloud, then it is your turn: say it back.
+   **Hear it** does the same for one line.
+5. With **Check what I say** ticked, words that were picked up get a solid underline, words
+   that were not get a dotted one, and **Sarvam heard** shows what was written down. Some words
+   are left unmarked, and if very little matches, nothing is marked.
 
 ## How it works
 
@@ -28,8 +40,15 @@ three Sarvam APIs in turn:
 | Each line read aloud | `bulbul:v4-flash` |
 | Your turn turned into text and compared with the line | `saaras:v4` |
 
-Lines can be in Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi,
-Punjabi, Odia or English: the language you spoke, or another one you pick.
+You can ask for lines in Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi,
+Punjabi, Odia or English: the language you spoke, or another one you pick. If you pick none and
+speak a language outside this list, the lines come in English.
+
+- Speech to text works out which language you spoke.
+- Each of the 11 languages has its own Bulbul voice.
+- If the chat model's reply is not four usable lines, it is asked once more with a JSON schema.
+- The chat model is told to add no name, number, place, event, plan, feeling or opinion that you
+  did not say, and it runs at temperature 0.2.
 
 ### What the check does and does not tell you
 
@@ -90,9 +109,10 @@ count what has been spent, because Render's free service forgets everything when
 
 Public mode switches on when `RENDER_EXTERNAL_HOSTNAME` is set, which Render does itself. It
 will not start without the two Upstash values. A free service sleeps after 15 idle minutes. In
-our tries the first request after that got a 502 page at once, and a reload started the
-service in about 15 seconds. Lines left on an open page expire. A scheduled GET of the front page every
-10 minutes stops it sleeping; Render gives each workspace 750 free hours a month in total.
+our tries the first request after that got a 502 page at once, and reloading brought the page up
+after anything from about 15 seconds to about 4 minutes. Lines left on an open page expire. A
+scheduled GET of the front page every 10 minutes stops it sleeping; Render gives each workspace
+750 free hours a month in total.
 
 Once it is up, make one recording. A wrong token does not stop the app from starting; it shows
 then, as a message that the demo is paused. Paste the values without quotes, and use the token
@@ -124,8 +144,11 @@ The total cap never resets. A full practice with the check on counts as about 2 
 
 ## Privacy and safety
 
-- Your recording, and each turn while "Check what I say" is ticked, goes to the server and on
-  to Sarvam to be turned into text. The app writes neither to disk.
+- Your recording, and each turn while "Check what I say" is ticked (it is ticked when the page
+  opens), goes to the server and on to Sarvam to be turned into text. The words from your
+  recording then go to Sarvam's chat model to write the lines, and all four lines go to Sarvam's
+  voice model as soon as they appear, so they are ready to be read aloud. The app writes no audio
+  to disk.
 - The voice that reads the lines is AI-generated.
 - On your computer the server listens to that computer only and refuses requests that other
   web pages send it. It has no rate limit or spending cap there: other programs on your
@@ -135,8 +158,13 @@ The total cap never resets. A full practice with the check on counts as about 2 
   fingerprint and whether the address came from the host's header, and no address, recording
   or words.
 
-## Make it yours
+## Change how it behaves
 
-`sayafterme/line_style.py` holds the few sentences that decide how the lines sound, and
-`sayafterme/word_match.py` decides when a word you said counts as the word in the line.
-Change either, stop the app (Ctrl+C), run `python3 app.py` again, then talk to it.
+- `sayafterme/line_style.py` holds the sentences that tell the chat model how lines should
+  sound.
+- `sayafterme/word_match.py` decides when a word speech to text heard counts as the word in the
+  line. Today a word counts when it is the same once case, punctuation and a few ways of writing
+  one sound have been evened out. A word heard as two, or two heard as one, also counts (that
+  rule is in `sayafterme/heard.py`).
+
+Change either, run the tests, stop the app (Ctrl+C) and run `python3 app.py` again.
