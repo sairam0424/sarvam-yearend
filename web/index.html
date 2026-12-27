@@ -39,10 +39,10 @@
         <h2 id="result-title">Your four lines</h2>
         <button id="practise" class="practise" type="button">Practise all four</button>
       </div>
-      <p id="said" class="said"></p>
-      <label class="check"><input id="check" type="checkbox" checked> Check what I say</label>
-      <p class="note">Records your turn, then puts a solid line under the words speech to text picked up and a dotted line under the ones it did not. Words it cannot compare fairly get neither, and if very little matches, nothing is marked. It is not a pronunciation score.</p>
+      <label class="check"><input id="check" type="checkbox" checked aria-describedby="check-note"> Check what I say (uses the mic)</label>
       <ol id="lines" class="lines"></ol>
+      <p id="said" class="said"></p>
+      <p id="check-note" class="note">Records your turn, then puts a solid line under the words speech to text picked up and a dotted line under the ones it did not. Words it cannot compare fairly get neither, and if very little matches, nothing is marked. It is not a pronunciation score.</p>
     </section>
 
     <footer>Your voice goes through this app to Sarvam AI to be turned into text: what you say at the start, and your turns while “Check what I say” is ticked. This app does not save either. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4 Flash. <a href="https://github.com/sairam0424/sarvam-yearend">Source and setup</a>.</footer>

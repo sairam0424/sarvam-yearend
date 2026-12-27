@@ -116,6 +116,16 @@ class StaticTests(ServerTestCase):
 
         self.assertEqual(offered, set(config.LANGUAGES))
 
+    def test_the_four_lines_come_before_the_transcript_and_the_note(self):
+        # With these two above the list, a phone showed none of the lines on its first screen.
+        # This guards the order only; the scroll that follows in app.js is checked in a browser.
+        _, body = self.request("GET", "/")
+
+        page = body.decode()
+
+        self.assertLess(page.index('id="lines"'), page.index('id="said"'))
+        self.assertLess(page.index('id="lines"'), page.index('class="note"'))
+
 
 class LinesTests(ServerTestCase):
     def test_returns_four_lines_in_the_language_spoken(self):

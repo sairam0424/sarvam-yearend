@@ -140,6 +140,7 @@ async function requestLines(recording) {
   recordButton.disabled = true;
   tell("Writing your four lines…", "busy");
   let arrived = false;
+  let fellBack = false;
   // The dropdown can change while we wait, so remember what was asked for.
   const wanted = languageSelect.value;
   try {
@@ -155,7 +156,7 @@ async function requestLines(recording) {
       tell(await errorFrom(response), "error");
       return;
     }
-    showLines(await response.json(), wanted);
+    fellBack = showLines(await response.json(), wanted);
     arrived = true;
   } catch {
     tell(NO_ANSWER, "error");
@@ -163,7 +164,17 @@ async function requestLines(recording) {
     recordButton.disabled = false;
     hideResult(false);
     showRecordButton();
-    if (arrived) practiseButton.focus({ preventScroll: true });
+    if (arrived) {
+      practiseButton.focus({ preventScroll: true });
+      // On a phone the lines land below the first screen. Stay put if they fit, or if the
+      // message points at "Lines in", which sits above them.
+      if (
+        !fellBack &&
+        list.getBoundingClientRect().bottom > window.innerHeight
+      ) {
+        result.scrollIntoView({ block: "start" });
+      }
+    }
   }
 }
 
@@ -277,6 +288,7 @@ function showLines(data, wanted) {
       ? "I can’t write lines in that language yet, so these are in English. Pick another under “Lines in”."
       : "Press “Practise all four”, then say each line after you hear it.",
   );
+  return fellBack;
 }
 
 /* ---- listen, then your turn ---- */
