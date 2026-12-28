@@ -1,5 +1,6 @@
 """The key, the languages, the voices and the limits."""
 
+import datetime
 import os
 import pathlib
 
@@ -21,6 +22,14 @@ DAILY_CAP_NAME = "DAILY_CAP_CREDITS"
 TOTAL_CAP_NAME = "TOTAL_CAP_CREDITS"
 DAILY_CAP_CREDITS = 100
 TOTAL_CAP_CREDITS = 400
+
+# A public copy asks for its own front page so a free host does not put it to sleep
+# (sayafterme/keep_awake.py). The host stops a free service after 15 quiet minutes. Its 750
+# free hours a month are shared by the whole workspace, so this stops by itself mid-January.
+KEEP_AWAKE_NAME = "KEEP_AWAKE_UNTIL"
+KEEP_AWAKE_UNTIL = datetime.date(2027, 1, 15)
+KEEP_AWAKE_EVERY_S = 600
+KEEP_AWAKE_TIMEOUT_S = 30
 
 # Languages that speech-to-text, the chat model and text-to-speech all cover.
 # code: (name the chat model is told, bulbul:v4-flash voice)

@@ -8,7 +8,7 @@ import logging
 import os
 import sys
 
-from sayafterme import config, guard, server
+from sayafterme import config, guard, keep_awake, server
 from sayafterme.sarvam import SarvamClient
 
 
@@ -46,11 +46,14 @@ def main() -> int:
         return 1
     address = site.origin if site else f"http://127.0.0.1:{port}"
     print(f"SayAfterMe is running at {address}  (Ctrl+C to stop)", flush=True)
+    awake = keep_awake.start(site.host, os.environ) if site else None
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
         print()
     finally:
+        if awake:
+            awake.set()
         httpd.server_close()
     return 0
 

@@ -5,8 +5,8 @@ A practice app for speaking on camera. Talk about your day, get four short lines
 
 **[Try it live](https://say-after-me.onrender.com)** · **[Watch the demo video](https://drive.google.com/file/d/1YzGUDUG1PILIFQEnIt5IMV_2RE4yYnZi/view?usp=sharing)** (made before the say-back check, the camera step and the current design were added)
 
-The live copy runs on a free host that sleeps when nobody is using it. If you see a 502 page,
-the app is waking up: wait a minute and reload. It can take a few tries.
+The live copy runs on a free host. It asks for its own front page every 10 minutes so the host
+does not put it to sleep. If you still see a 502 page, wait a minute and reload.
 
 Posting a video is hard when you don't know what to say. This is a practice tool for that
 moment: it turns what you already told it into lines short enough to say in one breath,
@@ -133,13 +133,16 @@ count what has been spent, because Render's free service forgets everything when
 | `UPSTASH_REDIS_REST_TOKEN` | from Upstash |
 | `DAILY_CAP_CREDITS` | optional, 100 if not set |
 | `TOTAL_CAP_CREDITS` | optional, 400 if not set |
+| `KEEP_AWAKE_UNTIL` | optional, `2027-01-15` if not set; a past date lets the service sleep |
 
 Public mode switches on when `RENDER_EXTERNAL_HOSTNAME` is set, which Render does itself. It
 will not start without the two Upstash values. A free service sleeps after 15 idle minutes. In
 our tries the first request after that got a 502 page at once, and reloading brought the page up
-after anything from about 15 seconds to about 4 minutes. Lines left on an open page expire. A
-scheduled GET of the front page every 10 minutes stops it sleeping; Render gives each workspace
-750 free hours a month in total.
+after anything from about 15 seconds to about 4 minutes. Lines left on an open page expire. So
+the public copy asks for its own front page every 10 minutes until `KEEP_AWAKE_UNTIL`. That
+cannot wake a service that is already asleep, so a scheduled GET from outside (for example with
+Upstash QStash) is a second guard. Render gives each workspace 750 free hours a month in total,
+and one service awake all month uses up to 744, so pause both once nobody needs the demo.
 
 Once it is up, make one recording. A wrong token does not stop the app from starting; it shows
 then, as a message that the demo is paused. Paste the values without quotes, and use the token
