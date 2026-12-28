@@ -5,6 +5,7 @@ import base64
 import binascii
 import http.client
 import json
+import math
 import re
 import urllib.error
 import urllib.request
@@ -150,6 +151,34 @@ def media_type(content_type: str) -> str:
     return content_type.split(";")[0].strip().lower()
 
 
+class Transcript(tuple):
+    """(the words, the language code or None), with when each word was said in `words`:
+    ((word, start, end), ...), in seconds, empty where Sarvam gave no times."""
+
+    def __new__(cls, text: str, language, words: tuple = ()):
+        heard = super().__new__(cls, (text, language))
+        heard.words = words
+        return heard
+
+
+def _seconds(value):
+    """A time Sarvam gave, or None: it cannot time every word."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return value if math.isfinite(value) else None
+
+
+def _timed_words(found) -> tuple:
+    """(word, start, end) for each word of the reply; either time may be None."""
+    if not isinstance(found, list):
+        return ()
+    return tuple(
+        (word["text"], _seconds(word.get("start")), _seconds(word.get("end")))
+        for word in found
+        if isinstance(word, dict) and isinstance(word.get("text"), str)
+    )
+
+
 class SarvamClient:
     def __init__(self, api_key: str, send=send_http):
         self._api_key = api_key
@@ -174,18 +203,27 @@ class SarvamClient:
         language: str = "unknown",
         mode: str = "transcribe",
     ):
-        """Return (the words, the language code or None).
+        """Return a Transcript: (the words, the language code or None) and their times.
 
         "transcribe" writes numbers as digits; "verbatim" writes them as they were said.
         """
         kind = media_type(content_type)
-        fields = {"model": STT_MODEL, "mode": mode, "language_code": language}
+        fields = {
+            "model": STT_MODEL,
+            "mode": mode,
+            "language_code": language,
+            "timestamp_granularity": "word",
+        }
         body, header = build_multipart(
             fields, config.AUDIO_TYPES.get(kind, "recording.webm"), kind, audio
         )
         reply = self._post("/speech-to-text", body, header)
         try:
-            return reply["transcript"].strip(), reply.get("language_code")
+            return Transcript(
+                reply["transcript"].strip(),
+                reply.get("language_code"),
+                _timed_words(reply.get("words")),
+            )
         except (KeyError, AttributeError, TypeError) as error:
             raise SarvamError(
                 TRY_AGAIN,

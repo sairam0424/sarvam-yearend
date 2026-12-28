@@ -13,7 +13,7 @@ import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from . import config, guard, heard, lines
+from . import config, guard, heard, lines, rewrite
 from .guard import Refused
 from .examples import EXAMPLES, MEANINGS_IN
 from .sarvam import SarvamError, UnusableReply, media_type
@@ -50,7 +50,14 @@ STATIC = {
     },
 }
 KEPT_BY_THE_BROWSER = "public, max-age=31536000, immutable"
-API_PATHS = ("/api/lines", "/api/speak", "/api/heard", "/api/reading", "/api/example")
+API_PATHS = (
+    "/api/lines",
+    "/api/speak",
+    "/api/heard",
+    "/api/reading",
+    "/api/example",
+    "/api/rewrite",
+)
 METHODS = ("GET", "HEAD", "POST")
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
@@ -103,6 +110,22 @@ def write_lines(
             "lines": found,
         }
     raise Refused(502, "Could not write your lines. Try again.")
+
+
+def rewrite_line(
+    client, line: str, language: str, style: str, show_detail: bool = True
+) -> str:
+    """One line in, the same line said another way out. Asked once: the person can press
+    again, and a second ask would take more of Sarvam's chat limit than was counted."""
+    messages = rewrite.build_messages(line, config.LANGUAGES[language][0], style)
+    try:
+        reply = client.chat(messages, max_tokens=rewrite.MAX_TOKENS)
+        return rewrite.parse(reply, line, language)
+    except (ValueError, AttributeError, UnusableReply) as error:
+        # %r: text from outside must not be able to write terminal escapes.
+        why = getattr(error, "detail", "") or str(error)
+        log.info("unusable rewrite: %r", why if show_detail else "")
+        raise Refused(502, "Could not change that line. Try again.") from error
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -192,6 +215,7 @@ class Handler(BaseHTTPRequestHandler):
             "/api/heard": (self._heard, config.MAX_HEARD_BYTES),
             "/api/reading": (self._reading, config.MAX_JSON_BYTES),
             "/api/example": (self._example, config.MAX_JSON_BYTES),
+            "/api/rewrite": (self._rewrite, config.MAX_JSON_BYTES),
         }
         route, limit = routes.get(url.path, (None, config.MAX_JSON_BYTES))
         # Read first: refusing with bytes still unread can reset the connection.
@@ -347,11 +371,33 @@ class Handler(BaseHTTPRequestHandler):
         line = self._line_said_back()
         self._check_signed(self.headers.get("X-Token"), line, language)
         with self._metered("heard", guard.HEARD_COST):
-            transcript, _ = self.server.client.transcribe(
+            reply = self.server.client.transcribe(
                 body, kind, language, heard.transcribe_mode(line)
             )
+        transcript, _ = reply
         result = heard.compare(line, transcript)
+        # Only for the line actually said, and only where the reply has word times.
+        spoke = result["caught"] and heard.delivery(line, getattr(reply, "words", ()))
+        if spoke:
+            result = {**result, "delivery": spoke}
         self._send_json(200, {"transcript": transcript, **result})
+
+    def _rewrite(self, body: bytes, query: dict):
+        """The same line, punchier, shorter or easier to say."""
+        data, text, language = self._line_sent(body)
+        style = data.get("style")
+        if not isinstance(style, str) or style not in rewrite.STYLES:
+            raise Refused(400, "That change is not available.")
+        self._check_signed(data.get("token"), text, language)
+        site = self.server.site
+        # It asks the chat model, as a reading aid does, so it shares that limit and price.
+        cost = max(len(text) * guard.READING_COST_PER_CHAR, guard.REWRITE_MIN_COST)
+        with self._metered("reading", cost):
+            found = rewrite_line(
+                self.server.client, text, language, style, show_detail=site is None
+            )
+        signed = {"token": site.guard.sign(found, language)} if site else {}
+        self._send_json(200, {"text": found, **signed})
 
     def _reading(self, body: bytes, query: dict):
         """A line in English letters, or what it means in another language."""

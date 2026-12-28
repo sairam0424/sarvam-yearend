@@ -62,6 +62,17 @@ _INITIALS = re.compile(r"\b(?:[a-z]\.){2,}")
 _SHORT_FORM = re.compile(f"[^\\W\\d_][{APOSTROPHES}][^\\W\\d_]")
 
 
+# A silence this long between two words is one a viewer notices.
+LONG_PAUSE_S = 1.2
+# Sounds and habit phrases people add while speaking. One that the line itself has is
+# counted only for the times it was said again.
+FILLERS = (
+    "um", "umm", "uh", "uhh", "uhm", "er", "erm", "hmm",
+    "you know", "i mean", "like", "basically", "actually",
+    "उम", "उम्म", "अं", "अ", "हम्म", "मतलब",
+)
+
+
 def transcribe_mode(line: str) -> str:
     """Which of Sarvam's ways of writing speech down compares best with this line.
 
@@ -219,3 +230,44 @@ def compare(line: str, transcript: str) -> dict:
             verdict = True if all(own) else None
         words.append([text, verdict])
     return {"caught": caught, "words": words}
+
+
+def _times(phrase: list, words: list) -> int:
+    size = len(phrase)
+    return sum(words[at : at + size] == phrase for at in range(len(words) - size + 1))
+
+
+def _length(words: tuple) -> float:
+    first, last = words[0][1], words[-1][2]
+    return 0 if first is None or last is None else round(last - first, 2)
+
+
+def delivery(line: str, words: tuple):
+    """How `line` was said, from the times of the words heard: its length, its long pauses
+    and the fillers added to it. None without the times of at least two words.
+
+    `words` is ((word, start, end), ...) in seconds, in the order they were said. A time
+    may be None; then no pause is read into it, and "seconds" is 0 if an end is unknown.
+    """
+    if len(words) < 2:
+        return None
+    gaps = [
+        start - end
+        for (_, _, end), (_, start, _) in zip(words, words[1:])
+        if start is not None and end is not None
+    ]
+    pauses = [gap for gap in gaps if gap >= LONG_PAUSE_S]
+    said = [word for text, _, _ in words for word in _words_in(text)]
+    own = _words_in(line)
+    fillers = {}
+    for filler in FILLERS:
+        phrase = _words_in(filler)
+        added = _times(phrase, said) - _times(phrase, own)
+        if added > 0:
+            fillers = {**fillers, filler: added}
+    return {
+        "seconds": _length(words),
+        "pauses": len(pauses),
+        "longest_pause": round(max(pauses), 1) if pauses else 0,
+        "fillers": fillers,
+    }

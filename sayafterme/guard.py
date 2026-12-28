@@ -33,6 +33,8 @@ HEARD_COST = 300_000
 # English letters and meanings: Translate lists at Rs 2 per 1,000 characters, and English
 # letters come from the chat model, about half a paisa a line with its reply capped.
 READING_COST_PER_CHAR = 2_500
+# A rewrite's reply is capped (rewrite.MAX_TOKENS), and even a tiny line pays for a full one.
+REWRITE_MIN_COST = 15_000
 
 DAY_KEY = "sayafterme:day:"
 TOTAL_KEY = "sayafterme:total"
