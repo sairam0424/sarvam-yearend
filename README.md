@@ -1,7 +1,8 @@
 # Say after me
 
-A practice app for speaking on camera. Talk about your day, get four short lines in your language
-(or one you are learning), hear each one, say it back, then record yourself saying them.
+Make your next short video, one line at a time. Talk about your day, get four short lines in your
+language (or one you are learning), hear each one, say it back, then record yourself saying them,
+with the lines burned into the video as captions.
 
 **[Try it live](https://say-after-me.onrender.com)** · **[Watch the demo video](https://drive.google.com/file/d/1YzGUDUG1PILIFQEnIt5IMV_2RE4yYnZi/view?usp=sharing)** (made before the say-back check, the camera step and the current design were added)
 
@@ -25,7 +26,7 @@ Solo build for the Sarvam AI Year-End Hackathon, 25 to 30 December 2026.
 2. To get lines in a language other than the one you speak, pick it under **Lines in** first.
 3. Press **Start talking**, allow the microphone, say three or four sentences about your day,
    then press **Stop**. Recording stops by itself at 29 seconds. Or pick a topic (**My day**,
-   **Something new**, **A small win**) to start with a question on screen.
+   **Behind the scenes**, **A tip I learned**) to start with a question on screen.
 4. Press **Practise all four**. One line at a time fills the screen: it is read aloud, then it
    is your turn to say it back. **Hear it** does the same for one line without leaving the list.
 5. With **Check what I say** ticked, words that were picked up get a solid underline, words
@@ -33,12 +34,18 @@ Solo build for the Sarvam AI Year-End Hackathon, 25 to 30 December 2026.
    are left unmarked, and if very little matches, nothing is marked.
 6. **English letters** and **What it means** show each line in Latin letters, or in the language
    you spoke. **Slower voice** reads at three quarters of the speed and leaves longer to answer.
-   **Hear mine** plays your last checked turn back to you.
+   **Hear mine** plays your last checked turn back to you. **Rewrite** makes one line
+   **Punchier**, **Shorter** or **Easier to say** without adding anything new, and **Undo**
+   brings the old words back. After a checked turn the line says whether you were faster or
+   slower than the voice, whether you paused for long, and any "um"s; **How you spoke** sums
+   that up for all four. There is no score.
 7. After practising, **Practise the missed lines** goes back to the lines with words that were
    not picked up.
-8. **Record it on camera** shows your lines over the front camera while you film, one at a time
-   (tap **Next line**). Then watch it, and save or share it. The video stays on your device
-   unless you share it. **Copy lines** copies them for a caption.
+8. **Record your reel** shows your lines over the front camera while you film, one at a time
+   (tap **Next line**), and draws each one into the video as a caption (**Captions on** turns
+   that off). Keep up to three takes, watch them, delete the ones you do not want, then save or
+   share. The video stays on your device unless you share it. **Copy lines** copies them for a
+   post's text.
 9. If the app does not answer, **Send it again** resends the same recording: you do not have to
    say it twice.
 
@@ -58,6 +65,7 @@ these Sarvam models:
 | Your turn turned into text and compared with the line | `saaras:v4` |
 | **English letters**, only when you ask | `sarvam-105b-conversations` |
 | **What it means**, only when you ask | `mayura:v1` |
+| **Rewrite**, only when you ask | `sarvam-105b-conversations` |
 
 You can ask for lines in Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi,
 Punjabi, Odia or English: the language you spoke, or another one you pick. If you pick none and
@@ -72,10 +80,15 @@ speak a language outside this list, the lines come in English.
   letters and meanings are bought once and then kept until the server restarts.
 - **English letters** come from the chat model. Sarvam's Transliterate endpoint, tried with
   real calls, swapped in words from other languages on lines that were not Hindi or Marathi.
-- The camera step uses only the browser: it records, plays back, saves and shares without any
-  request to the server.
-- The page uses Inter for Latin letters and Anek for the Indian scripts, served by the app
-  itself, under the SIL Open Font License (`web/fonts/OFL.txt`).
+- **How you spoke** uses the time speech to text gives each word of your turn. Pace is compared
+  with the AI voice reading the same line, because no single speed fits every language. A filler
+  counts only when the line itself does not have it.
+- A rewritten line is checked before you see it: same script, no number the old line did not
+  have, short enough for one breath.
+- The camera step uses only the browser: it draws the captions, records, plays back, saves and
+  shares without any request to the server.
+- The page uses Baloo 2, in Latin and nine Indian scripts, served by the app itself, under the
+  SIL Open Font License (`web/fonts/OFL.txt`).
 
 ### What the check does and does not tell you
 
@@ -155,16 +168,16 @@ Upstash deletes a free database that gets no requests for about 30 days, and ema
 
 - Each call is charged to the counter before it is made: 0.40 credits for a recording, 0.0025
   for each character read aloud, 0.30 for each turn checked, 0.0025 for each character shown in
-  English letters or translated. These are set above Sarvam's list
+  English letters, translated or rewritten. These are set above Sarvam's list
   prices. A call that reaches Sarvam is never refunded; a call a cap refuses is not charged.
 - If the counter cannot be reached, nothing is spent.
 - The daily cap resets at 00:00 UTC, which is 5:30 in India.
 - One visitor: 3 recordings a minute and 10 a day; 12 voice lines and 12 checked turns a
-  minute, and 40 of each a day; 16 lines in English letters or translated a minute, and 48 a
-  day.
+  minute, and 40 of each a day; 16 lines in English letters, translated or rewritten a minute,
+  and 48 a day.
 - Everyone together: 10 recordings, 40 voice lines, 40 checked turns and 40 readings a minute,
   8 calls at once.
-- Only lines the server wrote can be read aloud or checked. A recording can be 2 MB at most,
+- Only lines the server wrote can be read aloud, checked or rewritten. A recording can be 2 MB at most,
   and a turn 1 MB.
 
 The daily and total caps are the firm limit. The per-visitor limits depend on the visitor
@@ -180,11 +193,11 @@ English letters and meanings add less than 1 more, so 400 is around 150 to 200 p
   opens), goes to the server and on to Sarvam to be turned into text. The words from your
   recording then go to Sarvam's chat model to write the lines, and all four lines go to Sarvam's
   voice model as soon as they appear, so they are ready to be read aloud. A line goes back to the
-  chat model when you ask for English letters, and to Sarvam's translation service when you ask
-  for its meaning.
+  chat model when you ask for English letters or a rewrite, and to Sarvam's translation service
+  when you ask for its meaning.
   The app writes no audio to disk, and **Hear mine** plays your turn from the page's own memory.
 - The camera step records video and sound in the browser only. Nothing from it is sent to the
-  server or to Sarvam, and it is deleted when you close that screen unless you saved it.
+  server or to Sarvam, and every take is deleted when you close that screen unless you saved it.
 - The days you practised are kept in your browser's storage; clearing site data removes them.
 - The voice that reads the lines is AI-generated.
 - On your computer the server listens to that computer only and refuses requests that other
