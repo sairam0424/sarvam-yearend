@@ -30,12 +30,17 @@ const ASK_HINT_MS = 4000;
 // A free server that was asleep can take most of a minute: say so instead of going quiet.
 const WAIT_NOTES = [
   [12_000, "Still writing your four lines…"],
-  [30_000, "Still working. If the app was asleep, waking it can take a minute."],
+  [
+    30_000,
+    "Still working. If the app was asleep, waking it can take a minute.",
+  ],
 ];
 
 const byId = (id) => document.getElementById(id);
 const aiNote = document.querySelector(".ai-note");
 const recordButton = byId("record");
+const recordLabel = recordButton.querySelector(".label"); // the icon beside it stays
+const ghost = byId("ghost");
 const clock = byId("clock");
 const languageSelect = byId("language");
 const statusLine = byId("status");
@@ -47,6 +52,7 @@ const practiseButton = byId("practise");
 const steps = byId("steps");
 const resendButton = byId("resend");
 const slowButton = byId("slow");
+const missedButton = byId("missed");
 const exampleButton = byId("example");
 const aidButtons = { roman: byId("roman"), meaning: byId("meaning") };
 let aidsOn = { roman: false, meaning: false };
@@ -86,17 +92,27 @@ function hideResult(hide) {
   result.hidden = hide || lines.length === 0;
   // Stays on during a new take, so that the button does not move under the finger.
   document.body.classList.toggle("has-lines", lines.length > 0);
+  placeLanguage();
+}
+
+// Once there are lines the language sits beside "Talk again"; before, under the questions.
+function placeLanguage() {
+  const label = languageSelect.closest("label");
+  if (lines.length) clock.before(label);
+  else document.querySelector(".choices").append(label);
 }
 
 function showRecordButton() {
   recordButton.classList.remove("recording");
   recordButton.classList.toggle("again", lines.length > 0);
-  recordButton.textContent =
+  recordLabel.textContent =
     lines.length && !isExample ? "Talk again" : "Start talking";
 }
 
-async function startRecording() {
+// `prompt` is the question the person picked to talk about, if they picked one.
+async function startRecording(prompt = "") {
   stopPlayback();
+  wakeMeter();
   if (!navigator.mediaDevices || !window.MediaRecorder) {
     tell("This browser cannot record. Try a recent Chrome or Safari.", "error");
     return;
@@ -112,7 +128,7 @@ async function startRecording() {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     clearTimeout(hint);
-    beginRecording(stream);
+    beginRecording(stream, prompt);
   } catch (error) {
     if (stream) stream.getTracks().forEach((track) => track.stop());
     hideResult(false);
@@ -137,7 +153,7 @@ function micProblem(error) {
     : message;
 }
 
-function beginRecording(stream) {
+function beginRecording(stream, prompt) {
   const mimeType = RECORDING_TYPES.find((type) =>
     MediaRecorder.isTypeSupported(type),
   );
@@ -148,6 +164,9 @@ function beginRecording(stream) {
   });
   active.addEventListener("stop", () => {
     clearInterval(ticker);
+    stopMeter(stream);
+    drawRing(null);
+    document.body.classList.remove("recording");
     stream.getTracks().forEach((track) => track.stop());
     recorder = null;
     clock.hidden = true;
@@ -161,8 +180,14 @@ function beginRecording(stream) {
   wakeServer();
   recordButton.classList.remove("again");
   recordButton.classList.add("recording");
-  recordButton.textContent = "Stop";
-  tell("Listening. Say three or four sentences about what happened.");
+  recordLabel.textContent = "Stop";
+  document.body.classList.add("recording");
+  tell(
+    prompt
+      ? `${prompt} Answer in three or four sentences, then press Stop.`
+      : "Listening. Speak in your own language: three or four sentences.",
+  );
+  startMeter(stream, byId("wave"));
   startClock();
 }
 
@@ -171,6 +196,7 @@ function startClock() {
   const show = () => {
     const seconds = Math.floor((Date.now() - startedAt) / 1000);
     clock.textContent = `0:${String(seconds).padStart(2, "0")} of 0:${MAX_SECONDS}`;
+    drawRing(Math.min((Date.now() - startedAt) / (MAX_SECONDS * 1000), 1));
     if (seconds >= MAX_SECONDS) stopRecording();
   };
   clock.hidden = false;
@@ -209,9 +235,12 @@ async function requestLines(recording) {
     return;
   }
   recordButton.disabled = true;
+  recordLabel.textContent = "Writing…";
   offerExample(false);
   keepUnsent(null);
   tell("Writing your four lines…", "busy");
+  ghost.hidden = false;
+  document.body.classList.add("busy");
   const stopWaitNotes = noteTheWait();
   let arrived = false;
   // The dropdown can change while we wait, so remember what was asked for.
@@ -239,6 +268,8 @@ async function requestLines(recording) {
     tell(NO_ANSWER, "error");
   } finally {
     stopWaitNotes();
+    ghost.hidden = true;
+    document.body.classList.remove("busy");
     recordButton.disabled = false;
     offerExample(true);
     hideResult(false);
@@ -379,6 +410,7 @@ function makeLine(text, language, number, token, meaningIn) {
       mine.hidden = true;
     },
     release() {
+      this.attempt += 1; // a late answer for a line that is gone says nothing
       if (speech) speech.then(URL.revokeObjectURL, () => {});
       this.forgetTake();
     },
@@ -396,6 +428,7 @@ function makeLine(text, language, number, token, meaningIn) {
   hear.addEventListener("click", async () => {
     stopPlayback();
     unlockPlayer();
+    wakeMeter();
     tell("");
     const { signal } = turns;
     const listening = await mayListen();
@@ -433,6 +466,7 @@ function showLines(data, wanted) {
     : `Your four lines in ${written}`;
   said.replaceChildren(...heardNodes(data));
   list.replaceChildren(...lines.map((line) => line.item));
+  offerMissed(); // the new lines have none
   // Fetch the voices now so that each line plays the moment it is asked for.
   lines.forEach((line) => line.audio().catch(() => {}));
 
@@ -722,9 +756,19 @@ function stopPlayback() {
   practiseButton.textContent = PRACTISE_LABEL;
   lines.forEach((line) => setCue(line, ""));
   leaveStage();
+  offerMissed();
 }
 
-async function practiseAll() {
+const missedLines = () => lines.filter((line) => line.missed);
+
+// Offered once a line was not picked up. It gives no score: it only goes back to them.
+function offerMissed() {
+  const count = missedLines().length;
+  missedButton.hidden = practising || count === 0;
+  missedButton.textContent = `Practise the missed lines (${count})`;
+}
+
+async function practiseAll(chosen) {
   if (practising) {
     stopPlayback();
     tell("Stopped.");
@@ -732,8 +776,10 @@ async function practiseAll() {
     practiseButton.scrollIntoView({ block: "nearest" });
     return;
   }
+  if (!chosen.length) return;
   stopPlayback();
   unlockPlayer();
+  wakeMeter();
   practising = true;
   keepScreenOn();
   practiseButton.textContent = "Stop";
@@ -742,23 +788,31 @@ async function practiseAll() {
   const listening = await mayListen();
   if (signal.aborted) return;
   tell("Listen, then say it back.");
-  for (const line of lines) {
+  for (const line of chosen) {
     if (!(await takeTurn(line, signal, listening))) return;
   }
   stopPlayback();
-  // Stay with the last line, whose result is still on its way.
-  lines[lines.length - 1].item.scrollIntoView({ block: "nearest" });
+  notePractice();
+  offerMissed();
+  // Show the next step below the last line, whose result is still on its way.
+  byId("film").scrollIntoView({ block: "nearest" });
   const unchecked =
     wanted && checkBox.checked && !listening
       ? " Your turns were not checked, because the microphone is not available."
       : "";
-  tell(`That was all four.${unchecked} Now say them to your camera.`);
+  const done =
+    chosen.length === lines.length
+      ? "That was all four."
+      : "That was every missed line.";
+  tell(`${done}${unchecked} Now say them to your camera.`);
 }
 
-recordButton.addEventListener("click", () =>
-  recorder ? stopRecording() : startRecording(),
+recordButton.addEventListener(
+  "click",
+  () => (recorder ? stopRecording() : startRecording()), // a click event is not a prompt
 );
-practiseButton.addEventListener("click", practiseAll);
+practiseButton.addEventListener("click", () => practiseAll(lines));
+missedButton.addEventListener("click", () => practiseAll(missedLines()));
 exampleButton.addEventListener("click", showExample);
 slowButton.addEventListener("click", () => {
   slow = !slow;

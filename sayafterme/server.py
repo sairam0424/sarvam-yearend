@@ -21,30 +21,31 @@ from .sarvam import SarvamError, UnusableReply, media_type
 log = logging.getLogger("sayafterme")
 
 HOST = "127.0.0.1"
-# Anek, under the SIL Open Font License (web/fonts/OFL.txt). One file per script, so a
-# visitor downloads only what their lines need. The version is in the name because the
-# browser keeps a font for a year.
+# Inter for Latin letters and Anek for the Indian scripts, both under the SIL Open Font
+# License (web/fonts/OFL.txt). One file per script, so a visitor downloads only what their
+# lines need. The version is in the name because the browser keeps a font for a year.
 FONTS = (
-    "latin-400",
-    "latin-600",
-    "devanagari-600",
-    "bengali-600",
-    "tamil-600",
-    "telugu-600",
-    "gujarati-600",
-    "kannada-600",
-    "malayalam-600",
-    "gurmukhi-600",
-    "odia-600",
+    "inter-latin-400",
+    "inter-latin-600",
+    "anek-devanagari-600",
+    "anek-bengali-600",
+    "anek-tamil-600",
+    "anek-telugu-600",
+    "anek-gujarati-600",
+    "anek-kannada-600",
+    "anek-malayalam-600",
+    "anek-gurmukhi-600",
+    "anek-odia-600",
 )
+SCRIPTS = ("app.js", "check.js", "extras.js", "studio.js")
+SHEETS = ("style.css", "home.css", "studio.css")
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
-    "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-    "/check.js": ("check.js", "text/javascript; charset=utf-8"),
-    "/style.css": ("style.css", "text/css; charset=utf-8"),
+    **{f"/{name}": (name, "text/javascript; charset=utf-8") for name in SCRIPTS},
+    **{f"/{name}": (name, "text/css; charset=utf-8") for name in SHEETS},
     "/fonts/OFL.txt": ("fonts/OFL.txt", "text/plain; charset=utf-8"),
     **{
-        f"/fonts/anek-{face}-v6.woff2": (f"fonts/anek-{face}-v6.woff2", "font/woff2")
+        f"/fonts/{face}-v6.woff2": (f"fonts/{face}-v6.woff2", "font/woff2")
         for face in FONTS
     },
 }

@@ -108,6 +108,16 @@ class StaticTests(ServerTestCase):
             self.assertEqual(response.status, 200, path)
             self.assertIn(kind, response.getheader("Content-Type"))
 
+    def test_serves_every_script_and_sheet_the_page_names(self):
+        _, body = self.request("GET", "/")
+
+        named = re.findall(r'(?:src|href)="(/[^"]+\.(?:js|css))"', body.decode())
+
+        self.assertEqual(len(named), 7)
+        for path in named:
+            response, _ = self.request("GET", path)
+            self.assertEqual(response.status, 200, path)
+
     def test_serves_nothing_else(self):
         for path in ("/.env", "/../.env", "/sayafterme/config.py", "/web/index.html"):
             response, _ = self.request("GET", path)

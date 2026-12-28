@@ -1,3 +1,6 @@
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+(Inter, the Latin letters. Anek, the Indian scripts, is below.)
+
 ﻿Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

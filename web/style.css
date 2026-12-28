@@ -1,18 +1,19 @@
-/* Anek (Ek Type, SIL Open Font License): one family per script, picked by :lang(), so a page
-   of Bengali never downloads the Devanagari file for the danda they share. */
+/* Inter for Latin letters and Anek (Ek Type) for the Indian scripts, both SIL Open Font License:
+   one family per script, picked by :lang(), so a page of Bengali never downloads the Devanagari
+   file for the danda they share. */
 @font-face {
   font-family: "SAM Latin";
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/anek-latin-400-v6.woff2") format("woff2");
-  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+  src: url("/fonts/inter-latin-400-v6.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "SAM Latin";
   font-weight: 600;
   font-display: swap;
-  src: url("/fonts/anek-latin-600-v6.woff2") format("woff2");
-  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+  src: url("/fonts/inter-latin-600-v6.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "SAM Deva";
@@ -79,91 +80,76 @@
 }
 
 :root {
-  color-scheme: light;
-  --bg: #f1f6f5;
+  color-scheme: light dark;
+  --bg: #f2f2f7;
   --surface: #ffffff;
+  --surface-2: #e9e9ef;
   --ink: #0b2529;
-  --quiet: #43585b;
-  --edge: #64807f;      /* borders of controls */
-  --rule: #cfdedc;      /* decoration only */
-  --listen: #0a5260;    /* the app's turn */
-  --say: #ffb000;       /* the person's turn, as a fill only */
-  --say-ink: #8a5300;   /* "your turn" drawn on a light surface */
-  --record: #b4113d;
-  --record-bright: #ff6b85;
+  --quiet: #4a5d60;
+  --edge: #64807f;       /* borders of controls */
+  --rule: rgb(60 60 67 / 0.14);
+  --fill: rgb(118 118 128 / 0.12);
+  --listen: #0a5260;     /* the app's turn */
+  --on-listen: #ffffff;
+  --tint: rgb(10 82 96 / 0.1);
+  --say: #ffb000;        /* the person's turn, as a fill only */
+  --say-ink: #8a5300;    /* "your turn" drawn on a light surface */
+  --record: #b4113d;     /* record and error text */
+  --record-glyph: #d81e44;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px rgb(0 0 0 / 0.06);
+  --radius: 1.25rem;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.32, 0.64, 1);
   --plain: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
-  --ui: "SAM Latin", var(--plain);
+  --ui: "SAM Latin", var(--plain);                 /* the lines and what was heard */
+  --chrome: -apple-system, BlinkMacSystemFont, "SAM Latin", var(--plain); /* everything else */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c2e;
+    --ink: #f2f2f7;
+    --quiet: #aeaeb4;
+    --edge: #8e8e93;
+    --rule: rgb(84 84 88 / 0.55);
+    --fill: rgb(118 118 128 / 0.24);
+    --listen: #4fd1e0;
+    --on-listen: #00262d;
+    --tint: rgb(79 209 224 / 0.16);
+    --say-ink: #ffc445;
+    --record: #ff6b85;
+    --shadow: 0 0 0 0.5px rgb(255 255 255 / 0.08);
+  }
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 /* Keeps whatever is scrolled to, by the app or the keyboard, clear of the status and Stop. */
-html { scroll-padding-block: 5rem; }
+html { scroll-padding-block: 5rem; -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
+  min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--ui);
+  font-family: var(--chrome);
   font-size: 1.0625rem;
-  line-height: 1.55;
+  line-height: 1.47;
+  -webkit-font-smoothing: antialiased;
 }
 
 main {
-  max-width: 42rem;
+  max-width: 40rem;
   margin: 0 auto;
-  padding: 1.5rem 1.25rem 3rem;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 3rem
+    max(1.25rem, env(safe-area-inset-left));
 }
 
-h1 {
-  margin: 0 0 0.75rem;
-  font-size: clamp(2rem, 9vw, 3rem);
-  font-weight: 600;
-  line-height: 1.1;
-}
-
-h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-
-.lead {
-  margin: 0 0 0.5rem;
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.sub {
-  margin: 0 0 1.5rem;
-  color: var(--quiet);
-}
-
-/* Once there are lines, the introduction and the offer of an example have done their work. */
-.has-lines :is(.intro, .example) { display: none; }
-
-.example {
-  margin-top: 0.75rem;
-  border-width: 1px;
-  border-color: var(--edge);
-  font-weight: 400;
-}
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.25rem;
-  padding: 1.25rem 0 0.25rem;
-}
-
-.privacy {
-  margin: 0.75rem 0 0;
-  color: var(--quiet);
-  font-size: 0.875rem;
-}
+h2 { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; }
+h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
 
 button,
 select {
@@ -171,18 +157,20 @@ select {
   color: inherit;
 }
 
-button {
+button,
+.studio-save {
   min-height: 2.75rem;
   padding: 0.5rem 1.25rem;
-  border: 2px solid var(--ink);
+  border: 0;
   border-radius: 999px;
-  background: transparent;
+  background: var(--fill);
   font-weight: 600;
   cursor: pointer;
-  transition: transform 150ms var(--ease), background-color 150ms var(--ease);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms var(--ease), background-color 150ms var(--ease), opacity 150ms var(--ease);
 }
 
-button:active { transform: scale(0.97); }
+button:active { transform: scale(0.96); }
 button:disabled { opacity: 0.5; cursor: progress; }
 
 :focus-visible {
@@ -190,77 +178,22 @@ button:disabled { opacity: 0.5; cursor: progress; }
   outline-offset: 3px;
 }
 
-/* The one soft ring on the page, so the eye starts here. */
-.record {
-  padding: 1rem 2rem;
-  border-color: var(--ink);
-  background: var(--ink);
-  color: #fff;
-  font-size: 1.25rem;
-  box-shadow: 0 0 0 0.5rem rgb(180 17 61 / 0.1), 0 0 0 1.1rem rgb(180 17 61 / 0.05);
-}
-
-.record::before {
-  content: "";
-  display: inline-block;
-  width: 0.75em;
-  height: 0.75em;
-  margin-right: 0.6em;
-  border-radius: 50%;
-  background: var(--record-bright);
-}
-
-.record.recording {
-  border-color: var(--record);
-  background: var(--record);
-}
-
-.record.recording::before {
-  border-radius: 2px;
-  background: #fff;
-}
-
-/* Once there are lines, practising is the main thing to do. */
-.record.again {
-  padding: 0.6rem 1.25rem;
-  background: transparent;
-  color: var(--ink);
-  font-size: 1.0625rem;
-  box-shadow: none;
-}
-
-.record.again::before { background: var(--record); }
-.record.again.recording { color: #fff; background: var(--record); }
-.record.again.recording::before { background: #fff; }
-
-.status.busy { animation: breathe 1.2s ease-in-out infinite; }
-
-@keyframes breathe {
-  50% { opacity: 0.35; }
-}
-
-.clock {
-  font-size: 1.25rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.language { color: var(--quiet); }
-
 select {
   /* Safari ignores the height of its own picker, so draw the box and the arrow here. */
   -webkit-appearance: none;
   appearance: none;
   min-height: 2.75rem;
   margin-left: 0.35rem;
-  padding: 0.35rem 2.25rem 0.35rem 0.75rem;
-  border: 1px solid var(--edge);
-  border-radius: 0.6rem;
+  padding: 0.35rem 2.25rem 0.35rem 1rem;
+  border: 0;
+  border-radius: 999px;
   background:
     linear-gradient(45deg, transparent 50%, var(--quiet) 50%)
-      right 1.05rem center / 0.35rem 0.35rem no-repeat,
+      right 1.15rem center / 0.35rem 0.35rem no-repeat,
     linear-gradient(-45deg, transparent 50%, var(--quiet) 50%)
-      right 0.7rem center / 0.35rem 0.35rem no-repeat,
+      right 0.8rem center / 0.35rem 0.35rem no-repeat,
     var(--surface);
+  box-shadow: var(--shadow);
   color: var(--ink);
   font-family: var(--plain); /* the option names must not pull in ten font files */
 }
@@ -268,16 +201,17 @@ select {
 .status {
   margin: 0.75rem 0;
   padding: 0.25rem 0;
+  text-align: center;
 }
 
 /* Still there for a screen reader, but taking no room until there are lines. Once there
    are, it keeps its room, so clearing a message cannot move a button under a finger. */
 body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
-.has-lines .status { min-height: calc(1.55em + 0.5rem); }
+.has-lines .status { min-height: calc(1.47em + 0.5rem); }
 
 /* On a phone the usual message takes two lines. */
 @media (max-width: 34rem) {
-  .has-lines .status { min-height: calc(3.1em + 0.5rem); }
+  .has-lines .status { min-height: calc(2.94em + 0.5rem); }
 }
 
 /* Practice scrolls the page, so the status follows and keeps saying whose turn it is. */
@@ -285,7 +219,15 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+.status.busy { animation: breathe 1.2s ease-in-out infinite; }
+
+@keyframes breathe {
+  50% { opacity: 0.4; }
 }
 
 .status.error {
@@ -293,7 +235,12 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
   font-weight: 600;
 }
 
-.resend { margin: 0 0 1rem; }
+.resend { display: block; margin: 0 auto 1rem; }
+
+/* The scroll after the lines arrive stops below the message: keep what is above out of sight. */
+.has-lines #result { margin-top: 1rem; }
+
+/* ---- the four lines ---- */
 
 .result-head {
   display: flex;
@@ -301,18 +248,62 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin: 0.5rem 0;
+  margin: 0.25rem 0 1rem;
 }
 
-.said {
-  margin: 1rem 0 0.5rem;
-  color: var(--quiet);
-  font-family: var(--plain);
-  overflow-wrap: anywhere;
+.practise {
+  background: var(--listen);
+  color: var(--on-listen);
 }
+
+/* Reading aids, off until asked for. */
+.aids { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+
+.aid-toggle {
+  padding-inline: 0.7rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.aid-toggle[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+
+/* "Check what I say" as a switch. The box is still a checkbox underneath. */
+.check {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.35rem 1rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.check input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 3.1875rem;
+  height: 1.9375rem;
+  margin: 0;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle closest-side, #fff 82%, transparent 86%) left center / 1.9375rem 100% no-repeat,
+    rgb(120 120 128 / 0.5);
+  cursor: pointer;
+  transition: background-position 200ms var(--ease), background-color 200ms var(--ease);
+}
+
+.check input:checked { background-color: var(--listen); background-position: right center, center; }
 
 /* The lines are a real sequence, so they are numbered. */
 .lines {
+  display: grid;
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -321,13 +312,23 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
 
 .line {
   display: grid;
-  grid-template-columns: 1.5rem 1fr auto;
+  grid-template-columns: 1.75rem 1fr auto;
   column-gap: 0.75rem;
   align-items: baseline;
-  padding: 0.9rem 0.75rem;
-  border-top: 1px solid var(--rule);
-  border-left: 6px solid transparent;
+  padding: 1.1rem 1.1rem 1rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
   counter-increment: line;
+  animation: arrive 450ms var(--ease) backwards;
+}
+
+.line:nth-child(2) { animation-delay: 60ms; }
+.line:nth-child(3) { animation-delay: 120ms; }
+.line:nth-child(4) { animation-delay: 180ms; }
+
+@keyframes arrive {
+  from { opacity: 0; }
 }
 
 .line::before {
@@ -342,64 +343,55 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
   --lh: 1.3;
   --under: 0.25em;
   margin: 0;
+  font-family: var(--ui);
   font-size: clamp(calc(var(--fs) * 0.8), 4.5vw, var(--fs));
   font-weight: 600;
   line-height: var(--lh);
   overflow-wrap: anywhere;
 }
 
-:is(.words, .aid):lang(hi), :is(.words, .aid):lang(mr) {
+:is(.words, .aid, .demo-words, .studio-line):lang(hi), :is(.words, .aid, .demo-words, .studio-line):lang(mr) {
   --lh: 1.55; --under: 0.35em;
   font-family: "SAM Deva", var(--ui);
 }
-:is(.words, .aid):lang(bn) {
+:is(.words, .aid, .studio-line):lang(bn) {
   --fs: 1.875rem; --lh: 1.55; --under: 0.35em;
   font-family: "SAM Beng", var(--ui);
 }
-:is(.words, .aid):lang(ta) {
+:is(.words, .aid, .studio-line):lang(ta) {
   --fs: 1.5rem; --lh: 1.6; --under: 0.35em;
   font-family: "SAM Taml", var(--ui);
 }
-:is(.words, .aid):lang(te) {
+:is(.words, .aid, .studio-line):lang(te) {
   --fs: 1.625rem; --lh: 1.7; --under: 0.45em;
   font-family: "SAM Telu", var(--ui);
 }
-:is(.words, .aid):lang(gu) {
+:is(.words, .aid, .studio-line):lang(gu) {
   --lh: 1.55; --under: 0.35em;
   font-family: "SAM Gujr", var(--ui);
 }
-:is(.words, .aid):lang(kn) {
+:is(.words, .aid, .studio-line):lang(kn) {
   --fs: 1.625rem; --lh: 1.7; --under: 0.45em;
   font-family: "SAM Knda", var(--ui);
 }
-:is(.words, .aid):lang(ml) {
+:is(.words, .aid, .studio-line):lang(ml) {
   --fs: 1.5rem; --lh: 1.7; --under: 0.45em;
   font-family: "SAM Mlym", var(--ui);
 }
-:is(.words, .aid):lang(pa) {
+:is(.words, .aid, .studio-line):lang(pa) {
   --lh: 1.55; --under: 0.35em;
   font-family: "SAM Guru", var(--ui);
 }
-:is(.words, .aid):lang(or) {
+:is(.words, .aid, .studio-line):lang(or) {
   --fs: 1.625rem; --lh: 1.7; --under: 0.45em;
   font-family: "SAM Orya", var(--ui);
 }
-
-/* Reading aids, off until asked for. */
-.aids { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
-
-.aid-toggle {
-  border-width: 1px;
-  border-color: var(--edge);
-  font-weight: 400;
-}
-
-.aid-toggle[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
 
 .aid {
   grid-column: 2;
   margin: 0.35rem 0 0;
   color: var(--quiet);
+  font-family: var(--ui);
   line-height: var(--lh, 1.55);
   overflow-wrap: anywhere;
 }
@@ -416,6 +408,27 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
   width: 7.5rem; /* the same on every line, so the words wrap alike */
 }
 
+.plays button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding-inline: 0.75rem;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.plays button::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.7rem;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.hear { background: var(--tint); color: var(--listen); }
+.mine { background: rgb(255 176 0 / 0.18); color: var(--say-ink); }
+
 /* The cue bar: whose turn it is, and how long is left of it. */
 .cue {
   display: none;
@@ -425,77 +438,42 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
   margin-top: 0.75rem;
 }
 
-.line[data-state="wait"],
-.line[data-state="listen"],
-.line[data-state="say"] { background: var(--surface); }
-.line[data-state="listen"] { border-left-color: var(--listen); }
-.line[data-state="say"] { border-left-color: var(--say-ink); }
+.line[data-state="listen"] { box-shadow: 0 0 0 2px var(--listen), var(--shadow); }
+.line[data-state="say"] { box-shadow: 0 0 0 2px var(--say-ink), var(--shadow); }
 .line[data-state="wait"] .cue,
 .line[data-state="listen"] .cue,
 .line[data-state="say"] .cue { display: flex; }
 
 .turn {
   min-width: 7rem;
-  padding: 0.1rem 0.6rem;
-  border-radius: 0.35rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
   font-weight: 600;
   text-align: center;
 }
 
-.line[data-state="listen"] .turn { background: var(--listen); color: #fff; }
-.line[data-state="say"] .turn { background: var(--say); color: var(--ink); }
+.line[data-state="listen"] .turn { background: var(--listen); color: var(--on-listen); }
+.line[data-state="say"] .turn { background: var(--say); color: #0b2529; }
 
 progress {
   flex: 1;
   min-width: 0;
-  height: 0.75rem;
+  height: 0.5rem;
   overflow: hidden;
   border: 0;
   border-radius: 999px;
-  background: var(--rule);
+  background: var(--surface-2);
   appearance: none;
 }
 
-progress::-webkit-progress-bar { background: var(--rule); }
+progress::-webkit-progress-bar { background: var(--surface-2); }
 .line[data-state="listen"] progress::-webkit-progress-value { background: var(--listen); }
 .line[data-state="say"] progress::-webkit-progress-value { background: var(--say-ink); }
 .line[data-state="listen"] progress::-moz-progress-bar { background: var(--listen); }
 .line[data-state="say"] progress::-moz-progress-bar { background: var(--say-ink); }
 
-.practise {
-  border-color: var(--listen);
-  background: var(--listen);
-  color: #fff;
-}
-
 /* "Check what I say": the words picked up are underlined, the others dotted. */
-.check {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  cursor: pointer;
-}
-
-.check input { width: 1.25rem; height: 1.25rem; accent-color: var(--listen); }
-
-details { color: var(--quiet); font-size: 0.875rem; }
-
-summary {
-  padding: 0.6rem 0;
-  cursor: pointer;
-}
-
-.note,
-.ai-note {
-  max-width: 34rem;
-  margin: 0.25rem 0 0.75rem;
-  color: var(--quiet);
-  font-size: 0.875rem;
-}
-
-.ai-note { margin-top: 0.75rem; }
-
 .words span.got,
 .words span.missed {
   text-decoration-line: underline;
@@ -520,9 +498,52 @@ summary {
 
 .report p { margin: 0.35rem 0 0; }
 
+/* The next step once there are lines: film them. */
+.after {
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgb(10 143 166 / 0.16), transparent 60%),
+    radial-gradient(120% 140% at 100% 100%, rgb(255 176 0 / 0.18), transparent 60%),
+    var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.after p { margin: 0.25rem 0 1rem; color: var(--quiet); font-size: 0.9375rem; }
+.after button { margin: 0 0.25rem 0.25rem 0; }
+.film { background: var(--record-glyph); color: #fff; }
+/* By id: ".missed" is also the class of a word that was not picked up. */
+#missed { background: var(--tint); color: var(--listen); }
+
+.said {
+  margin: 1rem 0 0.5rem;
+  color: var(--quiet);
+  font-family: var(--plain);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+details { color: var(--quiet); font-size: 0.875rem; }
+
+summary {
+  padding: 0.6rem 0;
+  cursor: pointer;
+}
+
+.note,
+.ai-note {
+  max-width: 34rem;
+  margin: 0.25rem 0 0.75rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+.ai-note { margin-top: 0.75rem; }
+
 footer {
   max-width: 34rem;
-  margin-top: 2.5rem;
+  margin: 2rem auto 0;
   color: var(--quiet);
   font-size: 0.875rem;
 }
@@ -531,7 +552,10 @@ footer a { color: inherit; }
 
 /* A phone gives the words the whole width; the number sits beside their first row only. */
 @media (max-width: 34rem) {
-  main { padding-inline: 1rem; }
+  main {
+    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-left: max(1rem, env(safe-area-inset-left));
+  }
   .line { grid-template-columns: 1.25rem minmax(0, 1fr); }
   .line::before { display: none; }
   .words::before {
@@ -543,6 +567,9 @@ footer a { color: inherit; }
   }
   .words, .aid, .plays, .cue, .report { grid-column: 1 / -1; }
   .plays { grid-row: auto; flex-flow: row wrap; width: auto; margin-top: 0.5rem; }
+  .plays button { min-width: 7rem; }
+  .line { padding: 0.9rem 1rem 0.8rem; }
+  body:not([data-stage]) .practise { width: 100%; min-height: 3.25rem; }
 }
 
 /* ---- the practice stage ---- */
@@ -560,35 +587,50 @@ footer a { color: inherit; }
   white-space: nowrap;
 }
 
-/* Peacock while the app speaks, marigold while it is your turn. */
+.turn-wave { display: none; }
+
+/* Peacock while the app speaks, marigold while it is your turn: the same in light and dark. */
 body[data-stage] {
-  --field: var(--listen);
-  --on-field: #fff;
+  --field: #0a5260;
+  --on-field: #ffffff;
   --track: rgb(255 255 255 / 0.3);
   background: var(--field);
   color: var(--on-field);
 }
 
 body[data-stage="say"] {
-  --field: var(--say);
-  --on-field: var(--ink);
+  --field: #ffb000;
+  --on-field: #0b2529;
   --track: rgb(11 37 41 / 0.2);
 }
 
-body[data-stage] :is(h1, .intro, .controls, .privacy, #result-title, .ai-note, .said, footer, #result details),
+body[data-stage] :is(.top, .intro, .controls, .choices, .ghost, .privacy, #result-title, .after, .ai-note, .said, footer, #result details),
 body[data-stage] .line:not([data-state="wait"], [data-state="listen"], [data-state="say"]),
 body[data-stage] :is(.plays, .report, .aids, .resend) { display: none; }
 
 /* The strip at the bottom is taller than the usual margin kept clear. */
-html:has(body[data-stage]) { scroll-padding-bottom: 8rem; }
-body[data-stage] main { padding-bottom: 7rem; }
-body[data-stage] .status:not(:empty) { background: var(--field); }
+html:has(body[data-stage]) { scroll-padding-bottom: 9rem; }
+body[data-stage] main { padding-bottom: 9rem; }
+body[data-stage] .status:not(:empty) {
+  background: var(--field);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-size: 0.9375rem;
+}
 body[data-stage] :focus-visible { outline-color: var(--on-field); }
 
 body[data-stage] #result:not([hidden]) { display: flex; flex-direction: column; }
 
-body[data-stage] .check { order: 1; align-self: start; margin-top: 1.5rem; }
-body[data-stage] .check input { accent-color: var(--on-field); }
+body[data-stage] .check {
+  order: 1;
+  align-self: stretch;
+  margin-top: 1.5rem;
+  background: rgb(255 255 255 / 0.14);
+  box-shadow: none;
+}
+body[data-stage="say"] .check { background: rgb(11 37 41 / 0.08); }
+body[data-stage] .check input { background-color: var(--track); }
+body[data-stage] .check input:checked { background-color: rgb(0 0 0 / 0.35); }
 
 body[data-stage] .steps {
   display: flex;
@@ -602,7 +644,7 @@ body[data-stage] .steps {
 
 .steps i {
   flex: 1;
-  height: 0.4rem;
+  height: 0.35rem;
   border-radius: 999px;
   background: currentColor;
   opacity: 0.3;
@@ -610,12 +652,16 @@ body[data-stage] .steps {
 
 .steps i.reached { opacity: 1; }
 
+body[data-stage] .lines { display: block; }
+
 body[data-stage] .line {
   display: flex;
   flex-direction: column;
   padding: 0;
-  border: 0;
+  border-radius: 0;
   background: none;
+  box-shadow: none;
+  animation: none;
 }
 
 body[data-stage] .line::before,
@@ -629,7 +675,8 @@ body[data-stage] .aid.meaning { font-size: 1.0625rem; }
 /* Whose turn it is goes above the words, the time left below them. */
 body[data-stage] .line .cue { display: contents; }
 
-body[data-stage] .turn {
+/* .line .turn: as specific as the coloured pill it replaces. */
+body[data-stage] .line .turn {
   order: -1;
   align-self: start;
   min-width: 0;
@@ -637,7 +684,18 @@ body[data-stage] .turn {
   padding: 0;
   background: none;
   color: inherit;
-  font-size: 1.5rem;
+  font-size: 2rem;
+  letter-spacing: -0.01em;
+}
+
+/* "Stop" ends the practice: say that the turn ends by itself. */
+body[data-stage="say"] .line .turn::after {
+  content: "Say it now. It moves on by itself.";
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  opacity: 0.85;
 }
 
 /* The time left and Stop stay put, on a strip that long lines scroll under. */
@@ -666,6 +724,19 @@ body[data-stage] progress::-webkit-progress-bar { background: var(--track); }
 body[data-stage] .line progress::-webkit-progress-value { background: var(--on-field); }
 body[data-stage] .line progress::-moz-progress-bar { background: var(--on-field); }
 
+/* The person's own voice, drawn while it is their turn and the microphone is on. */
+body[data-stage="say"] .turn-wave {
+  display: block;
+  position: fixed;
+  bottom: 6rem;
+  left: 1rem;
+  z-index: 1;
+  width: calc(100% - 2rem);
+  height: 2rem;
+  color: var(--on-field);
+  pointer-events: none;
+}
+
 body[data-stage] .practise {
   position: fixed;
   right: 1rem;
@@ -675,12 +746,11 @@ body[data-stage] .practise {
   max-width: 38rem;
   min-height: 3.5rem;
   margin-inline: auto;
-  border-color: var(--on-field);
   background: var(--on-field);
   color: var(--field);
   font-size: 1.25rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

@@ -2,74 +2,153 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f1f6f5">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Talk about your day. Get four short lines in your language, hear each one, say it back and record it.">
   <title>Say after me</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/home.css">
+  <link rel="stylesheet" href="/studio.css">
 </head>
 <body>
   <main>
-    <h1>Say after me</h1>
-    <div class="intro">
-      <p class="lead">Talk about your day.<br>Get four short lines.<br>Say them back.</p>
-      <p class="sub">Practise before you record a video, in Hindi, Tamil, Telugu, Bengali or seven more languages.</p>
+    <header class="top">
+      <h1>Say after me</h1>
+      <p id="streak" class="streak" hidden></p>
+    </header>
+
+    <div class="home">
+      <div class="intro hero">
+        <p class="lead">Talk. Hear it.<br>Say it back.</p>
+        <p class="sub">Practise speaking on camera: your day becomes four short lines, in your language or a new one.</p>
+      </div>
+
+      <div class="controls">
+        <button id="record" class="record" type="button"><svg class="orb" viewBox="0 0 112 112" aria-hidden="true" focusable="false"><defs><linearGradient id="orb-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a8fa6"/><stop offset="1" stop-color="#ffb000"/></linearGradient></defs><circle class="halo" cx="56" cy="56" r="52"/><circle class="ring" cx="56" cy="56" r="52" fill="none" stroke="url(#orb-ring)" transform="rotate(-90 56 56)"/><circle class="disc" cx="56" cy="56" r="42"/><g class="glyph"><rect x="48" y="34" width="16" height="28" rx="8"/><path d="M41 54a15 15 0 0 0 30 0M56 69v9M48 78h16"/></g><rect class="square" x="43" y="43" width="26" height="26" rx="6"/></svg><span class="label">Start talking</span></button>
+        <span id="clock" class="clock" hidden></span>
+        <canvas id="wave" class="wave" hidden aria-hidden="true"></canvas>
+      </div>
+      <p id="status" class="status" role="status"></p>
+      <div id="ghost" class="ghost" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <button id="resend" class="resend" type="button" hidden>Send it again</button>
+      <div class="choices">
+        <div class="intro prompts" role="group" aria-labelledby="prompts-label">
+          <span id="prompts-label" class="prompts-label">Or talk about</span>
+          <button class="prompt" type="button" data-question="What did you do today?">My day</button>
+          <button class="prompt" type="button" data-question="What did you learn that was new?">Something new</button>
+          <button class="prompt" type="button" data-question="What small win did you have?">A small win</button>
+        </div>
+        <label class="language">Lines in
+          <select id="language">
+            <option value="auto">the language I speak</option>
+            <option value="hi-IN" data-name="Hindi">हिन्दी (Hindi)</option>
+            <option value="en-IN" data-name="English">English</option>
+            <option value="bn-IN" data-name="Bengali">বাংলা (Bengali)</option>
+            <option value="ta-IN" data-name="Tamil">தமிழ் (Tamil)</option>
+            <option value="te-IN" data-name="Telugu">తెలుగు (Telugu)</option>
+            <option value="gu-IN" data-name="Gujarati">ગુજરાતી (Gujarati)</option>
+            <option value="kn-IN" data-name="Kannada">ಕನ್ನಡ (Kannada)</option>
+            <option value="ml-IN" data-name="Malayalam">മലയാളം (Malayalam)</option>
+            <option value="mr-IN" data-name="Marathi">मराठी (Marathi)</option>
+            <option value="pa-IN" data-name="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
+            <option value="od-IN" data-name="Odia">ଓଡ଼ିଆ (Odia)</option>
+          </select>
+        </label>
+      </div>
+      <p class="privacy">Your voice goes to Sarvam AI to be turned into text. This app does not save it.</p>
+      <button id="example" class="example" type="button">Try an example first</button>
     </div>
 
-    <div class="controls">
-      <button id="record" class="record" type="button">Start talking</button>
-      <span id="clock" class="clock" hidden></span>
-      <label class="language">Lines in
-        <select id="language">
-          <option value="auto">the language I speak</option>
-          <option value="hi-IN" data-name="Hindi">हिन्दी (Hindi)</option>
-          <option value="en-IN" data-name="English">English</option>
-          <option value="bn-IN" data-name="Bengali">বাংলা (Bengali)</option>
-          <option value="ta-IN" data-name="Tamil">தமிழ் (Tamil)</option>
-          <option value="te-IN" data-name="Telugu">తెలుగు (Telugu)</option>
-          <option value="gu-IN" data-name="Gujarati">ગુજરાતી (Gujarati)</option>
-          <option value="kn-IN" data-name="Kannada">ಕನ್ನಡ (Kannada)</option>
-          <option value="ml-IN" data-name="Malayalam">മലയാളം (Malayalam)</option>
-          <option value="mr-IN" data-name="Marathi">मराठी (Marathi)</option>
-          <option value="pa-IN" data-name="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
-          <option value="od-IN" data-name="Odia">ଓଡ଼ିଆ (Odia)</option>
-        </select>
-      </label>
-    </div>
-    <p id="status" class="status" role="status"></p>
-    <button id="resend" class="resend" type="button" hidden>Send it again</button>
-    <p class="privacy">Your voice goes to Sarvam AI to be turned into text. This app does not save it.</p>
-    <button id="example" class="example" type="button">Try an example first</button>
+    <aside id="demo" class="intro demo" aria-labelledby="demo-title">
+      <p class="demo-head"><span id="demo-title" class="demo-tag">Example</span> Four lines from a morning walk</p>
+      <ol class="demo-lines">
+        <li><p class="demo-words" lang="hi">आज सुबह पार्क में टहलना बहुत अच्छा लगा।</p><p class="demo-meaning">The walk in the park felt lovely this morning.</p><span class="demo-turn" aria-hidden="true"><b class="listen">Listen</b><b class="say">Your turn</b></span></li>
+        <li><p class="demo-words" lang="hi">वहाँ बहुत सारे रंग-बिरंगे पक्षी दिखे।</p><p class="demo-meaning">So many colourful birds were there.</p><span class="demo-turn" aria-hidden="true"><b class="listen">Listen</b><b class="say">Your turn</b></span></li>
+        <li><p class="demo-words" lang="hi">फिर घर आकर गरम चाय और नाश्ता किया।</p><p class="demo-meaning">Then home for hot tea and breakfast.</p><span class="demo-turn" aria-hidden="true"><b class="listen">Listen</b><b class="say">Your turn</b></span></li>
+        <li><p class="demo-words" lang="hi">आपका आज का दिन कैसा रहा?</p><p class="demo-meaning">How was your day today?</p><span class="demo-turn" aria-hidden="true"><b class="listen">Listen</b><b class="say">Your turn</b></span></li>
+      </ol>
+    </aside>
+
+    <section class="intro how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg><div><h3>Talk for up to 29 seconds</h3><p>About your day, in your own language.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6h14M5 10h11M5 14h14M5 18h8"/></svg><div><h3>Get four short lines</h3><p>Made from what you said, each short enough for one breath.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><div><h3>Hear it, then say it back</h3><p>See which words speech to text picked up from you.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg><div><h3>Record your video</h3><p>Your lines stay over the camera. Nothing is uploaded.</p></div></li>
+      </ol>
+      <p class="langs"><span lang="hi">हिन्दी</span> · <span lang="bn">বাংলা</span> · <span lang="ta">தமிழ்</span> · <span lang="te">తెలుగు</span> · <span lang="gu">ગુજરાતી</span> · <span lang="kn">ಕನ್ನಡ</span> · <span lang="ml">മലയാളം</span> · <span lang="mr">मराठी</span> · <span lang="pa">ਪੰਜਾਬੀ</span> · <span lang="or">ଓଡ଼ିଆ</span> · English</p>
+    </section>
 
     <section id="result" aria-labelledby="result-title" hidden>
       <div class="result-head">
         <h2 id="result-title">Your four lines</h2>
         <button id="practise" class="practise" type="button">Practise all four</button>
       </div>
-      <label class="check"><input id="check" type="checkbox" checked aria-describedby="check-note"> Check what I say (uses the mic)</label>
       <div class="aids" role="group" aria-label="Help with the lines">
         <button id="roman" class="aid-toggle" type="button" aria-pressed="false" hidden>English letters</button>
         <button id="meaning" class="aid-toggle" type="button" aria-pressed="false" hidden>What it means</button>
         <button id="slow" class="aid-toggle" type="button" aria-pressed="false">Slower voice</button>
       </div>
+      <label class="check"><input id="check" type="checkbox" checked aria-describedby="check-note"> Check what I say (uses the mic)</label>
       <div id="steps" class="steps" aria-hidden="true"></div>
       <ol id="lines" class="lines"></ol>
+      <canvas id="turn-wave" class="turn-wave" hidden aria-hidden="true"></canvas>
       <p id="announce" class="announce" aria-live="polite"></p>
+      <div class="after">
+        <h3>Now put it on camera</h3>
+        <p>Your four lines stay over the picture while you record. Nothing is uploaded.</p>
+        <button id="film" class="film" type="button">Record it on camera</button>
+        <button id="copy" class="copy" type="button">Copy lines</button>
+        <button id="missed" type="button" hidden></button>
+      </div>
       <p class="ai-note">Lines are written by AI. Read them before you post.</p>
       <p id="said" class="said"></p>
       <details>
         <summary>What the underlines mean</summary>
-        <p id="check-note" class="note">Records your turn, then puts a solid line under the words speech to text picked up and a dotted line under the ones it did not. Words it cannot compare fairly get neither, and if very little matches, nothing is marked. It is not a pronunciation score.</p>
+        <p id="check-note" class="note">Records your turn and sends it to Sarvam, then puts a solid line under the words speech to text picked up and a dotted line under the ones it did not. Words it cannot compare fairly get neither, and if very little matches, nothing is marked. It is not a pronunciation score.</p>
       </details>
     </section>
 
     <footer>
       <details>
-        <summary>About your data, the models and the font</summary>
-        <p>Your voice goes through this app to Sarvam AI to be turned into text: what you say at the start, and your turns while “Check what I say” is ticked. This app does not save either. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4 Flash. “English letters” comes from Sarvam 105B and “What it means” from Sarvam Mayura Translate; they are sent only the four lines, and only when you ask. The example lines are written by hand, not by the model. “Hear mine” plays your last turn from this page’s memory; it is gone when you close the page. The font is Anek, under the <a href="/fonts/OFL.txt">SIL Open Font License</a>. <a href="https://github.com/sairam0424/sarvam-yearend">Source and setup</a>.</p>
+        <summary>About your data, the models and the fonts</summary>
+        <p>Your voice goes through this app to Sarvam AI to be turned into text: what you say at the start, and your turns while “Check what I say” is ticked. This app does not save either. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4 Flash. “English letters” comes from Sarvam 105B and “What it means” from Sarvam Mayura Translate; they are sent only the four lines, and only when you ask. The example lines are written by hand, not by the model. “Hear mine” plays your last turn from this page’s memory; it is gone when you close the page. A video you record stays on this device unless you share it yourself. The days you practised are kept in this browser only. The fonts are Anek and Inter, under the <a href="/fonts/OFL.txt">SIL Open Font License</a>. <a href="https://github.com/sairam0424/sarvam-yearend">Source and setup</a>.</p>
       </details>
     </footer>
   </main>
+
+  <div id="studio" class="studio" role="dialog" aria-modal="true" aria-label="Record your video" hidden>
+    <video id="studio-video" class="studio-video" autoplay muted playsinline></video>
+    <video id="studio-replay" class="studio-video" controls playsinline hidden></video>
+    <div class="studio-top">
+      <button id="studio-close" type="button">Close</button>
+      <span id="studio-title" class="studio-title" hidden>Your video</span>
+      <span id="studio-time" class="studio-time" hidden></span>
+    </div>
+    <div id="studio-card" class="studio-card">
+      <p id="studio-count" class="studio-count"></p>
+      <p id="studio-line" class="studio-line" aria-live="polite"></p>
+      <p id="studio-after-line" class="studio-line studio-soon" aria-hidden="true"></p>
+    </div>
+    <p id="studio-countdown" class="studio-countdown" role="status" aria-live="assertive" hidden></p>
+    <div class="studio-bottom">
+      <p id="studio-note" class="studio-note" role="status"></p>
+      <div id="studio-bar" class="studio-bar">
+        <button id="studio-take" class="studio-take" type="button">Record</button>
+        <button id="studio-next" type="button">Next line</button>
+      </div>
+      <div id="studio-done" class="studio-bar" hidden>
+        <button id="studio-share" class="studio-share" type="button" hidden>Save or share</button>
+        <a id="studio-save" class="studio-save">Download</a>
+        <button id="studio-again" type="button">Record again</button>
+      </div>
+    </div>
+  </div>
   <script src="/check.js" defer></script>
   <script src="/app.js" defer></script>
+  <script src="/extras.js" defer></script>
+  <script src="/studio.js" defer></script>
 </body>
 </html>

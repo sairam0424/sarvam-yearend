@@ -1,0 +1,163 @@
+/* The camera step: the picture fills the screen, the line to say sits near the lens. */
+
+body.filming { overflow: hidden; }
+
+.studio {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: #000;
+  color: #fff;
+}
+
+.studio-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+/* A mirror while filming, as people expect. The saved video is the right way round. */
+#studio-video { transform: scaleX(-1); }
+#studio-replay { object-fit: contain; }
+
+/* Dark enough that white stays readable over any picture, however bright. */
+.studio button,
+.studio-save {
+  background: rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  color: #fff;
+}
+
+.studio :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #000;
+}
+
+.studio-top {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0.5rem;
+}
+
+.studio-top button { justify-self: start; }
+.studio-title { grid-column: 2; font-weight: 600; }
+
+.studio-time {
+  grid-column: 3;
+  justify-self: end;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--record-glyph);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-card {
+  position: relative;
+  flex: none;
+  width: min(100% - 1.5rem, 44rem);
+  margin: 0 auto;
+  padding: 0.75rem 1rem 0.9rem;
+  border-radius: var(--radius);
+  background: rgb(0 0 0 / 0.65);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  text-align: center;
+}
+
+.studio-count { margin: 0 0 0.25rem; font-size: 0.8125rem; }
+
+.studio-line {
+  --fs: 1.75rem;
+  --lh: 1.35;
+  margin: 0;
+  font-family: var(--ui);
+  font-size: clamp(1.4rem, 6.5vw, 2.1rem);
+  font-weight: 600;
+  line-height: var(--lh);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.studio-soon { margin-top: 0.5rem; font-size: 1.125rem; opacity: 0.8; }
+
+/* The note and the buttons take their own room at the bottom: they can cover nothing. */
+.studio-bottom {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding: 0.75rem 0 max(1.25rem, env(safe-area-inset-bottom));
+}
+
+.studio-note {
+  margin: 0 1rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 0.6);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.studio-note:empty { display: none; }
+
+.studio-countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 9rem;
+  font-weight: 700;
+  text-shadow: 0 4px 24px rgb(0 0 0 / 0.8);
+  pointer-events: none;
+}
+
+.studio-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 1rem;
+}
+
+.studio .studio-take,
+.studio .studio-share {
+  min-width: 8rem;
+  min-height: 3.5rem;
+  background: var(--record-glyph);
+  font-size: 1.125rem;
+}
+
+.studio-save { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* Watching it back: the video in its own frame, the buttons under it, nothing on top.
+   The videos come first in the page, so the title bar is put back above them. */
+.studio.replaying .studio-top { order: -1; }
+.studio.replaying :is(#studio-close, #studio-save, #studio-again) { background: rgb(120 120 128 / 0.45); }
+
+.studio.replaying #studio-replay {
+  position: static;
+  flex: 1;
+  min-height: 0;
+  width: calc(100% - 1.5rem);
+  margin: 0 auto;
+  border-radius: var(--radius);
+}
+
+.studio.replaying .studio-bottom { margin-top: 0; }
+.studio.replaying .studio-share { flex-basis: 100%; max-width: 20rem; }

@@ -70,6 +70,7 @@ async function startListening(signal) {
     const turn = {
       close() {
         if (recorder.state !== "inactive") recorder.stop();
+        stopMeter(stream);
         release(stream);
         if (openTurn === turn) openTurn = null;
       },
@@ -86,6 +87,7 @@ async function startListening(signal) {
     };
     recorder.start();
     openTurn = turn;
+    startMeter(stream, byId("turn-wave"));
     signal.addEventListener("abort", turn.close, { once: true });
     await Promise.race([started, wait(START_WAIT_MS, signal)]);
     return dropped ? null : turn; // unticked before recording had even begun
@@ -113,7 +115,11 @@ function report(line, sentences) {
   if (following && sentences.length)
     (current ? current.item : line.report).scrollIntoView({ block: "nearest" });
   // The practice stage hides the other lines, so what lands on one of them is read out here.
-  if (sentences.length && sentences[0] !== CHECKING && !line.item.getClientRects().length)
+  if (
+    sentences.length &&
+    sentences[0] !== CHECKING &&
+    !line.item.getClientRects().length
+  )
     // Copied, not flattened to text, so that the words stay marked with their language.
     byId("announce").replaceChildren(
       `Line ${line.number}:`,
@@ -137,6 +143,7 @@ function clearMarks(line) {
   line.forgetTake();
   line.words.textContent = line.text;
   report(line, []);
+  offerMissed();
 }
 
 function showMarks(line, result) {
@@ -156,6 +163,8 @@ function showMarks(line, result) {
       : "Every word I could check was picked up.";
   const heard = ["Sarvam heard: ", inItsLanguage(line, result.transcript)];
   report(line, result.transcript ? [summary, heard] : [summary]);
+  line.missed = !result.caught || missed.length > 0;
+  offerMissed();
 }
 
 // Sends one turn and marks its line. Not awaited: the next line plays meanwhile.
