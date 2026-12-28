@@ -8,16 +8,17 @@
   min-height: 2.75rem;
 }
 
-h1 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+h1 { margin: 0; font-size: 1.25rem; font-weight: 800; }
 
 .streak {
   margin: 0;
-  padding: 0.25rem 0.75rem;
+  padding: 0.2rem 0.8rem;
   border-radius: 999px;
-  background: rgb(255 176 0 / 0.2);
-  color: var(--say-ink);
+  background: var(--sun);
+  box-shadow: 0 3px 0 var(--sun-deep);
+  color: var(--on-sun);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .hero { margin-top: 1rem; text-align: center; }
@@ -25,9 +26,9 @@ h1 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
 .lead {
   margin: 0 0 0.6rem;
   font-size: clamp(2.25rem, 10vw, 3.5rem);
-  font-weight: 700;
-  line-height: 1.07;
-  letter-spacing: -0.022em;
+  font-weight: 800;
+  line-height: 1.08;
+  text-wrap: balance;
 }
 
 .sub {
@@ -51,44 +52,61 @@ body:is(.has-lines, [data-stage]) .home { display: contents; }
   padding-top: 1.1rem;
 }
 
-/* The record button: a disc in a ring that carries both voices, teal and marigold. */
+/* The record button: the buddy, whose mouth moves with your voice, over a big label. The ring
+   round it fills while you talk. */
 .record {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0 0.75rem;
+  gap: 0.75rem;
+  padding: 0 0.75rem 0.4rem;
   background: none;
-  font-size: 1.0625rem;
+  box-shadow: none;
 }
 
+.record:active { transform: none; box-shadow: none; }
 .record:disabled { opacity: 0.85; }
 
-.orb { width: 6.5rem; height: 6.5rem; overflow: visible; }
-
-.halo {
-  fill: none;
-  stroke: var(--tint);
-  stroke-width: 12;
-  transform-origin: 56px 56px;
-  animation: halo 3s var(--ease) 8;
+.record .label {
+  min-width: 15rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--primary);
+  box-shadow: 0 6px 0 var(--primary-deep);
+  color: var(--on-primary);
+  font-size: 1.3125rem;
+  font-weight: 800;
+  transition: transform 100ms var(--ease), box-shadow 100ms var(--ease);
 }
 
-@keyframes halo {
-  50% { transform: scale(1.09); opacity: 0.45; }
-}
+.record:active .label { transform: translateY(4px); box-shadow: 0 2px 0 var(--primary-deep); }
+.record.recording .label { background: var(--pop); box-shadow: 0 6px 0 var(--pop-deep); color: var(--on-pop); }
 
-.ring { stroke-width: 5; stroke-linecap: round; }
-.disc { fill: var(--record-glyph); }
-.glyph rect { fill: #fff; }
-.glyph path { fill: none; stroke: #fff; stroke-width: 4.5; stroke-linecap: round; }
-.square { fill: #fff; opacity: 0; }
-.record.recording .glyph { opacity: 0; }
-.record.recording .square { opacity: 1; }
-.record.recording .halo { stroke: rgb(216 30 68 / 0.28); animation-duration: 1.1s; }
+.record .buddy { width: 8rem; height: 8rem; overflow: visible; }
+.halo { fill: none; stroke: var(--soft); stroke-width: 5; }
+.ring { fill: none; stroke: transparent; stroke-width: 6; stroke-linecap: round; }
+.record.recording .ring { stroke: var(--pop); }
+.buddy .shade { fill: var(--primary-deep); }
+.buddy .body { fill: var(--primary); }
+.buddy .white { fill: #fff; }
+.buddy .pupil { fill: #1f1147; }
+.buddy .smile { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; }
+.buddy .talk, .buddy .tongue { display: none; }
+.buddy .tongue { fill: #ff7aa9; }
+.buddy .eyes { transform-origin: 60px 52px; animation: blink 5s var(--ease) infinite; }
+body.recording .record .smile, body[data-stage="say"] .buddy .smile { display: none; }
+body.recording .record .talk, body.recording .record .tongue { display: inline; }
+.record.recording .body { fill: var(--pop); }
+.record.recording .shade { fill: var(--pop-deep); }
+
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.12); }
+}
 
 /* While the lines are being written, an arc goes round the ring. */
 body.busy .ring {
+  stroke: var(--primary);
   stroke-dasharray: 90 237;
   transform-origin: 56px 56px;
   animation: spin 1.3s linear infinite;
@@ -102,19 +120,22 @@ body.busy .ring {
 /* Once there are lines, practising is the main thing to do, so the button becomes small. */
 .record.again {
   flex-direction: row;
-  gap: 0.6rem;
-  padding: 0.3rem 1.1rem 0.3rem 0.4rem;
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  gap: 0.5rem;
+  padding: 0;
 }
 
-.record.again .orb { width: 2.25rem; height: 2.25rem; }
+.record.again .buddy { width: 2.5rem; height: 2.5rem; }
 .record.again :is(.halo, .ring) { display: none; }
-.record.again .disc { transform: scale(1.3); transform-origin: 56px 56px; }
+.record.again .label {
+  min-width: 0;
+  padding: 0.45rem 0.9rem;
+  font-size: 1rem;
+  box-shadow: 0 4px 0 var(--primary-deep);
+}
 
 .clock {
   font-size: 1.75rem;
-  font-weight: 600;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
@@ -129,6 +150,7 @@ body.busy .ring {
 .has-lines .controls {
   flex-direction: row;
   flex-wrap: wrap;
+  gap: 0.5rem;
   justify-content: flex-start;
   padding-top: 0.75rem;
 }
@@ -138,7 +160,7 @@ body.busy .ring {
 /* Beside "Talk again" the picker goes without its caption, which stays for screen readers.
    A long language name moves to the next row rather than being cut off. */
 .has-lines .controls .language { font-size: 0; }
-.has-lines .controls .language select { margin: 0; font-size: 0.9375rem; }
+.has-lines .controls .language select { margin: 0; padding-inline: 0.85rem 2rem; font-size: 0.9375rem; }
 
 .choices {
   display: flex;
@@ -161,19 +183,28 @@ body.busy .ring {
 .prompts-label {
   flex-basis: 100%;
   color: var(--quiet);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   text-align: center;
 }
 
+/* Three topics, each with its own colour. */
 .prompt {
-  flex: none;
-  min-height: 2.75rem;
-  padding: 0.4rem 0.85rem;
-  border: 1px solid var(--rule);
+  flex: 1 1 6.5rem;
+  max-width: 11rem;
+  min-height: 3.25rem;
+  padding: 0.4rem 0.6rem;
+  border: 2px solid var(--soft);
+  border-radius: 1rem;
   background: var(--surface);
+  box-shadow: 0 4px 0 var(--soft);
   font-size: 0.9375rem;
-  font-weight: 400;
+  line-height: 1.2;
 }
+
+.prompt:nth-of-type(1) { border-color: var(--sun); box-shadow: 0 4px 0 var(--sun); }
+.prompt:nth-of-type(2) { border-color: var(--primary); box-shadow: 0 4px 0 var(--primary); }
+.prompt:nth-of-type(3) { border-color: var(--pop); box-shadow: 0 4px 0 var(--pop); }
+.prompt:active { box-shadow: none; }
 
 body:is(.recording, .busy) .prompts { visibility: hidden; }
 /* While someone talks or waits, the page keeps to the one thing happening. */
@@ -190,15 +221,16 @@ body:is(.recording, .busy) :is(.demo, .how, .privacy, footer) { display: none; }
   text-align: center;
 }
 
-.example { display: block; margin: 0.6rem auto 0; }
+.example { display: block; margin: 0.75rem auto 0; font-weight: 500; }
 
 /* The example: four lines taking turns, so the loop can be seen before anyone talks. */
 .demo {
   margin-top: 2rem;
   padding: 0.9rem;
+  border: 2px solid var(--soft);
   border-radius: 1.5rem;
   background: var(--surface);
-  box-shadow: var(--shadow);
+  box-shadow: 0 5px 0 var(--soft);
 }
 
 .demo-head {
@@ -211,9 +243,9 @@ body:is(.recording, .busy) :is(.demo, .how, .privacy, footer) { display: none; }
   margin-right: 0.4rem;
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  background: var(--tint);
-  color: var(--listen);
-  font-weight: 600;
+  background: var(--sun);
+  color: var(--on-sun);
+  font-weight: 800;
 }
 
 .demo-lines {
@@ -234,8 +266,8 @@ body:is(.recording, .busy) :is(.demo, .how, .privacy, footer) { display: none; }
 
 .demo-words {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1.1875rem;
+  font-weight: 700;
   line-height: 1.55;
 }
 
@@ -254,7 +286,7 @@ body:is(.recording, .busy) :is(.demo, .how, .privacy, footer) { display: none; }
 }
 
 .demo-turn .listen { background: var(--listen); color: var(--on-listen); animation: demo-listen 12s steps(1, end) 3; }
-.demo-turn .say { background: var(--say); color: #0b2529; animation: demo-say 12s steps(1, end) 3; }
+.demo-turn .say { background: var(--say); color: var(--on-sun); animation: demo-say 12s steps(1, end) 3; }
 
 /* Without motion, the first line still shows what a turn looks like. */
 .demo-lines li:first-child .listen { opacity: 1; }
@@ -347,6 +379,7 @@ body:is(.recording, .busy) :is(.demo, .how, .privacy, footer) { display: none; }
   .hero { margin-top: 0.25rem; }
   .lead { font-size: 2.25rem; }
   .sub { font-size: 0.9375rem; }
-  .controls { padding-top: 0.6rem; }
-  body:not(.has-lines) .orb { width: 5.5rem; height: 5.5rem; }
+  .controls { padding-top: 0.5rem; }
+  body:not(.has-lines) .record .buddy { width: 5.5rem; height: 5.5rem; }
+  .record .label { padding-block: 0.6rem; }
 }

@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="Talk about your day. Get four short lines in your language, hear each one, say it back and record it.">
+  <meta name="theme-color" content="#f5f1ff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#150c30" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Talk about your day. Get four short lines in your language, practise them, and record your reel with captions.">
   <title>Say after me</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/home.css">
@@ -20,12 +20,12 @@
 
     <div class="home">
       <div class="intro hero">
-        <p class="lead">Talk. Hear it.<br>Say it back.</p>
-        <p class="sub">Practise speaking on camera: your day becomes four short lines, in your language or a new one.</p>
+        <p class="lead">Make your next reel in minutes</p>
+        <p class="sub">Talk about your day. I write four lines, you practise them, then record with captions.</p>
       </div>
 
       <div class="controls">
-        <button id="record" class="record" type="button"><svg class="orb" viewBox="0 0 112 112" aria-hidden="true" focusable="false"><defs><linearGradient id="orb-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a8fa6"/><stop offset="1" stop-color="#ffb000"/></linearGradient></defs><circle class="halo" cx="56" cy="56" r="52"/><circle class="ring" cx="56" cy="56" r="52" fill="none" stroke="url(#orb-ring)" transform="rotate(-90 56 56)"/><circle class="disc" cx="56" cy="56" r="42"/><g class="glyph"><rect x="48" y="34" width="16" height="28" rx="8"/><path d="M41 54a15 15 0 0 0 30 0M56 69v9M48 78h16"/></g><rect class="square" x="43" y="43" width="26" height="26" rx="6"/></svg><span class="label">Start talking</span></button>
+        <button id="record" class="record" type="button"><svg class="buddy" viewBox="0 0 112 112" aria-hidden="true" focusable="false"><circle class="halo" cx="56" cy="56" r="52"/><circle class="ring" cx="56" cy="56" r="52" transform="rotate(-90 56 56)"/><g transform="translate(56 56) scale(0.72) translate(-60 -60)"><path class="shade" d="M60 14C31 14 10 32 10 56c0 13 6 24 17 31l-5 21 23-12c5 1 10 2 15 2 29 0 50-18 50-42S89 14 60 14z" transform="translate(0 6)"/><path class="body" d="M60 14C31 14 10 32 10 56c0 13 6 24 17 31l-5 21 23-12c5 1 10 2 15 2 29 0 50-18 50-42S89 14 60 14z"/><g class="eyes"><circle class="white" cx="43" cy="50" r="10"/><circle class="white" cx="77" cy="50" r="10"/><circle class="pupil" cx="45" cy="52" r="5"/><circle class="pupil" cx="75" cy="52" r="5"/></g><path class="smile" d="M46 70q14 13 28 0"/><ellipse class="talk" cx="60" cy="76" rx="13" ry="9"/><ellipse class="tongue" cx="60" cy="80" rx="7" ry="3.5"/></g></svg><span class="label">Start talking</span></button>
         <span id="clock" class="clock" hidden></span>
         <canvas id="wave" class="wave" hidden aria-hidden="true"></canvas>
       </div>
@@ -36,8 +36,8 @@
         <div class="intro prompts" role="group" aria-labelledby="prompts-label">
           <span id="prompts-label" class="prompts-label">Or talk about</span>
           <button class="prompt" type="button" data-question="What did you do today?">My day</button>
-          <button class="prompt" type="button" data-question="What did you learn that was new?">Something new</button>
-          <button class="prompt" type="button" data-question="What small win did you have?">A small win</button>
+          <button class="prompt" type="button" data-question="What happens behind the scenes of what you make or do?">Behind the scenes</button>
+          <button class="prompt" type="button" data-question="What tip have you learned that other people could use?">A tip I learned</button>
         </div>
         <label class="language">Lines in
           <select id="language">
@@ -75,8 +75,8 @@
       <ol>
         <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg><div><h3>Talk for up to 29 seconds</h3><p>About your day, in your own language.</p></div></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6h14M5 10h11M5 14h14M5 18h8"/></svg><div><h3>Get four short lines</h3><p>Made from what you said, each short enough for one breath.</p></div></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><div><h3>Hear it, then say it back</h3><p>See which words speech to text picked up from you.</p></div></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg><div><h3>Record your video</h3><p>Your lines stay over the camera. Nothing is uploaded.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><div><h3>Hear it, then say it back</h3><p>See your pace, your pauses and which words were picked up.</p></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg><div><h3>Record your reel</h3><p>Captions go onto the video. Nothing is uploaded.</p></div></li>
       </ol>
       <p class="langs"><span lang="hi">हिन्दी</span> · <span lang="bn">বাংলা</span> · <span lang="ta">தமிழ்</span> · <span lang="te">తెలుగు</span> · <span lang="gu">ગુજરાતી</span> · <span lang="kn">ಕನ್ನಡ</span> · <span lang="ml">മലയാളം</span> · <span lang="mr">मराठी</span> · <span lang="pa">ਪੰਜਾਬੀ</span> · <span lang="or">ଓଡ଼ିଆ</span> · English</p>
     </section>
@@ -96,10 +96,17 @@
       <ol id="lines" class="lines"></ol>
       <canvas id="turn-wave" class="turn-wave" hidden aria-hidden="true"></canvas>
       <p id="announce" class="announce" aria-live="polite"></p>
+      <div id="delivery" class="delivery" hidden>
+        <svg class="buddy" viewBox="0 0 112 112" aria-hidden="true" focusable="false"><g transform="translate(56 56) scale(0.72) translate(-60 -60)"><path class="shade" d="M60 14C31 14 10 32 10 56c0 13 6 24 17 31l-5 21 23-12c5 1 10 2 15 2 29 0 50-18 50-42S89 14 60 14z" transform="translate(0 6)"/><path class="body" d="M60 14C31 14 10 32 10 56c0 13 6 24 17 31l-5 21 23-12c5 1 10 2 15 2 29 0 50-18 50-42S89 14 60 14z"/><g class="eyes"><circle class="white" cx="43" cy="50" r="10"/><circle class="white" cx="77" cy="50" r="10"/><circle class="pupil" cx="45" cy="52" r="5"/><circle class="pupil" cx="75" cy="52" r="5"/></g><path class="smile" d="M46 70q14 13 28 0"/><ellipse class="talk" cx="60" cy="76" rx="13" ry="9"/><ellipse class="tongue" cx="60" cy="80" rx="7" ry="3.5"/></g></svg>
+        <div>
+          <h3 id="delivery-title">How you spoke</h3>
+          <p id="delivery-text"></p>
+        </div>
+      </div>
       <div class="after">
         <h3>Now put it on camera</h3>
-        <p>Your four lines stay over the picture while you record. Nothing is uploaded.</p>
-        <button id="film" class="film" type="button">Record it on camera</button>
+        <p>Your lines show while you record, and as captions on the video. Nothing is uploaded.</p>
+        <button id="film" class="film" type="button">Record your reel</button>
         <button id="copy" class="copy" type="button">Copy lines</button>
         <button id="missed" type="button" hidden></button>
       </div>
@@ -114,7 +121,7 @@
     <footer>
       <details>
         <summary>About your data, the models and the fonts</summary>
-        <p>Your voice goes through this app to Sarvam AI to be turned into text: what you say at the start, and your turns while “Check what I say” is ticked. This app does not save either. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4 Flash. “English letters” comes from Sarvam 105B and “What it means” from Sarvam Mayura Translate; they are sent only the four lines, and only when you ask. The example lines are written by hand, not by the model. “Hear mine” plays your last turn from this page’s memory; it is gone when you close the page. A video you record stays on this device unless you share it yourself. The days you practised are kept in this browser only. The fonts are Anek and Inter, under the <a href="/fonts/OFL.txt">SIL Open Font License</a>. <a href="https://github.com/sairam0424/sarvam-yearend">Source and setup</a>.</p>
+        <p>Your voice goes through this app to Sarvam AI to be turned into text: what you say at the start, and your turns while “Check what I say” is ticked. This app does not save either. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4 Flash. “English letters” comes from Sarvam 105B and “What it means” from Sarvam Mayura Translate; they are sent only the four lines, and only when you ask. “Rewrite” sends that one line to Sarvam 105B. “How you spoke” is worked out from the times speech to text gives each word of your turns. The example lines are written by hand, not by the model. “Hear mine” plays your last turn from this page’s memory; it is gone when you close the page. A video you record, and its captions, stay on this device unless you share it yourself. The days you practised are kept in this browser only. The fonts are Baloo 2, under the <a href="/fonts/OFL.txt">SIL Open Font License</a>. <a href="https://github.com/sairam0424/sarvam-yearend">Source and setup</a>.</p>
       </details>
     </footer>
   </main>
@@ -135,14 +142,18 @@
     <p id="studio-countdown" class="studio-countdown" role="status" aria-live="assertive" hidden></p>
     <div class="studio-bottom">
       <p id="studio-note" class="studio-note" role="status"></p>
+      <div id="studio-takes" class="studio-takes" role="group" aria-label="Your takes" hidden></div>
       <div id="studio-bar" class="studio-bar">
         <button id="studio-take" class="studio-take" type="button">Record</button>
         <button id="studio-next" type="button">Next line</button>
+        <button id="studio-captions" type="button" aria-pressed="true">Captions on</button>
+        <button id="studio-back" type="button" hidden>My takes</button>
       </div>
       <div id="studio-done" class="studio-bar" hidden>
         <button id="studio-share" class="studio-share" type="button" hidden>Save or share</button>
         <a id="studio-save" class="studio-save">Download</a>
-        <button id="studio-again" type="button">Record again</button>
+        <button id="studio-again" type="button">New take</button>
+        <button id="studio-delete" type="button">Delete take</button>
       </div>
     </div>
   </div>

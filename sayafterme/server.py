@@ -21,21 +21,21 @@ from .sarvam import SarvamError, UnusableReply, media_type
 log = logging.getLogger("sayafterme")
 
 HOST = "127.0.0.1"
-# Inter for Latin letters and Anek for the Indian scripts, both under the SIL Open Font
-# License (web/fonts/OFL.txt). One file per script, so a visitor downloads only what their
-# lines need. The version is in the name because the browser keeps a font for a year.
+# Baloo 2 for Latin letters and the Indian scripts, under the SIL Open Font License
+# (web/fonts/OFL.txt). One file per script, so a visitor downloads only what their lines
+# need. A changed file needs a new name, because the browser keeps a font for a year.
 FONTS = (
-    "inter-latin-400",
-    "inter-latin-600",
-    "anek-devanagari-600",
-    "anek-bengali-600",
-    "anek-tamil-600",
-    "anek-telugu-600",
-    "anek-gujarati-600",
-    "anek-kannada-600",
-    "anek-malayalam-600",
-    "anek-gurmukhi-600",
-    "anek-odia-600",
+    "baloo-latin-500",
+    "baloo-latin-800",
+    "baloo-devanagari-700",
+    "baloo-bengali-700",
+    "baloo-tamil-700",
+    "baloo-telugu-700",
+    "baloo-gujarati-700",
+    "baloo-kannada-700",
+    "baloo-malayalam-700",
+    "baloo-gurmukhi-700",
+    "baloo-odia-700",
 )
 SCRIPTS = ("app.js", "check.js", "extras.js", "studio.js")
 SHEETS = ("style.css", "home.css", "studio.css")

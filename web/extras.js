@@ -1,8 +1,10 @@
 "use strict";
 
 // Around the core loop: the drawing of the person's voice, the ring that fills while they
-// talk, questions to start from, the count of days practised, and copying the lines.
-// Uses byId, tell, lines, recorder, recordButton and startRecording from app.js.
+// talk, rewriting a line, questions to start from, the count of days practised, and
+// copying the lines.
+// Uses byId, element, tell, errorFrom, lines, recorder, recordButton, startRecording,
+// stopPlayback, replaceLine and NO_ANSWER from app.js.
 
 const LEVEL_BARS = 40;
 const LEVEL_EVERY_MS = 60;
@@ -73,6 +75,7 @@ function startMeter(stream, canvas) {
     analyser.getByteTimeDomainData(samples);
     levels = [...levels.slice(1), loudness(samples)];
     drawLevels(canvas, levels);
+    moveMouth(levels[levels.length - 1]);
   };
   tick();
   meter = { stream, canvas, source, timer: setInterval(tick, LEVEL_EVERY_MS) };
@@ -85,6 +88,13 @@ function stopMeter(stream) {
   meter.source.disconnect();
   meter.canvas.hidden = true;
   meter = null;
+}
+
+// The buddy on the record button talks along.
+function moveMouth(level) {
+  recordButton
+    .querySelector(".talk")
+    .setAttribute("ry", String(4 + Math.round(level * 12)));
 }
 
 // How much of the time to talk is used, round the record button. null takes it away.
@@ -144,6 +154,102 @@ function notePractice() {
     }
   }
   showStreak();
+}
+
+/* ---- rewriting a line ---- */
+
+const CHANGES = [
+  ["punchier", "Punchier"],
+  ["shorter", "Shorter"],
+  ["easier", "Easier to say"],
+];
+
+function changeButton(label, className, press) {
+  const button = element("button", className, label);
+  button.type = "button";
+  button.addEventListener("click", press);
+  return button;
+}
+
+// "Rewrite" beside "Hear it", with the kinds of change under the line.
+function offerRewrite(line, plays) {
+  const changes = element("div", "changes");
+  changes.id = `changes-${line.number}`;
+  changes.hidden = true;
+  changes.append(
+    ...CHANGES.map(([style, label]) =>
+      changeButton(label, "change", () => rewriteLine(line, style)),
+    ),
+  );
+  const redo = changeButton("Rewrite", "redo", () => {
+    changes.hidden = !changes.hidden;
+    redo.setAttribute("aria-expanded", String(!changes.hidden));
+  });
+  redo.setAttribute("aria-label", `Rewrite line ${line.number}`);
+  redo.setAttribute("aria-controls", changes.id);
+  redo.setAttribute("aria-expanded", "false");
+  plays.append(redo);
+  plays.after(changes);
+}
+
+// The old words stay one tap away.
+function offerUndo(line, old) {
+  const changes = line.item.querySelector(".changes");
+  changes.append(
+    changeButton("Undo", "undo", () => {
+      const focused = line.item.contains(document.activeElement);
+      stopPlayback();
+      replaceLine(line, old.text, old.token, focused);
+      tell(`Line ${line.number} is back as it was.`);
+    }),
+  );
+  changes.hidden = false;
+  line.item.querySelector(".redo").setAttribute("aria-expanded", "true");
+}
+
+async function rewriteLine(line, style) {
+  stopPlayback();
+  const pressed = document.activeElement;
+  const focused = line.item.contains(pressed);
+  // Disabling the pressed button drops focus to the page: it is still "here" for us.
+  const stillHere = () =>
+    focused &&
+    (document.activeElement === document.body ||
+      line.item.contains(document.activeElement));
+  const buttons = [...line.item.querySelectorAll(".changes button")];
+  buttons.forEach((button) => (button.disabled = true));
+  tell(`Rewriting line ${line.number}…`, "busy");
+  try {
+    const response = await fetch("/api/rewrite", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        style,
+        text: line.text,
+        language: line.language,
+        token: line.token,
+      }),
+    });
+    if (!response.ok) throw new Error(await errorFrom(response));
+    const { text, token } = await response.json();
+    // New lines, or a new take being made: the answer is about words that are gone.
+    if (!lines.includes(line) || recorder || recordButton.disabled) return;
+    if (text === line.text) {
+      tell("That line came back the same. Try another change.");
+      return;
+    }
+    // Practice may have begun while it was written. The stage shows only the line being
+    // said, so end it before that line is replaced. A turn on another line carries on.
+    if (practising || line.item.dataset.state) stopPlayback();
+    offerUndo(replaceLine(line, text, token, stillHere()), line);
+    tell(`Line ${line.number} changed. Press “Hear it”.`);
+  } catch (error) {
+    if (!lines.includes(line) || recorder || recordButton.disabled) return;
+    tell(error.name === "TypeError" ? NO_ANSWER : error.message, "error");
+  } finally {
+    buttons.forEach((button) => (button.disabled = false));
+    if (pressed.isConnected && stillHere()) pressed.focus();
+  }
 }
 
 /* ---- questions and copying ---- */

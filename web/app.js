@@ -65,6 +65,9 @@ let practising = false;
 let unsent = null; // the last take, while it is still worth sending again
 let screenLock = Promise.resolve(null);
 let slow = false; // stays on from one take to the next
+// Voices and reading aids bought for this take's lines, so that "Undo" is never paid for
+// twice. New lines empty it.
+let bought = {};
 let turns = new AbortController(); // Aborting it stops whatever is playing or counting down.
 
 // One audio element for every line: Safari only lets a page play sound later through an
@@ -365,14 +368,13 @@ function makeLine(text, language, number, token, meaningIn) {
   results.setAttribute("aria-live", "polite");
   item.append(words, roman, meaning, plays, cue, results);
 
-  let speech = null; // Fetched once, then replayed for free.
-  let readings = {}; // Each reading aid is asked for once, then kept.
   let take = null; // The person's last checked turn. It never leaves the page to be replayed.
   const line = {
     number,
     text,
     language,
     token,
+    meaningIn,
     item,
     words,
     roman,
@@ -381,23 +383,18 @@ function makeLine(text, language, number, token, meaningIn) {
     bar,
     report: results,
     attempt: 0, // counts turns, so that a late answer cannot mark a newer one
+    voiceSeconds: 0, // how long the voice took over it: the measure for the person's pace
+    spoke: null, // how the person said it last, once checked
+    pace: "", // "faster", "same" or "slower" than the voice
     audio() {
-      speech =
-        speech ||
-        fetchSpeech(text, language, token).catch((error) => {
-          speech = null;
-          throw error;
-        });
-      return speech;
+      return buyOnce(["voice", language, text], () =>
+        fetchSpeech(text, language, token),
+      );
     },
     read(aid) {
-      const ask = () =>
-        fetchReading(aid, this, meaningIn).catch((error) => {
-          readings = { ...readings, [aid]: null };
-          throw error;
-        });
-      readings = { ...readings, [aid]: readings[aid] || ask() };
-      return readings[aid];
+      return buyOnce([aid, meaningIn, language, text], () =>
+        fetchReading(aid, this, meaningIn),
+      );
     },
     keepTake(recording) {
       this.forgetTake();
@@ -411,7 +408,6 @@ function makeLine(text, language, number, token, meaningIn) {
     },
     release() {
       this.attempt += 1; // a late answer for a line that is gone says nothing
-      if (speech) speech.then(URL.revokeObjectURL, () => {});
       this.forgetTake();
     },
   };
@@ -435,12 +431,58 @@ function makeLine(text, language, number, token, meaningIn) {
     if (signal.aborted) return;
     if (await takeTurn(line, signal, listening)) tell("");
   });
+  offerRewrite(line, plays);
   return line;
+}
+
+// A rewritten line is a new line in the old one's place, with its own voice and marks.
+// `focus`: the keyboard was on the old line, so it goes to the new one.
+function replaceLine(old, text, token, focus) {
+  const line = makeLine(
+    text,
+    old.language,
+    old.number,
+    token,
+    old.meaningIn,
+  );
+  old.item.replaceWith(line.item);
+  lines = lines.map((each) => (each === old ? line : each));
+  old.release();
+  Object.keys(aidsOn).forEach((aid) => showAid(line, aid));
+  fitWords(line.words);
+  line.audio().catch(() => {});
+  offerMissed();
+  showDelivery();
+  aiNote.hidden = false; // a rewrite of an example line is the model's own
+  if (focus) line.item.querySelector(".hear").focus({ preventScroll: true });
+  return line;
+}
+
+// What `ask` answers, asked once per `key`. A failure is forgotten, so it can be retried.
+function buyOnce(key, ask) {
+  const name = key.join("\n");
+  if (!bought[name]) {
+    const asked = ask().catch((error) => {
+      const { [name]: failed, ...rest } = bought;
+      if (failed === asked) bought = rest;
+      throw error;
+    });
+    bought = { ...bought, [name]: asked };
+  }
+  return bought[name];
+}
+
+function forgetBought() {
+  Object.entries(bought)
+    .filter(([name]) => name.startsWith("voice\n"))
+    .forEach(([, speech]) => speech.then(URL.revokeObjectURL, () => {}));
+  bought = {};
 }
 
 function showLines(data, wanted) {
   stopPlayback();
   lines.forEach((line) => line.release());
+  forgetBought();
   // A meaning is worth showing only when the lines are not in the language spoken.
   const meaningIn =
     data.spoken_language !== data.language && languageName(data.spoken_language)
@@ -467,6 +509,7 @@ function showLines(data, wanted) {
   said.replaceChildren(...heardNodes(data));
   list.replaceChildren(...lines.map((line) => line.item));
   offerMissed(); // the new lines have none
+  showDelivery(); // and nothing to say about how they were said
   // Fetch the voices now so that each line plays the moment it is asked for.
   lines.forEach((line) => line.audio().catch(() => {}));
 
@@ -698,6 +741,10 @@ async function takeTurn(line, signal, listening) {
     setCue(line, "listen");
     const heard = () => player.currentTime / player.duration || 0;
     if (!(await showPhase(line, signal, heard, ended))) return false;
+    // As it was heard: "Slower voice" stretches it.
+    line.voiceSeconds = Number.isFinite(player.duration)
+      ? player.duration / player.playbackRate
+      : 0;
 
     // Give a little longer than the voice took, and longer still when it is recorded, so
     // that the last words are not cut off.

@@ -17,6 +17,16 @@ const MARK_CLASSES = new Map([
 const checkBox = document.getElementById("check");
 let openTurn = null; // the turn that holds the microphone, if one does
 
+// The voice read the same line, so it is the measure of pace: no one speed fits every
+// language. Past these shares of the voice's time, a turn is called faster or slower.
+const FASTER_THAN_VOICE = 0.7;
+const SLOWER_THAN_VOICE = 1.4;
+const PACE_WORDS = {
+  faster: "Faster than the voice",
+  same: "About the voice’s pace",
+  slower: "Slower than the voice",
+};
+
 function release(stream) {
   stream.getTracks().forEach((track) => track.stop());
 }
@@ -142,11 +152,18 @@ function clearMarks(line) {
   line.attempt += 1;
   line.forgetTake();
   line.words.textContent = line.text;
+  line.spoke = null;
+  line.pace = "";
   report(line, []);
   offerMissed();
+  showDelivery();
 }
 
 function showMarks(line, result) {
+  // A result that lands after practice must not push the next step off the screen.
+  const film = byId("film");
+  const { top, bottom } = film.getBoundingClientRect();
+  const filmShown = !practising && top >= 0 && bottom <= window.innerHeight;
   const spans = result.words.map(([word, mark]) =>
     element("span", MARK_CLASSES.get(mark) || "", word),
   );
@@ -162,9 +179,105 @@ function showMarks(line, result) {
       ? ["Not picked up: ", inItsLanguage(line, missed.join(" "))]
       : "Every word I could check was picked up.";
   const heard = ["Sarvam heard: ", inItsLanguage(line, result.transcript)];
-  report(line, result.transcript ? [summary, heard] : [summary]);
+  line.spoke = (result.caught && result.delivery) || null;
+  // Said in part, a line takes less time than the voice took: judge only a whole one.
+  line.pace = missed.length > 1 ? "" : paceOf(line.spoke, line.voiceSeconds);
+  const note = line.spoke ? spokenNote(line) : "";
+  report(
+    line,
+    [
+      note && element("span", "spoke", note),
+      summary,
+      result.transcript && heard,
+    ].filter(Boolean),
+  );
   line.missed = !result.caught || missed.length > 0;
   offerMissed();
+  showDelivery();
+  if (filmShown) film.scrollIntoView({ block: "nearest" });
+}
+
+function paceOf(spoke, voiceSeconds) {
+  // 0 seconds: Sarvam could not time the first or the last word.
+  if (!spoke || !spoke.seconds || !voiceSeconds) return "";
+  const share = spoke.seconds / voiceSeconds;
+  if (share < FASTER_THAN_VOICE) return "faster";
+  return share > SLOWER_THAN_VOICE ? "slower" : "same";
+}
+
+const counted = (number, word) => `${number} ${word}${number === 1 ? "" : "s"}`;
+
+const fillerList = (fillers) =>
+  Object.entries(fillers)
+    .map(([word, times]) => (times > 1 ? `“${word}” ×${times}` : `“${word}”`))
+    .join(", ");
+
+// One line's turn in a few words, with no score.
+function spokenNote(line) {
+  const { pauses, longest_pause: longest, fillers } = line.spoke;
+  const added = fillerList(fillers);
+  return [
+    line.pace && `${PACE_WORDS[line.pace]}.`,
+    pauses && `${counted(pauses, "long pause")} (${longest} s).`,
+    added && `Added: ${added}.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+const numbersOf = (chosen) => {
+  const numbers = chosen.map((line) => line.number);
+  const last = numbers.pop();
+  return numbers.length
+    ? `Lines ${numbers.join(", ")} and ${last}`
+    : `Line ${last}`;
+};
+
+function deliveryTitle(fast, slow, same) {
+  if (fast && !slow) return "Take a breath";
+  if (slow && !fast) return "Keep it moving";
+  return same && !fast && !slow ? "Nice pace!" : "How you spoke";
+}
+
+// What the turns checked so far had in common. Speed and pauses come first: listeners
+// judge fluency by them far more than by "um"s.
+function showDelivery() {
+  const card = byId("delivery");
+  const checked = lines.filter((line) => line.spoke);
+  card.hidden = checked.length === 0;
+  if (!checked.length) return;
+  const paced = (pace) => checked.filter((line) => line.pace === pace);
+  const fast = paced("faster");
+  const slow = paced("slower");
+  const paused = checked.filter((line) => line.spoke.pauses);
+  const added = checked.reduce(
+    (all, line) =>
+      Object.entries(line.spoke.fillers).reduce(
+        (sum, [word, times]) => ({
+          ...sum,
+          [word]: (sum[word] || 0) + times,
+        }),
+        all,
+      ),
+    {},
+  );
+  byId("delivery-title").textContent = deliveryTitle(
+    fast.length,
+    slow.length,
+    paced("same").length,
+  );
+  const notes = [
+    fast.length &&
+      `${numbersOf(fast)} came out faster than the voice: give each word room.`,
+    slow.length &&
+      `${numbersOf(slow)} came out slower than the voice: try again in one breath.`,
+    paused.length && `Long pause in ${numbersOf(paused).toLowerCase()}.`,
+    Object.keys(added).length && `Fillers heard: ${fillerList(added)}.`,
+  ].filter(Boolean);
+  if (!notes.length) notes.push("No long pauses or fillers picked up.");
+  if (checked.length < lines.length)
+    notes.push(`From ${checked.length} of ${lines.length} lines.`);
+  byId("delivery-text").textContent = notes.join(" ");
 }
 
 // Sends one turn and marks its line. Not awaited: the next line plays meanwhile.
