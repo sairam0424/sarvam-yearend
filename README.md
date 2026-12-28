@@ -1,8 +1,9 @@
 # Say after me
 
-Talk about your day in your own language. Get four short lines, hear each one, and say it back.
+A practice app for speaking on camera. Talk about your day, get four short lines in your language
+(or one you are learning), hear each one, say it back, then record yourself saying them.
 
-**[Try it live](https://say-after-me.onrender.com)** · **[Watch the demo video](https://drive.google.com/file/d/1YzGUDUG1PILIFQEnIt5IMV_2RE4yYnZi/view?usp=sharing)** (made before the say-back check and the current design were added)
+**[Try it live](https://say-after-me.onrender.com)** · **[Watch the demo video](https://drive.google.com/file/d/1YzGUDUG1PILIFQEnIt5IMV_2RE4yYnZi/view?usp=sharing)** (made before the say-back check, the camera step and the current design were added)
 
 The live copy runs on a free host that sleeps when nobody is using it. If you see a 502 page,
 the app is waking up: wait a minute and reload. It can take a few tries.
@@ -11,7 +12,8 @@ Posting a video is hard when you don't know what to say. This is a practice tool
 moment: it turns what you already told it into lines short enough to say in one breath,
 then reads each one to you and leaves you time to say it. "Check what I say" is ticked when the
 page opens; it shows which words of the line were picked up from you. The last line is a
-question to your viewers.
+question to your viewers. If you say very little, a few words about one thing or two, the other
+lines are questions to your viewers rather than made-up details.
 
 Solo build for the Sarvam AI Year-End Hackathon, 25 to 30 December 2026.
 
@@ -22,7 +24,8 @@ Solo build for the Sarvam AI Year-End Hackathon, 25 to 30 December 2026.
    microphone.
 2. To get lines in a language other than the one you speak, pick it under **Lines in** first.
 3. Press **Start talking**, allow the microphone, say three or four sentences about your day,
-   then press **Stop**. Recording stops by itself at 29 seconds.
+   then press **Stop**. Recording stops by itself at 29 seconds. Or pick a topic (**My day**,
+   **Something new**, **A small win**) to start with a question on screen.
 4. Press **Practise all four**. One line at a time fills the screen: it is read aloud, then it
    is your turn to say it back. **Hear it** does the same for one line without leaving the list.
 5. With **Check what I say** ticked, words that were picked up get a solid underline, words
@@ -31,8 +34,15 @@ Solo build for the Sarvam AI Year-End Hackathon, 25 to 30 December 2026.
 6. **English letters** and **What it means** show each line in Latin letters, or in the language
    you spoke. **Slower voice** reads at three quarters of the speed and leaves longer to answer.
    **Hear mine** plays your last checked turn back to you.
-7. If the app does not answer, **Send it again** resends the same recording: you do not have to
+7. After practising, **Practise the missed lines** goes back to the lines with words that were
+   not picked up.
+8. **Record it on camera** shows your lines over the front camera while you film, one at a time
+   (tap **Next line**). Then watch it, and save or share it. The video stays on your device
+   unless you share it. **Copy lines** copies them for a caption.
+9. If the app does not answer, **Send it again** resends the same recording: you do not have to
    say it twice.
+
+The page remembers, in your browser only, the days on which you practised all four lines.
 
 ## How it works
 
@@ -60,8 +70,12 @@ speak a language outside this list, the lines come in English.
   did not say, and it runs at temperature 0.2.
 - The example lines are written by hand, so showing them calls no model. Their voices, English
   letters and meanings are bought once and then kept until the server restarts.
-- The page uses the Anek fonts, served by the app itself, under the SIL Open Font License
-  (`web/fonts/OFL.txt`).
+- **English letters** come from the chat model. Sarvam's Transliterate endpoint, tried with
+  real calls, swapped in words from other languages on lines that were not Hindi or Marathi.
+- The camera step uses only the browser: it records, plays back, saves and shares without any
+  request to the server.
+- The page uses Inter for Latin letters and Anek for the Indian scripts, served by the app
+  itself, under the SIL Open Font License (`web/fonts/OFL.txt`).
 
 ### What the check does and does not tell you
 
@@ -166,6 +180,9 @@ English letters and meanings add less than 1 more, so 400 is around 150 to 200 p
   chat model when you ask for English letters, and to Sarvam's translation service when you ask
   for its meaning.
   The app writes no audio to disk, and **Hear mine** plays your turn from the page's own memory.
+- The camera step records video and sound in the browser only. Nothing from it is sent to the
+  server or to Sarvam, and it is deleted when you close that screen unless you saved it.
+- The days you practised are kept in your browser's storage; clearing site data removes them.
 - The voice that reads the lines is AI-generated.
 - On your computer the server listens to that computer only and refuses requests that other
   web pages send it. It has no rate limit or spending cap there: other programs on your
