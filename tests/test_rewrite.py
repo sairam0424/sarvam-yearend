@@ -44,6 +44,23 @@ class ParseTests(unittest.TestCase):
 
         self.assertEqual(found, "Office में आज presentation!")
 
+    def test_a_statement_never_comes_back_as_a_question(self):
+        # Seen from the real model: "Shorter" added "?" to a statement.
+        line = "आज मैंने पहली बार घर पर बिरयानी बनाई।"
+
+        with self.assertRaises(ValueError):
+            rewrite.parse(reply("आज पहली बार बिरयानी बनाई?"), line, "hi-IN")
+
+    def test_a_question_stays_a_question(self):
+        line = "Have you ever cooked biryani?"
+
+        with self.assertRaises(ValueError):
+            rewrite.parse(reply("Cook biryani."), line, "en-IN")
+        self.assertEqual(
+            rewrite.parse(reply("Ever cooked biryani?"), line, "en-IN"),
+            "Ever cooked biryani?",
+        )
+
     def test_refuses_a_number_the_line_did_not_have(self):
         with self.assertRaises(ValueError):
             rewrite.parse(reply("I cooked dal for 20 people."), LINE, "en-IN")

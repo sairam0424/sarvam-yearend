@@ -84,7 +84,8 @@ speak a language outside this list, the lines come in English.
   with the AI voice reading the same line, because no single speed fits every language. A filler
   counts only when the line itself does not have it.
 - A rewritten line is checked before you see it: same script, no number the old line did not
-  have, short enough for one breath.
+  have, a statement still a statement and a question still a question, short enough to say in
+  one go.
 - The camera step uses only the browser: it draws the captions, records, plays back, saves and
   shares without any request to the server.
 - The page uses Baloo 2, in Latin and nine Indian scripts, served by the app itself, under the
