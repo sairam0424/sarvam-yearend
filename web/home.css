@@ -135,9 +135,10 @@ body.busy .ring {
 
 .has-lines .wave { flex-basis: 100%; max-width: none; }
 
-/* Beside "Talk again" the picker takes what room is left. Its words stay for screen readers. */
-.has-lines .controls .language { flex: 1; min-width: 0; font-size: 0; }
-.has-lines .controls .language select { width: 100%; margin: 0; font-size: 0.9375rem; }
+/* Beside "Talk again" the picker goes without its caption, which stays for screen readers.
+   A long language name moves to the next row rather than being cut off. */
+.has-lines .controls .language { font-size: 0; }
+.has-lines .controls .language select { margin: 0; font-size: 0.9375rem; }
 
 .choices {
   display: flex;
