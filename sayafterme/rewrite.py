@@ -48,11 +48,11 @@ def build_messages(line: str, language_name: str, style: str) -> list:
     ]
 
 
-def _scripts(text: str) -> set:
+def scripts(text: str) -> set:
     return {unicodedata.name(char, "?").split()[0] for char in text if char.isalpha()}
 
 
-def _numbers(text: str) -> set:
+def numbers(text: str) -> set:
     """The numbers in `text`, however their digits are written or grouped."""
     plain = "".join(
         str(unicodedata.decimal(char)) if unicodedata.category(char) == "Nd" else char
@@ -61,13 +61,13 @@ def _numbers(text: str) -> set:
     return {number.replace(",", "") for number in _NUMBER.findall(plain)}
 
 
-def _in_its_script(found: str, line: str, language: str) -> bool:
+def in_its_script(found: str, line: str, language: str) -> bool:
     # English words are common inside Indian lines, so those only need their own script
     # somewhere. An English line takes no script the old one did not have.
     own = SCRIPTS[language]
     if own == "LATIN":
-        return own in _scripts(found) and _scripts(found) <= _scripts(line) | {own}
-    return own in _scripts(found)
+        return own in scripts(found) and scripts(found) <= scripts(line) | {own}
+    return own in scripts(found)
 
 
 def parse(reply: str, line: str, language: str) -> str:
@@ -83,8 +83,8 @@ def parse(reply: str, line: str, language: str) -> str:
         raise ValueError("the line is too long")
     if found.endswith("?") != line.rstrip().endswith("?"):
         raise ValueError("a statement became a question, or the other way round")
-    if not _in_its_script(found, line, language):
+    if not in_its_script(found, line, language):
         raise ValueError("the line is in another script")
-    if not _numbers(found) <= _numbers(line):
+    if not numbers(found) <= numbers(line):
         raise ValueError("the line has a number the old one did not")
     return found

@@ -35,6 +35,8 @@ HEARD_COST = 300_000
 READING_COST_PER_CHAR = 2_500
 # A rewrite's reply is capped (rewrite.MAX_TOKENS), and even a tiny line pays for a full one.
 REWRITE_MIN_COST = 15_000
+# The same for a post kit, which has a longer reply (postkit.MAX_TOKENS) and four lines in.
+POSTKIT_MIN_COST = 60_000
 
 DAY_KEY = "sayafterme:day:"
 TOTAL_KEY = "sayafterme:total"

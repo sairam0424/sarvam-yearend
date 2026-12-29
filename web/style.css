@@ -1,139 +1,182 @@
-/* Baloo 2 (Ek Type), SIL Open Font License: rounded letters in Latin and nine Indian scripts,
-   one family per script, picked by :lang(), so a page of Bengali never downloads the Devanagari
-   file for the danda they share. */
+/* Anek (Ek Type) for Latin and nine Indian scripts, and Shrikhand for the Latin headlines,
+   both SIL Open Font License. One family per script, picked by :lang(), so a page of Bengali never
+   downloads the Devanagari file for the danda they share. */
 @font-face {
-  font-family: "SAM Latin";
-  font-weight: 500;
+  font-family: "SAM Display";
+  font-weight: 400;
   font-display: swap;
-  src: url("/fonts/baloo-latin-500-v6.woff2") format("woff2");
-  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1D5-1D8, U+1DB-1DC, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+  src: url("/fonts/shrikhand-latin-400-v6.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
 }
 @font-face {
   font-family: "SAM Latin";
-  font-weight: 800;
+  font-weight: 100 800;
   font-display: swap;
-  src: url("/fonts/baloo-latin-800-v6.woff2") format("woff2");
-  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1D5-1D8, U+1DB-1DC, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+  src: url("/fonts/anek-latin-var-v6.woff2") format("woff2");
+  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
 }
 @font-face {
   font-family: "SAM Deva";
-  font-weight: 700;
+  font-weight: 100 800;
   font-display: swap;
-  src: url("/fonts/baloo-devanagari-700-v6.woff2") format("woff2");
-  unicode-range: U+D, U+20, U+A0, U+2BC, U+900-97F, U+200B-200D, U+2044, U+20B9, U+25CC, U+A8FB;
+  src: url("/fonts/anek-devanagari-var-v6.woff2") format("woff2");
+  unicode-range: U+0, U+D, U+20, U+A0, U+900-97F, U+200B-200D, U+2044, U+20B9, U+25CC, U+A8FB;
 }
 @font-face {
   font-family: "SAM Beng";
-  font-weight: 700;
+  font-weight: 100 800;
   font-display: swap;
-  src: url("/fonts/baloo-bengali-700-v6.woff2") format("woff2");
-  unicode-range: U+0, U+D, U+20, U+A0, U+2BC, U+964-965, U+981-983, U+985-98C, U+98F-990, U+993-9A8, U+9AA-9B0, U+9B2, U+9B6-9B9, U+9BC-9C4, U+9C7-9C8, U+9CB-9CE, U+9D7, U+9DC-9DD, U+9DF-9E3, U+9E6-9F3, U+9F7-9FA, U+200B-200D, U+20B9, U+25CC;
+  src: url("/fonts/anek-bengali-var-v6.woff2") format("woff2");
+  unicode-range: U+D, U+20, U+A0, U+964-965, U+980-983, U+985-98C, U+98F-990, U+993-9A8, U+9AA-9B0, U+9B2, U+9B6-9B9, U+9BC-9C4, U+9C7-9C8, U+9CB-9CE, U+9D7, U+9DC-9DD, U+9DF-9E3, U+9E6-9F3, U+9F7-9FA, U+9FC, U+200B-200D, U+20B9, U+25CC;
 }
 @font-face {
   font-family: "SAM Taml";
-  font-weight: 700;
+  font-weight: 100 800;
   font-display: swap;
-  src: url("/fonts/baloo-tamil-700-v6.woff2") format("woff2");
+  src: url("/fonts/anek-tamil-var-v6.woff2") format("woff2");
   unicode-range: U+D, U+20, U+A0, U+B82-B83, U+B85-B8A, U+B8E-B90, U+B92-B95, U+B99-B9A, U+B9C, U+B9E-B9F, U+BA3-BA4, U+BA8-BAA, U+BAE-BB9, U+BBE-BC2, U+BC6-BC8, U+BCA-BCD, U+BD0, U+BD7, U+BE6-BFA, U+200B-200D, U+20B9, U+25CC;
 }
 @font-face {
   font-family: "SAM Telu";
-  font-weight: 700;
+  font-weight: 100 800;
   font-display: swap;
-  src: url("/fonts/baloo-telugu-700-v6.woff2") format("woff2");
+  src: url("/fonts/anek-telugu-var-v6.woff2") format("woff2");
   unicode-range: U+D, U+20, U+A0, U+C00-C03, U+C05-C0C, U+C0E-C10, U+C12-C28, U+C2A-C39, U+C3D-C44, U+C46-C48, U+C4A-C4D, U+C55-C56, U+C58-C5A, U+C60-C63, U+C66-C6F, U+200B-200D, U+25CC;
 }
 @font-face {
   font-family: "SAM Gujr";
-  font-weight: 700;
+  font-weight: 100 800;
   font-display: swap;
-  src: url("/fonts/baloo-gujarati-700-v6.woff2") format("woff2");
+  src: url("/fonts/anek-gujarati-var-v6.woff2") format("woff2");
   unicode-range: U+D, U+20, U+A0, U+964-965, U+A81-A83, U+A85-A8D, U+A8F-A91, U+A93-AA8, U+AAA-AB0, U+AB2-AB3, U+AB5-AB9, U+ABC-AC5, U+AC7-AC9, U+ACB-ACD, U+AD0, U+AE0-AE3, U+AE6-AF1, U+AF9, U+200B-200D, U+20B9, U+25CC;
 }
 @font-face {
   font-family: "SAM Knda";
-  font-weight: 700;
+  font-weight: 100 800;
   font-display: swap;
-  src: url("/fonts/baloo-kannada-700-v6.woff2") format("woff2");
-  unicode-range: U+D, U+20, U+A0, U+964-965, U+C81-C83, U+C85-C8C, U+C8E-C90, U+C92-CA8, U+CAA-CB3, U+CB5-CB9, U+CBC-CC4, U+CC6-CC8, U+CCA-CCD, U+CD5-CD6, U+CDE, U+CE0-CE3, U+CE6-CEF, U+CF1-CF2, U+200B-200D, U+20B9, U+25CC;
+  src: url("/fonts/anek-kannada-var-v6.woff2") format("woff2");
+  unicode-range: U+0, U+D, U+20, U+A0, U+964-965, U+C80-C8C, U+C8E-C90, U+C92-CA8, U+CAA-CB3, U+CB5-CB9, U+CBC-CC4, U+CC6-CC8, U+CCA-CCD, U+CD5-CD6, U+CDE, U+CE0-CE3, U+CE6-CEF, U+CF1-CF2, U+200B-200D, U+20B9, U+25CC;
 }
 @font-face {
   font-family: "SAM Mlym";
-  font-weight: 700;
+  font-weight: 100 800;
   font-display: swap;
-  src: url("/fonts/baloo-malayalam-700-v6.woff2") format("woff2");
-  unicode-range: U+D, U+20, U+A0, U+307, U+323, U+D01-D03, U+D05-D0C, U+D0E-D10, U+D12-D3A, U+D3D-D44, U+D46-D48, U+D4A-D4E, U+D57, U+D5F-D63, U+D66-D75, U+D79-D7F, U+200B-200D, U+20B9, U+25CC;
+  src: url("/fonts/anek-malayalam-var-v6.woff2") format("woff2");
+  unicode-range: U+0, U+D, U+20, U+A0, U+307, U+D00-D0C, U+D0E-D10, U+D12-D44, U+D46-D48, U+D4A-D4F, U+D54-D63, U+D66-D7F, U+200B-200D, U+20B9, U+25CC;
 }
 @font-face {
   font-family: "SAM Guru";
-  font-weight: 700;
+  font-weight: 100 800;
   font-display: swap;
-  src: url("/fonts/baloo-gurmukhi-700-v6.woff2") format("woff2");
+  src: url("/fonts/anek-gurmukhi-var-v6.woff2") format("woff2");
   unicode-range: U+D, U+20, U+A0, U+964-965, U+A01-A03, U+A05-A0A, U+A0F-A10, U+A13-A28, U+A2A-A30, U+A32-A33, U+A35-A36, U+A38-A39, U+A3C, U+A3E-A42, U+A47-A48, U+A4B-A4D, U+A51, U+A59-A5C, U+A5E, U+A66-A75, U+200B-200D, U+20B9, U+25CC, U+262C;
 }
 @font-face {
   font-family: "SAM Orya";
-  font-weight: 700;
+  font-weight: 100 800;
   font-display: swap;
-  src: url("/fonts/baloo-odia-700-v6.woff2") format("woff2");
+  src: url("/fonts/anek-odia-var-v6.woff2") format("woff2");
   unicode-range: U+D, U+20, U+A0, U+964-965, U+B01-B03, U+B05-B0C, U+B0F-B10, U+B13-B28, U+B2A-B30, U+B32-B33, U+B35-B39, U+B3C-B44, U+B47-B48, U+B4B-B4D, U+B56-B57, U+B5C-B5D, U+B5F-B63, U+B66-B77, U+200B-200D, U+20B9, U+25CC;
 }
 
-/* Grape pop. Colours are named by the job they do, with one set of values for light and one
-   for dark; every text pair below is at least 4.5:1. */
+/* The design system. Painted-poster colours, kept calm: one ornament to a screen, plain grounds
+   for the lines, few hard shadows. Screen colour carries state: talk is blue, listen is green,
+   your turn is pink, the camera is night. Colours are named by the job they do, with one set of
+   values for light and one for dark; every text pair is at least 4.5:1.
+   For later screens: --bg/--surface/--ink/--quiet, --primary (the one main action),
+   --listen, --say, --talk, --night, --sun; .painted look = 3px --line border + 0 5px 0 --line. */
 :root {
   color-scheme: light dark;
-  --bg: #f5f1ff;
+
+  /* paint */
+  --navy: #14103a;
+  --cream: #fffcf3;
+  --marigold: #ffc21f;
+  --marigold-2: #ffd45c;
+  --sindoor: #b3121f;
+  --rani: #a80f5c;
+  --leaf: #25a552;
+  --talk: #172a7c;
+  --night: #0e0b26;
+
+  /* jobs */
+  --bg: #fffcf3;
   --surface: #ffffff;
-  --surface-2: #ede7ff;
-  --soft: #ded3fb;          /* card edges and the solid shadow under them */
-  --ink: #1f1147;
-  --quiet: #57497f;
-  --edge: #7c6cab;          /* borders of controls */
-  --rule: #ded3fb;
-  --primary: #6b34f5;       /* the main thing to press */
-  --primary-deep: #4a17c9;
+  --surface-2: #f6efdc;
+  --soft: #e8ddbd;          /* card edges */
+  --ink: #14103a;
+  --quiet: #47406b;
+  --edge: #77709a;          /* borders of controls */
+  --rule: #e8ddbd;
+  --line: #14103a;          /* the painted outline */
+  --headline: #980c18;
+  --primary: #b3121f;       /* the main thing to press */
+  --primary-deep: #6d0a13;
   --on-primary: #ffffff;
-  --sun: #ffcc33;
-  --sun-deep: #c99600;
-  --on-sun: #1f1147;
-  --pop: #c91d62;           /* recording, and anything that goes on camera */
-  --pop-deep: #99104a;
+  --sun: #ffc21f;
+  --sun-deep: #b98500;
+  --on-sun: #14103a;
+  --pop: #b3121f;           /* recording, and anything that goes on camera */
+  --pop-deep: #6d0a13;
   --on-pop: #ffffff;
-  --listen: #5a1fe0;        /* the app's turn, as text or a fill */
+  --listen: #0a6638;        /* the app's turn, as text or a fill */
   --on-listen: #ffffff;
-  --tint: #ece5ff;          /* quiet buttons and chips */
-  --say: #ffcc33;           /* the person's turn, as a fill only */
-  --say-ink: #7a5200;       /* "your turn" drawn on a light surface */
-  --record: #b0124f;        /* record and error text */
-  --radius: 1.25rem;
+  --tint: #f4ecd4;          /* quiet buttons and chips */
+  --say: #a80f5c;           /* the person's turn, as a fill */
+  --on-say: #ffffff;
+  --say-ink: #a80f5c;       /* "your turn" drawn on a plain surface */
+  --record: #980c18;        /* record and error text */
+  --focus: #172a7c;
+
+  /* type: SAM Display for Latin headlines, Anek in weights everywhere else */
+  --t-xs: 0.8125rem;
+  --t-s: 0.9375rem;
+  --t-m: 1.0625rem;
+  --t-l: 1.25rem;
+  --t-xl: 1.625rem;
+  --t-2xl: 2.25rem;
+
+  /* space */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+
+  --radius: 1.125rem;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --spring: cubic-bezier(0.34, 1.32, 0.64, 1);
   --plain: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --ui: "SAM Latin", var(--plain);                 /* the lines and what was heard */
   --chrome: "SAM Latin", var(--plain);             /* everything else */
+  --display: "SAM Display", "SAM Latin", var(--plain);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #150c30;
-    --surface: #231749;
-    --surface-2: #2f2160;
-    --soft: #3b2b74;
-    --ink: #f3efff;
-    --quiet: #c2b6e8;
-    --edge: #9d8fcd;
-    --rule: #3b2b74;
-    --primary: #7443f7;
-    --primary-deep: #4b22c9;
-    --sun-deep: #a37b00;
-    --pop: #cc2167;
-    --pop-deep: #8a0f43;
-    --listen: #c3adff;
-    --on-listen: #1f1147;
-    --tint: #34256d;
-    --say-ink: #ffd666;
-    --record: #ff8fba;
+    --bg: #120e2e;
+    --surface: #1d1846;
+    --surface-2: #2a2460;
+    --soft: #3a3376;
+    --ink: #f6f2ff;
+    --quiet: #c6c0ea;
+    --edge: #968dc6;
+    --rule: #3a3376;
+    --line: #07051a;
+    --headline: #ffc21f;
+    --primary: #c4182a;
+    --primary-deep: #6d0a13;
+    --sun-deep: #8f6700;
+    --pop: #c4182a;
+    --listen: #6ee39c;
+    --on-listen: #082a17;
+    --tint: #2c2564;
+    --say: #b01866;
+    --say-ink: #ff9dcb;
+    --record: #ff9d9d;
+    --focus: #ffd45c;
   }
 }
 
@@ -162,7 +205,7 @@ main {
     max(1.25rem, env(safe-area-inset-left));
 }
 
-h2 { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+h2 { margin: 0; font-family: var(--display); font-size: var(--t-xl); font-weight: 400; line-height: 1.2; }
 h3 { margin: 0; font-size: 1.125rem; font-weight: 800; }
 
 button,
@@ -178,18 +221,18 @@ button,
   border: 0;
   border-radius: 999px;
   background: var(--tint);
-  box-shadow: 0 3px 0 var(--soft);
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 100ms var(--ease), box-shadow 100ms var(--ease), opacity 150ms var(--ease);
+  transition: transform 100ms var(--ease), box-shadow 100ms var(--ease), opacity 150ms var(--ease),
+    background-color 150ms var(--ease);
 }
 
-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--soft); }
+button:active { transform: translateY(1px) scale(0.98); }
 button:disabled { opacity: 0.55; cursor: progress; }
 
 :focus-visible {
-  outline: 3px solid var(--listen);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -200,7 +243,7 @@ select {
   min-height: 2.75rem;
   margin-left: 0.35rem;
   padding: 0.35rem 2.25rem 0.35rem 1rem;
-  border: 2px solid var(--soft);
+  border: 2px solid var(--edge);
   border-radius: 999px;
   background:
     linear-gradient(45deg, transparent 50%, var(--quiet) 50%)
@@ -256,36 +299,51 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
 
 /* ---- the four lines ---- */
 
-.result-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin: 0.25rem 0 1rem;
-}
+.result-head { margin: 0.25rem 0 0.5rem; }
+.result-head h2 { font-size: clamp(1.3125rem, 5.6vw, var(--t-xl)); text-wrap: balance; }
 
+/* The one thing to press stays at the foot of the screen while the lines are longer than it. */
 .practise {
-  min-height: 3rem;
+  position: sticky;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 2;
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  margin: 0.75rem 0 0;
+  border: 3px solid var(--line);
+  border-radius: 1rem;
   background: var(--primary);
-  box-shadow: 0 5px 0 var(--primary-deep);
+  box-shadow: 0 4px 0 var(--line), 0 0 0 0.75rem var(--bg);
   color: var(--on-primary);
   font-size: 1.125rem;
+  font-weight: 800;
 }
 
-.practise:active { box-shadow: 0 2px 0 var(--primary-deep); }
+.practise:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line), 0 0 0 0.75rem var(--bg); }
+
+/* Once there is a summary, filming is the main thing to do: practising again steps back. */
+body:not([data-stage]) #result:has(.delivery:not([hidden])) .practise {
+  position: static;
+  border: 2px solid var(--edge);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Said before the first take; on the lines screen the switch and the footer say it. */
+.has-lines .privacy { display: none; }
 
 /* Reading aids, off until asked for. */
-.aids { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+.aids { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.4rem; }
 
 .aid-toggle {
-  padding-inline: 0.7rem;
+  padding-inline: 0.75rem;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 @media (max-width: 25rem) {
-  .aid-toggle { padding-inline: 0.55rem; font-size: 0.8125rem; }
+  .aid-toggle { padding-inline: 0.65rem; font-size: 0.8125rem; }
 }
 
 .aid-toggle[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 800; }
@@ -298,11 +356,9 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
   align-items: center;
   gap: 0.75rem;
   min-height: 2.75rem;
-  margin-bottom: 0.75rem;
-  padding: 0.35rem 1rem;
-  border: 2px solid var(--soft);
-  border-radius: var(--radius);
-  background: var(--surface);
+  margin-bottom: 0.5rem;
+  padding: 0.2rem 0.25rem;
+  font-size: var(--t-s);
   cursor: pointer;
 }
 
@@ -321,12 +377,12 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
   transition: background-position 200ms var(--ease), background-color 200ms var(--ease);
 }
 
-.check input:checked { background-color: var(--primary); background-position: right center, center; }
+.check input:checked { background-color: var(--leaf); background-position: right center, center; }
 
 /* The lines are a real sequence, so they are numbered. */
 .lines {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -335,14 +391,14 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
 
 .line {
   display: grid;
-  grid-template-columns: 1.75rem 1fr auto;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
   column-gap: 0.75rem;
+  align-content: start;
   align-items: baseline;
-  padding: 1.1rem 1.1rem 1rem;
+  padding: 0.6rem 0.875rem 0.65rem;
   border: 2px solid var(--soft);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 4px 0 var(--soft);
   counter-increment: line;
   animation: arrive 450ms var(--ease) backwards;
 }
@@ -369,7 +425,7 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
   --under: 0.25em;
   margin: 0;
   font-family: var(--ui);
-  font-size: clamp(calc(var(--fs) * 0.8), 4.5vw, var(--fs));
+  font-size: calc(var(--fs) * 0.8);
   font-weight: 700;
   line-height: var(--lh);
   overflow-wrap: anywhere;
@@ -414,74 +470,79 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
 
 .aid {
   grid-column: 2;
-  margin: 0.35rem 0 0;
+  margin: 0.15rem 0 0;
   color: var(--quiet);
   font-family: var(--ui);
-  line-height: var(--lh, 1.55);
+  font-size: var(--t-s);
+  line-height: var(--lh, 1.5);
   overflow-wrap: anywhere;
 }
 
 .aid.failed { color: var(--record); }
 
-/* "Hear it" and "Hear mine" sit beside the words and whatever help is under them. */
+/* "Hear it", "Rewrite" and "Hear mine": small, labelled, in a row under the words. */
 .plays {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  grid-column: 3;
-  grid-row: 1 / span 3;
-  width: 7.5rem; /* the same on every line, so the words wrap alike */
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  grid-column: 2;
+  margin-top: 0.3rem;
 }
 
 .plays button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding-inline: 0.75rem;
-  font-size: 0.9375rem;
+  gap: 0.4rem;
+  min-width: 2.75rem;
+  padding-inline: 0.8rem;
+  border: 1.5px solid transparent;
+  font-size: 0.875rem;
   white-space: nowrap;
 }
 
 .plays button::before {
   content: "";
-  width: 0.6rem;
-  height: 0.7rem;
+  width: 0.55rem;
+  height: 0.65rem;
   background: currentColor;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-.hear { background: var(--primary); box-shadow: 0 3px 0 var(--primary-deep); color: var(--on-primary); }
-.mine { background: var(--sun); box-shadow: 0 3px 0 var(--sun-deep); color: var(--on-sun); }
-.hear:active { box-shadow: 0 1px 0 var(--primary-deep); }
-.mine:active { box-shadow: 0 1px 0 var(--sun-deep); }
-/* "Rewrite" has no play triangle: it changes the words. */
-.plays button.redo::before { content: none; }
-.redo[aria-expanded="true"] { background: var(--ink); color: var(--bg); }
+.hear { background: var(--listen); color: var(--on-listen); }
+.mine { background: var(--sun); color: var(--on-sun); }
+/* "Rewrite" changes the words, so it is outlined and marked with a pencil. */
+.plays button.redo { border-color: var(--soft); background: none; }
+.plays button.redo::before {
+  width: 0.7rem;
+  height: 0.7rem;
+  clip-path: polygon(0 100%, 4% 68%, 68% 4%, 96% 32%, 32% 96%);
+}
+.plays button.redo[aria-expanded="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
 
 /* The ways to change a line, under it until asked for. */
 .changes {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  grid-column: 2 / -1;
-  margin-top: 0.75rem;
+  grid-column: 2;
+  margin-top: 0.4rem;
 }
 
-.changes button { padding-inline: 0.85rem; font-size: 0.875rem; }
+.changes button { padding-inline: 0.8rem; font-size: 0.875rem; }
 .changes .undo { background: var(--surface); box-shadow: 0 0 0 2px var(--soft); }
 
 /* The cue bar: whose turn it is, and how long is left of it. */
 .cue {
   display: none;
-  grid-column: 2 / -1;
+  grid-column: 2;
   align-items: center;
   gap: 0.75rem;
-  margin-top: 0.75rem;
+  margin-top: 0.5rem;
 }
 
-.line[data-state="listen"] { border-color: var(--listen); box-shadow: 0 4px 0 var(--listen); }
-.line[data-state="say"] { border-color: var(--say-ink); box-shadow: 0 4px 0 var(--say-ink); }
+.line[data-state="listen"] { border-color: var(--listen); box-shadow: 0 0 0 2px var(--listen); }
+.line[data-state="say"] { border-color: var(--say-ink); box-shadow: 0 0 0 2px var(--say-ink); }
 .line[data-state="wait"] .cue,
 .line[data-state="listen"] .cue,
 .line[data-state="say"] .cue { display: flex; }
@@ -490,13 +551,13 @@ body:not(.has-lines) .status:empty { margin: 0; padding: 0; }
   min-width: 7rem;
   padding: 0.15rem 0.7rem;
   border-radius: 999px;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 700;
   text-align: center;
 }
 
 .line[data-state="listen"] .turn { background: var(--listen); color: var(--on-listen); }
-.line[data-state="say"] .turn { background: var(--say); color: var(--on-sun); }
+.line[data-state="say"] .turn { background: var(--say); color: var(--on-say); }
 
 progress {
   flex: 1;
@@ -515,6 +576,16 @@ progress::-webkit-progress-bar { background: var(--surface-2); }
 .line[data-state="listen"] progress::-moz-progress-bar { background: var(--listen); }
 .line[data-state="say"] progress::-moz-progress-bar { background: var(--say-ink); }
 
+/* The word the voice has reached: a band just tall enough for the letters and their marks.
+   The padding is taken back by the margin, so that nothing moves as it goes. */
+.words .w.now {
+  margin: 0 -0.08em;
+  padding: 0 0.08em;
+  border-radius: 0.2em;
+  background: linear-gradient(var(--sun), var(--sun)) center / 100% 1.45em no-repeat;
+  color: var(--on-sun);
+}
+
 /* "Check what I say": the words picked up are underlined, the others dotted. */
 .words span.got,
 .words span.missed {
@@ -532,35 +603,78 @@ progress::-webkit-progress-bar { background: var(--surface-2); }
 }
 
 .report {
-  grid-column: 2 / -1;
+  grid-column: 2;
   color: var(--quiet);
   font-family: var(--ui);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 
-.report p { margin: 0.35rem 0 0; }
+.report p { margin: 0.3rem 0 0; }
 .report .spoke { color: var(--ink); font-weight: 800; }
 
-/* How you spoke, over all the lines checked so far. No score: what was heard. */
+/* How you spoke, over all the lines checked so far: what was heard, and one thing to try. */
 .delivery {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.9rem;
   margin-top: 1.25rem;
   padding: 1rem;
   border: 2px solid var(--soft);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 4px 0 var(--soft);
 }
 
-.delivery .buddy { flex: none; width: 4.5rem; height: 4.5rem; }
-.delivery p { margin: 0.25rem 0 0; color: var(--quiet); font-size: 0.9375rem; }
+.delivery > div { min-width: 0; }
+.delivery .buddy { flex: none; width: 5rem; height: 5rem; }
+.delivery p { margin: 0.5rem 0 0; font-size: var(--t-s); font-weight: 600; }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 0.15rem 0.7rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  color: var(--quiet);
+  font-family: var(--ui);
+  font-size: 0.875rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.chips li.good { color: var(--listen); }
+.chips li.try { border-color: var(--sun); color: var(--ink); }
+.chips li.good::before { content: "\2713\00a0"; }
+/* Worth another go, not a mistake: a marigold dot, no alarm colour. */
+.chips li.try::before { content: "\25CF\00a0"; color: #c98500; }
+
+/* Nothing to fix: paper confetti, and Mithu hops. */
+.delivery.celebrate {
+  border-color: var(--sun);
+  background:
+    radial-gradient(circle, var(--sindoor) 0 3px, transparent 4px) 0 0 / 3.5rem 0.9rem repeat-x,
+    radial-gradient(circle, var(--leaf) 0 3px, transparent 4px) 1.2rem 0.15rem / 3.5rem 0.9rem repeat-x,
+    radial-gradient(circle, var(--sun) 0 3px, transparent 4px) 2.35rem 0 / 3.5rem 0.9rem repeat-x,
+    var(--surface);
+  padding-top: 1.35rem;
+}
+
+.delivery.celebrate .buddy { animation: hop 700ms var(--ease) 200ms 2; }
+
+@keyframes hop {
+  40% { transform: translateY(-0.6rem) rotate(-6deg); }
+}
 
 /* A narrow phone gives the words the whole card. */
 @media (max-width: 24rem) {
-  .delivery { padding: 0.75rem 0.9rem; }
+  .delivery { padding-inline: 0.9rem; }
   .delivery .buddy { display: none; }
 }
 
@@ -570,13 +684,20 @@ progress::-webkit-progress-bar { background: var(--surface-2); }
   padding: 1.25rem;
   border-radius: var(--radius);
   background: var(--sun);
-  box-shadow: 0 5px 0 var(--sun-deep);
   color: var(--on-sun);
 }
 
 .after p { margin: 0.25rem 0 1rem; font-size: 0.9375rem; }
-.after button { margin: 0 0.35rem 0.5rem 0; background: #fff; box-shadow: 0 3px 0 var(--sun-deep); color: #1f1147; }
-.after .film { background: var(--pop); box-shadow: 0 5px 0 var(--pop-deep); color: var(--on-pop); font-size: 1.125rem; }
+.after button { margin: 0 0.35rem 0.5rem 0; background: var(--cream); color: var(--navy); }
+.after .film {
+  border: 3px solid var(--navy);
+  border-radius: 1rem;
+  background: var(--pop);
+  box-shadow: 0 4px 0 var(--navy);
+  color: var(--on-pop);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
 .after :focus-visible { outline-color: var(--on-sun); }
 
 .said {
@@ -621,29 +742,43 @@ footer a { color: inherit; }
   }
   .line { grid-template-columns: 1.25rem minmax(0, 1fr); }
   .line::before { display: none; }
+  /* Tight enough that all four, with their buttons, are in view at once. */
+  .result-head { margin: 0 0 0.25rem; }
+  .aids, .check { margin-bottom: 0.25rem; }
+  .lines { gap: 0.4rem; }
+  .words { font-size: calc(var(--fs) * 0.75); }
   .words::before {
     content: counter(line);
     float: left;
-    margin-right: 0.5em;
-    color: var(--quiet);
-    font: 400 1.0625rem/1.8 var(--ui);
+    min-width: 1.5rem;
+    margin: 0.2em 0.5rem 0 0;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--ink);
+    font: 800 0.8125rem/1.5rem var(--ui);
+    text-align: center;
   }
-  .words, .aid, .plays, .cue, .report { grid-column: 1 / -1; }
-  .plays { grid-row: auto; flex-flow: row wrap; width: auto; margin-top: 0.5rem; }
-  .plays button { flex: 1 1 5.5rem; padding-inline: 0.5rem; }
-  .line { padding: 0.9rem 1rem 0.8rem; }
-  .changes { grid-column: 1 / -1; }
-  /* After practising, the last line, "How you spoke" and the next step share one screen. */
+  .words, .aid, .plays, .changes, .cue, .report { grid-column: 1 / -1; }
+  .has-lines .status { font-size: var(--t-s); }
+  body:not([data-stage]) .line { padding: 0.45rem 0.875rem 0.5rem; }
   .delivery, .after { margin-top: 0.75rem; }
-  .delivery { padding: 0.65rem 0.9rem; }
   .after { padding: 0.9rem 1rem 0.6rem; }
   .after p { margin: 0.15rem 0 0.65rem; }
-  body:not([data-stage]) .practise { width: 100%; min-height: 3.25rem; }
+}
+
+/* A wide screen: the four lines in two columns, all in view at once. */
+@media (min-width: 900px) {
+  body.has-lines:not([data-stage], .recording, .busy) main { max-width: 60rem; }
+  body:not([data-stage]) .lines { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  body:not([data-stage]) .line { padding: 1rem 1.25rem; }
+  body:not([data-stage]) .words { font-size: var(--fs); }
+  body:not([data-stage]) .practise { max-width: 24rem; margin-inline: auto; }
+  body:not([data-stage]) :is(.check) { max-width: 24rem; }
 }
 
 /* ---- the practice stage ---- */
 
-.steps { display: none; }
+.steps, .mithu { display: none; }
 
 /* Read by screen readers, not drawn. */
 .announce {
@@ -658,22 +793,19 @@ footer a { color: inherit; }
 
 .turn-wave { display: none; }
 
-/* Grape while the app speaks, sunshine while it is your turn: the same in light and dark. */
+/* Green while the app speaks, pink while it is your turn: the same in light and dark. */
 body[data-stage] {
-  --field: #5a1fe0;
+  --field: #0a6638;
   --on-field: #ffffff;
   --track: rgb(255 255 255 / 0.3);
+  --focus: #ffd45c;
   background: var(--field);
   color: var(--on-field);
 }
 
-body[data-stage="say"] {
-  --field: #ffcc33;
-  --on-field: #1f1147;
-  --track: rgb(31 17 71 / 0.2);
-}
+body[data-stage="say"] { --field: #a80f5c; }
 
-body[data-stage] :is(.top, .intro, .controls, .choices, .ghost, .privacy, #result-title, .after, .ai-note, .said, .delivery, footer, #result details),
+body[data-stage] :is(.top, .intro, .controls, .choices, .ghost, .privacy, .result-head, .after, .ai-note, .said, .delivery, footer, #result details),
 body[data-stage] .line:not([data-state="wait"], [data-state="listen"], [data-state="say"]),
 body[data-stage] :is(.plays, .changes, .report, .aids, .resend) { display: none; }
 
@@ -684,21 +816,20 @@ body[data-stage] .status:not(:empty) {
   background: var(--field);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  font-size: 0.9375rem;
+  font-size: var(--t-s);
 }
-body[data-stage] :focus-visible { outline-color: var(--on-field); }
 body[data-stage] .status.error { color: var(--on-field); }
 
-body[data-stage] #result:not([hidden]) { display: flex; flex-direction: column; }
+body[data-stage] #result:not([hidden]) { display: flex; flex-direction: column; margin-top: 0; }
 
 body[data-stage] .check {
   order: 1;
   align-self: stretch;
-  margin-top: 1.5rem;
-  border: 0;
+  margin-top: 1.25rem;
+  padding-inline: 1rem;
+  border-radius: var(--radius);
   background: rgb(255 255 255 / 0.14);
 }
-body[data-stage="say"] .check { background: rgb(31 17 71 / 0.08); }
 body[data-stage] .check input { background-color: var(--track); }
 body[data-stage] .check input:checked { background-color: rgb(0 0 0 / 0.35); }
 
@@ -706,8 +837,8 @@ body[data-stage] .steps {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  margin: 0.5rem 0 1.75rem;
-  font-weight: 600;
+  margin: 0.25rem 0 1rem;
+  font-weight: 700;
 }
 
 .steps span { margin-right: 0.5rem; }
@@ -721,6 +852,25 @@ body[data-stage] .steps {
 }
 
 .steps i.reached { opacity: 1; }
+
+/* Mithu is the face of the voice: he is there while it speaks, his beak going. */
+body[data-stage="listen"] .mithu { display: block; align-self: center; margin-bottom: 0.5rem; }
+.mithu svg { display: block; width: clamp(6.5rem, 22vh, 12rem); height: auto; overflow: visible; }
+
+body[data-stage]:has(.line[data-state="listen"]) .mithu .talk {
+  transform-box: view-box;
+  transform-origin: 137px 76px;
+  animation: chatter 170ms ease-in-out infinite alternate;
+}
+
+@keyframes chatter {
+  to { transform: rotate(20deg); }
+}
+
+/* On a short screen the words need his room. */
+@media (max-height: 600px) {
+  body[data-stage="listen"] .mithu { display: none; }
+}
 
 body[data-stage] .lines { display: block; }
 
@@ -738,9 +888,15 @@ body[data-stage] .line {
 body[data-stage] .line::before,
 body[data-stage] .words::before { content: none; }
 
-body[data-stage] .words { font-size: clamp(var(--fs), 8vw, calc(var(--fs) * 1.5)); }
+/* Very large, to be read at arm's length; fitWords brings a long line down until it fits. */
+body[data-stage] .words {
+  font-size: clamp(calc(var(--fs) * 1.3), 12vw, calc(var(--fs) * 2));
+  font-weight: 800;
+  text-align: center;
+  text-wrap: balance;
+}
 
-body[data-stage] .aid { margin-top: 0.75rem; color: inherit; font-size: 1.25rem; }
+body[data-stage] .aid { margin-top: 0.75rem; color: inherit; font-size: 1.25rem; text-align: center; }
 body[data-stage] .aid.meaning { font-size: 1.0625rem; }
 
 /* Whose turn it is goes above the words, the time left below them. */
@@ -749,25 +905,26 @@ body[data-stage] .line .cue { display: contents; }
 /* .line .turn: as specific as the coloured pill it replaces. */
 body[data-stage] .line .turn {
   order: -1;
-  align-self: start;
+  align-self: center;
   min-width: 0;
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
   padding: 0;
   background: none;
   color: inherit;
-  font-size: 2rem;
-  letter-spacing: -0.01em;
-  text-align: start;
+  font-family: var(--display);
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.2;
 }
 
 /* "Stop" ends the practice: say that the turn ends by itself. */
+body[data-stage="say"] .line .turn { font-size: 2.75rem; margin-top: 1.5rem; }
 body[data-stage="say"] .line .turn::after {
   content: "Say it now. It moves on by itself.";
   display: block;
-  font-size: 0.9375rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  opacity: 0.85;
+  font-family: var(--chrome);
+  font-size: var(--t-s);
+  font-weight: 600;
 }
 
 /* The time left and Stop stay put, on a strip that long lines scroll under. */
@@ -777,14 +934,14 @@ body[data-stage]::after {
   right: 0;
   bottom: 0;
   left: 0;
-  height: 7.25rem;
+  height: 7.5rem;
   background: linear-gradient(transparent, var(--field) 0.75rem);
 }
 
 body[data-stage] progress {
   position: fixed;
   right: 0;
-  bottom: 5rem;
+  bottom: 5.75rem;
   left: 0;
   z-index: 1;
   width: calc(100% - 2rem);
@@ -800,28 +957,42 @@ body[data-stage] .line progress::-moz-progress-bar { background: var(--on-field)
 body[data-stage="say"] .turn-wave {
   display: block;
   position: fixed;
-  bottom: 6rem;
+  bottom: 6.75rem;
   left: 1rem;
   z-index: 1;
   width: calc(100% - 2rem);
-  height: 2rem;
+  height: 2.5rem;
   color: var(--on-field);
   pointer-events: none;
 }
 
 body[data-stage] .practise {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
   position: fixed;
   right: 1rem;
-  bottom: 1rem;
+  bottom: max(1rem, env(safe-area-inset-bottom));
   left: 1rem;
-  z-index: 1;
-  max-width: 38rem;
-  min-height: 3.5rem;
-  margin-inline: auto;
-  background: var(--on-field);
-  box-shadow: none;
-  color: var(--field);
-  font-size: 1.25rem;
+  width: auto;
+  max-width: 24rem;
+  min-height: 4rem;
+  margin: 0 auto;
+  border-color: var(--navy);
+  border-radius: 999px;
+  background: var(--cream);
+  box-shadow: 0 4px 0 var(--navy);
+  color: var(--navy);
+  font-size: 1.5rem;
+}
+
+body[data-stage] .practise::before {
+  content: "";
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 0.25rem;
+  background: var(--sindoor);
 }
 
 @media (prefers-reduced-motion: reduce) {

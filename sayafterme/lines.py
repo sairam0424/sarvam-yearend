@@ -8,6 +8,9 @@ from .line_style import LINE_STYLE
 
 LINE_COUNT = 4
 _MARKER = re.compile(r"^\s*(?:\d{1,2}[.)]\s+|[-*•]\s+)")
+_END_MARKS = ".!।॥…"
+_SHOUT_INSIDE = re.compile(r"!+(?=\s)")  # a "!" with more of the line after it
+_DANDA = ("hi-IN", "bn-IN", "od-IN", "pa-IN")  # these end a sentence with "।"
 
 _INSTRUCTIONS = """\
 You turn what a person just said into {count} lines they will say to a camera, one at a time.
@@ -37,6 +40,20 @@ Every other line must be a question to the people watching and end with "?". Do 
 went, tasted, looked or felt, what was used, or when or where: they did not say."""
 
 
+# One sentence each, for a person who asks for a tone. None of them may loosen the rules.
+TONES = {
+    "fun": 'Tone, playful: open line 1 with a one-word exclamation of surprise, as "Oh!" is '
+    "in English, native to the language of the lines, then use casual spoken words, keep "
+    "one small idea in each line, and add no praise, joke or fact they did not give.",
+    "calm": "Tone, calm and unhurried: use soft, gentle, everyday words, let each statement "
+    "end quietly with a full stop, use no exclamation marks, and keep one small idea in "
+    "each line.",
+    "hype": "Tone, high energy: keep one small idea in each line, end every line that tells "
+    'what they did or what happened with "!", never with "?" or a tag such as "right?", use '
+    "short, punchy words, and add no claim or praise they did not make.",
+}
+
+
 def _little_said(transcript: str) -> int:
     """How many things were said, if so few that the other lines must ask; else 0."""
     parts = [part for part in _PART_END.split(transcript) if part.strip()]
@@ -45,12 +62,14 @@ def _little_said(transcript: str) -> int:
     return len(parts)
 
 
-def build_messages(transcript: str, language_name: str) -> list:
+def build_messages(transcript: str, language_name: str, tone: str = "") -> list:
     system = _INSTRUCTIONS.format(
         count=LINE_COUNT, style=LINE_STYLE.strip(), language=language_name
     )
+    if tone:
+        system = f"{system}\n{TONES[tone]}"
     said = _little_said(transcript)
-    if said:
+    if said:  # said last, so that no tone outweighs it
         system = f"{system}\n{_LITTLE_SAID.format(said=said)}"
     return [
         {"role": "system", "content": system},
@@ -76,6 +95,23 @@ def _from_text(reply: str) -> list:
     if len(found) != LINE_COUNT or found[0].endswith(":"):
         raise ValueError(f"expected {LINE_COUNT} lines, got {len(found)}")
     return found
+
+
+def _marked(line: str, tone: str, stop: str) -> str:
+    if tone == "hype" and not line.endswith("?"):
+        bare = line.rstrip(_END_MARKS)
+        return f"{bare}!" if len(bare) < config.MAX_LINE_CHARS else line
+    if tone == "calm":
+        quiet = _SHOUT_INSIDE.sub(",", line)
+        return f"{quiet.rstrip('!')}{stop}" if quiet.endswith("!") else quiet
+    return line
+
+
+def apply_tone(found: list, tone: str, language: str) -> list:
+    """The lines with the marks their tone is known by. The model is asked for them too,
+    but does not always give them."""
+    stop = "।" if language in _DANDA else "."
+    return [_marked(line, tone, stop) for line in found]
 
 
 def parse_lines(reply: str) -> list:

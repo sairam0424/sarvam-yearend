@@ -1,151 +1,294 @@
-/* The first screen: what the app does, one big button to start, and an example of the result. */
+/* The first screen (headline, sample reel, one Start talking button), Mithu the parrot, the
+   two states of a take: listening and writing. "Home" is the page before there are lines. */
 
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 2.75rem;
+/* ---- the top bar and the painted border ---- */
+
+.truck { display: none; width: 100%; height: 1rem; }
+
+.top { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; }
+
+.logo {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.25rem 0.2rem 0.15rem;
+  border: 2.5px solid var(--navy);
+  border-radius: 0.8rem;
+  background: var(--cream);
 }
 
-h1 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+h1 { margin: 0; font-family: var(--display); font-size: var(--t-l); font-weight: 400; line-height: 1.2; }
 
 .streak {
-  margin: 0;
-  padding: 0.2rem 0.8rem;
+  margin: 0 0 0 auto;
+  padding: 0.2rem 0.75rem;
+  border: 2px solid var(--navy);
   border-radius: 999px;
-  background: var(--sun);
-  box-shadow: 0 3px 0 var(--sun-deep);
-  color: var(--on-sun);
-  font-size: 0.875rem;
+  background: var(--cream);
+  color: var(--navy);
+  font-size: var(--t-xs);
   font-weight: 800;
 }
 
-.hero { margin-top: 1rem; text-align: center; }
+/* ---- Mithu ---- */
+
+.buddy, .host { overflow: visible; }
+.disc { fill: var(--marigold-2); stroke: var(--navy); stroke-width: 4; }
+.dots {
+  fill: none;
+  stroke: var(--sindoor);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 12.5;
+  transform: scale(0.9);
+  transform-origin: 100px 100px;
+}
+.halo { fill: none; stroke: transparent; stroke-width: 10; }
+.ring { fill: none; stroke: transparent; stroke-width: 10; stroke-linecap: round; }
+
+:is(.buddy, .host) .head {
+  transform-box: view-box;
+  transform-origin: 108px 104px;
+  transition: transform 260ms var(--spring);
+}
+
+:is(.buddy, .host) .lid {
+  transform-box: view-box;
+  transform-origin: 117px 38.4px;
+  transform: scaleY(0);
+  animation: blink 5s var(--ease) infinite;
+}
+
+@keyframes blink {
+  0%, 93%, 100% { transform: scaleY(0); }
+  96% { transform: scaleY(1); }
+}
+
+/* ---- the headline ---- */
+
+.hero { margin-top: var(--s3); text-align: center; }
 
 .lead {
-  margin: 0 0 0.6rem;
-  font-size: clamp(2.25rem, 10vw, 3.5rem);
-  font-weight: 800;
+  margin: 0 0 var(--s2);
+  font-family: var(--display);
+  font-size: clamp(2.125rem, 10.6vw, 3.25rem);
   line-height: 1.08;
-  text-wrap: balance;
 }
 
-.sub {
-  max-width: 28rem;
-  margin: 0 auto;
-  color: var(--quiet);
-}
+.lead span { display: block; white-space: nowrap; }
+.lead span:first-child { text-shadow: 0.06em 0.06em 0 var(--lift); }
+.lead span:last-child { color: var(--headline); text-shadow: 0.06em 0.06em 0 var(--lift); }
+
+.sub { max-width: 21rem; margin: 0 auto; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 
 /* Once there are lines, the introduction and the offer of an example have done their work. */
 .has-lines :is(.intro, .example) { display: none; }
 
 /* The wrapper only groups the first screen. Once there are lines it must not box in the
    sticky message, which has to follow the whole way down. */
-body:is(.has-lines, [data-stage]) .home { display: contents; }
+body:is(.has-lines, [data-stage], .recording, .busy) .home { display: contents; }
 
-.controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  padding-top: 1.1rem;
+/* ---- the sample reel: a phone with a painted morning and captions ---- */
+
+.demo {
+  position: relative;
+  /* Short enough that the language choice stays above the pinned button on a phone. */
+  width: clamp(11rem, calc((100vh - 29rem) * 0.6), 17rem);
+  width: clamp(11rem, calc((100svh - 29rem) * 0.6), 17rem);
+  margin: var(--s5) auto var(--s3);
 }
 
-/* The record button: the buddy, whose mouth moves with your voice, over a big label. The ring
-   round it fills while you talk. */
+.reel {
+  padding: 0.5rem;
+  border: 3px solid var(--navy);
+  border-radius: 2rem;
+  background: var(--talk);
+  box-shadow: 0 0 0 4px var(--sindoor), 0 0 0 7px var(--navy), 0 1rem 0 2px rgb(20 16 58 / 0.18);
+}
+
+.reel-screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 9 / 15;
+  border-radius: 1.4rem;
+  background: #8fd3e8;
+  color: var(--navy);
+  container-type: inline-size; /* the captions are sized by the phone they are in */
+}
+
+.reel-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.reel-seg { position: absolute; top: 0.6rem; right: 0.75rem; left: 0.75rem; display: flex; gap: 0.3rem; }
+
+.reel-seg i {
+  flex: 1;
+  overflow: hidden;
+  height: 0.45rem;
+  border: 1.5px solid var(--navy);
+  border-radius: 1rem;
+  background: var(--cream);
+}
+
+.reel-seg b { display: block; width: 0; height: 100%; background: var(--sindoor); }
+.reel-seg i:first-child b { width: 100%; }
+
+.reel-head { position: absolute; top: 1.35rem; left: 0.75rem; margin: 0; }
+
+.demo-tag {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 0.4rem;
+  background: var(--navy);
+  color: var(--cream);
+  font-size: var(--t-xs);
+  font-weight: 700;
+}
+
+.watch-sample {
+  position: absolute;
+  top: 3.25rem;
+  right: 0;
+  left: 0;
+  width: max-content;
+  margin: 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--navy);
+  background: var(--cream);
+  color: var(--navy);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+
+.watch-sample::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.65rem;
+  background: var(--sindoor);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* One caption at a time, all four in the same place so the card never jumps. */
+.demo-lines {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.7rem;
+  left: 0.6rem;
+  display: grid;
+  align-items: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.demo-lines li {
+  grid-area: 1 / 1;
+  padding: 0.45rem 0.5rem 0.5rem;
+  border: 3px solid var(--sindoor);
+  border-radius: 0.8rem;
+  background: var(--cream);
+  box-shadow: 0 0 0 2px var(--cream), 0 0 0 4px var(--navy);
+  opacity: 0;
+}
+
+.demo-lines li.on { opacity: 1; }
+
+.demo-words { margin: 0; font-size: 1.1875rem; font-weight: 800; line-height: 1.6; text-wrap: balance; }
+.demo-words:lang(bn) { font-family: "SAM Beng", var(--ui); }
+.demo-words:lang(ta) { font-family: "SAM Taml", var(--ui); font-size: 1.0625rem; }
+
+.reel .demo-words { font-size: clamp(0.8125rem, 7.6cqw, 1.1875rem); }
+.reel .demo-words:lang(ta) { font-size: clamp(0.75rem, 6.4cqw, 1.0625rem); }
+
+/* A small phone picture has room for the words only. */
+@container (max-width: 13rem) {
+  .reel .demo-meaning { display: none; }
+}
+
+.demo-words .w { padding: 0 0.12em; border-radius: 0.3rem; }
+.demo-words .w.now { background: var(--sindoor); color: #fff; }
+
+.demo-meaning { margin: 0.2rem 0 0; color: #47406b; font-size: var(--t-xs); line-height: 1.3; text-wrap: balance; }
+
+/* Left alone, the captions take turns. A player sets data-playing on #reel and picks the
+   line with .on itself. Without motion, the first line stays. */
+.reel:not([data-playing]) .demo-lines li { animation: reel-line 12s steps(1, end) 3; }
+.reel:not([data-playing]) .demo-lines li:nth-child(2) { animation-delay: 3s; }
+.reel:not([data-playing]) .demo-lines li:nth-child(3) { animation-delay: 6s; }
+.reel:not([data-playing]) .demo-lines li:nth-child(4) { animation-delay: 9s; }
+.reel:not([data-playing]) .reel-seg i:nth-child(1) b { animation: seg-1 12s linear 3; }
+.reel:not([data-playing]) .reel-seg i:nth-child(2) b { animation: seg-2 12s linear 3; }
+.reel:not([data-playing]) .reel-seg i:nth-child(3) b { animation: seg-3 12s linear 3; }
+.reel:not([data-playing]) .reel-seg i:nth-child(4) b { animation: seg-4 12s linear 3; }
+
+@keyframes reel-line {
+  0% { opacity: 1; }
+  25%, 100% { opacity: 0; }
+}
+
+@keyframes seg-1 { 0% { width: 0; } 25%, 100% { width: 100%; } }
+@keyframes seg-2 { 0%, 25% { width: 0; } 50%, 100% { width: 100%; } }
+@keyframes seg-3 { 0%, 50% { width: 0; } 75%, 100% { width: 100%; } }
+@keyframes seg-4 { 0%, 75% { width: 0; } 100% { width: 100%; } }
+
+/* Mithu perches on the side of the phone, looking in. */
+.host {
+  position: absolute;
+  top: 32%;
+  left: -3.6rem;
+  z-index: 1;
+  width: 6.5rem;
+  height: 6.5rem;
+  pointer-events: none;
+}
+
+/* ---- the record button: the one main action ---- */
+
+.controls { display: flex; flex-direction: column; align-items: center; gap: var(--s3); }
+
 .record {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0.75rem;
-  padding: 0 0.75rem 0.4rem;
-  background: none;
-  box-shadow: none;
-}
-
-.record:active { transform: none; box-shadow: none; }
-.record:disabled { opacity: 0.85; }
-
-.record .label {
-  min-width: 15rem;
-  padding: 0.75rem 1.5rem;
+  width: 100%;
+  max-width: 24rem;
+  min-height: 4rem;
+  padding: 0.35rem 1.25rem 0.35rem 0.6rem;
+  border: 3px solid var(--navy);
   border-radius: 1.25rem;
   background: var(--primary);
-  box-shadow: 0 6px 0 var(--primary-deep);
+  box-shadow: inset 0 0 0 2px var(--marigold-2), 0 5px 0 var(--navy);
   color: var(--on-primary);
-  font-size: 1.3125rem;
+  font-size: 1.375rem;
   font-weight: 800;
-  transition: transform 100ms var(--ease), box-shadow 100ms var(--ease);
 }
 
-.record:active .label { transform: translateY(4px); box-shadow: 0 2px 0 var(--primary-deep); }
-.record.recording .label { background: var(--pop); box-shadow: 0 6px 0 var(--pop-deep); color: var(--on-pop); }
-
-.record .buddy { width: 8rem; height: 8rem; overflow: visible; }
-.halo { fill: none; stroke: var(--soft); stroke-width: 5; }
-.ring { fill: none; stroke: transparent; stroke-width: 6; stroke-linecap: round; }
-.record.recording .ring { stroke: var(--pop); }
-.buddy .shade { fill: var(--primary-deep); }
-.buddy .body { fill: var(--primary); }
-.buddy .white { fill: #fff; }
-.buddy .pupil { fill: #1f1147; }
-.buddy .smile { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; }
-.buddy .talk, .buddy .tongue { display: none; }
-.buddy .tongue { fill: #ff7aa9; }
-.buddy .eyes { transform-origin: 60px 52px; animation: blink 5s var(--ease) infinite; }
-body.recording .record .smile, body[data-stage="say"] .buddy .smile { display: none; }
-body.recording .record .talk, body.recording .record .tongue { display: inline; }
-.record.recording .body { fill: var(--pop); }
-.record.recording .shade { fill: var(--pop-deep); }
-
-@keyframes blink {
-  0%, 94%, 100% { transform: scaleY(1); }
-  97% { transform: scaleY(0.12); }
-}
-
-/* While the lines are being written, an arc goes round the ring. */
-body.busy .ring {
-  stroke: var(--primary);
-  stroke-dasharray: 90 237;
-  transform-origin: 56px 56px;
-  animation: spin 1.3s linear infinite;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
+.record:active { transform: translateY(4px); box-shadow: inset 0 0 0 2px var(--marigold-2), 0 1px 0 var(--navy); }
+.record:disabled { opacity: 0.85; }
+.record .buddy { flex: none; width: 3.25rem; height: 3.25rem; }
+.record .label { flex: 1; line-height: 1.15; }
 
 /* Once there are lines, practising is the main thing to do, so the button becomes small. */
 .record.again {
-  flex-direction: row;
+  width: auto;
+  min-height: 3rem;
   gap: 0.5rem;
-  padding: 0;
-}
-
-.record.again .buddy { width: 2.5rem; height: 2.5rem; }
-.record.again :is(.halo, .ring) { display: none; }
-.record.again .label {
-  min-width: 0;
-  padding: 0.45rem 0.9rem;
+  padding: 0.2rem 0.8rem 0.2rem 0.3rem;
+  border-width: 2px;
+  border-radius: 999px;
+  box-shadow: none;
   font-size: 1rem;
-  box-shadow: 0 4px 0 var(--primary-deep);
 }
 
-.clock {
-  font-size: 1.75rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
+.record.again .buddy { width: 2rem; height: 2rem; }
 
-.wave {
-  display: block;
-  width: 100%;
-  max-width: 22rem;
-  height: 3.5rem;
-  color: var(--record);
-}
+.clock { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.wave { display: block; width: 100%; max-width: 22rem; height: 3rem; color: var(--record); }
 
 .has-lines .controls {
   flex-direction: row;
@@ -160,226 +303,445 @@ body.busy .ring {
 /* Beside "Talk again" the picker goes without its caption, which stays for screen readers.
    A long language name moves to the next row rather than being cut off. */
 .has-lines .controls .language { font-size: 0; }
-.has-lines .controls .language select { margin: 0; padding-inline: 0.85rem 2rem; font-size: 0.9375rem; }
+.has-lines .controls .language select { margin: 0; padding-inline: 0.7rem 1.75rem; font-size: 0.875rem; }
 
-.choices {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-}
+/* ---- what to set before talking: language, tone, a question ---- */
 
-.has-lines .choices { margin: 0; }
+.setup { display: flex; flex-direction: column; align-items: center; gap: var(--s4); margin-top: var(--s5); }
+.has-lines .setup { margin: 0; }
+.choices { display: flex; justify-content: center; }
+.language { font-size: var(--t-s); font-weight: 700; }
 
-/* Questions to start from, for someone who does not know what to say. */
-.prompts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem;
-}
+.tone { width: 100%; max-width: 24rem; min-width: 0; margin: 0; padding: 0; border: 0; }
 
-.prompts-label {
-  flex-basis: 100%;
-  color: var(--quiet);
-  font-size: 0.875rem;
+.tone legend {
+  width: 100%;
+  margin-bottom: var(--s1);
+  padding: 0;
+  font-size: var(--t-s);
+  font-weight: 700;
   text-align: center;
 }
 
-/* Three topics, each with its own colour. */
-.prompt {
-  flex: 1 1 6.5rem;
-  max-width: 11rem;
-  min-height: 3.25rem;
-  padding: 0.4rem 0.6rem;
-  border: 2px solid var(--soft);
-  border-radius: 1rem;
+.tones {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 3px;
+  border: 2px solid var(--edge);
+  border-radius: 999px;
   background: var(--surface);
-  box-shadow: 0 4px 0 var(--soft);
-  font-size: 0.9375rem;
-  line-height: 1.2;
 }
 
-.prompt:nth-of-type(1) { border-color: var(--sun); box-shadow: 0 4px 0 var(--sun); }
-.prompt:nth-of-type(2) { border-color: var(--primary); box-shadow: 0 4px 0 var(--primary); }
-.prompt:nth-of-type(3) { border-color: var(--pop); box-shadow: 0 4px 0 var(--pop); }
-.prompt:active { box-shadow: none; }
+.tones label { position: relative; display: flex; min-height: 2.75rem; }
 
-body:is(.recording, .busy) .prompts { visibility: hidden; }
-/* While someone talks or waits, the page keeps to the one thing happening. */
-body:is(.recording, .busy) :is(.demo, .how, .privacy, footer) { display: none; }
+.tones input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
 
-.language { color: var(--quiet); font-size: 0.9375rem; }
+.tones span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: var(--t-s);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.tones input:checked + span { background: var(--ink); color: var(--surface); }
+.tones input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Questions to start from, for someone who does not know what to say. */
+.prompts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); margin-top: var(--s4); }
+.prompts-label { flex-basis: 100%; font-size: var(--t-s); font-weight: 700; text-align: center; }
+.prompt { padding-inline: 0.9rem; border: 2px solid var(--edge); background: var(--surface); font-size: var(--t-s); }
 
 .privacy {
   max-width: 24rem;
-  margin: 0.75rem auto 0;
+  margin: var(--s4) auto 0;
   color: var(--quiet);
-  font-size: 0.8125rem;
-  line-height: 1.4;
+  font-size: var(--t-xs);
+  line-height: 1.45;
   text-align: center;
 }
 
-.example { display: block; margin: 0.75rem auto 0; font-weight: 500; }
+.example {
+  display: block;
+  margin: var(--s2) auto 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
 
-/* The example: four lines taking turns, so the loop can be seen before anyone talks. */
-.demo {
-  margin-top: 2rem;
-  padding: 0.9rem;
-  border: 2px solid var(--soft);
+/* ---- how it works ---- */
+
+.how {
+  margin-top: var(--s7);
+  padding: var(--s6) var(--s4) var(--s5);
+  border: 3px solid var(--navy);
   border-radius: 1.5rem;
-  background: var(--surface);
-  box-shadow: 0 5px 0 var(--soft);
+  background: var(--talk);
+  color: #fff;
 }
 
-.demo-head {
-  margin: 0 0 0.6rem;
-  color: var(--quiet);
-  font-size: 0.875rem;
-}
+.how h2 { color: var(--marigold); text-align: center; }
+.how ol { margin: var(--s4) 0 0; padding: 0; list-style: none; }
+.how li { display: flex; gap: var(--s4); padding: var(--s3) 0; }
 
-.demo-tag {
-  margin-right: 0.4rem;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  background: var(--sun);
-  color: var(--on-sun);
-  font-weight: 800;
-}
-
-.demo-lines {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.demo-lines li {
-  position: relative;
-  padding: 0.6rem 0.8rem;
-  border-radius: 0.9rem;
-  background: var(--bg);
-  animation: demo-row 12s steps(1, end) 3;
-}
-
-.demo-words {
-  margin: 0;
-  font-size: 1.1875rem;
-  font-weight: 700;
-  line-height: 1.55;
-}
-
-.demo-meaning { margin: 0; color: var(--quiet); font-size: 0.875rem; }
-
-.demo-turn { position: absolute; top: -0.55rem; right: 0.75rem; font-size: 0.75rem; }
-
-.demo-turn b {
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: 0.1rem 0.6rem;
-  border-radius: 999px;
-  white-space: nowrap;
-  opacity: 0;
-}
-
-.demo-turn .listen { background: var(--listen); color: var(--on-listen); animation: demo-listen 12s steps(1, end) 3; }
-.demo-turn .say { background: var(--say); color: var(--on-sun); animation: demo-say 12s steps(1, end) 3; }
-
-/* Without motion, the first line still shows what a turn looks like. */
-.demo-lines li:first-child .listen { opacity: 1; }
-
-.demo-lines li:nth-child(2), .demo-lines li:nth-child(2) b { animation-delay: 3s; }
-.demo-lines li:nth-child(3), .demo-lines li:nth-child(3) b { animation-delay: 6s; }
-.demo-lines li:nth-child(4), .demo-lines li:nth-child(4) b { animation-delay: 9s; }
-
-@keyframes demo-row {
-  0% { box-shadow: inset 0 0 0 2px var(--listen); }
-  12.5% { box-shadow: inset 0 0 0 2px var(--say-ink); }
-  25%, 100% { box-shadow: none; }
-}
-
-@keyframes demo-listen {
-  0% { opacity: 1; }
-  12.5%, 100% { opacity: 0; }
-}
-
-@keyframes demo-say {
-  0% { opacity: 0; }
-  12.5% { opacity: 1; }
-  25%, 100% { opacity: 0; }
-}
-
-.how { margin-top: 2.5rem; }
-.how h2 { text-align: center; }
-.how ol { margin: 0.75rem 0 0; padding: 0; list-style: none; }
-.how li { display: flex; gap: 1rem; padding: 0.75rem 0; }
 .how svg {
   flex: none;
-  width: 2rem;
-  height: 2rem;
+  width: 3rem;
+  height: 3rem;
+  padding: 0.65rem;
+  border-radius: 50%;
+  background: var(--cream);
   fill: none;
-  stroke: var(--listen);
-  stroke-width: 1.8;
+  stroke: var(--talk);
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.how p { margin: 0.1rem 0 0; color: var(--quiet); font-size: 0.9375rem; }
+
+.how p { margin: 0.15rem 0 0; color: #dbe0ff; font-size: var(--t-s); }
 
 .langs {
-  margin: 1rem 0 0;
-  color: var(--quiet);
+  margin: var(--s4) 0 0;
+  color: #dbe0ff;
   font-family: var(--plain);
-  font-size: 0.9375rem;
+  font-size: var(--t-s);
   line-height: 1.9;
   text-align: center;
 }
 
-/* Placeholder cards while the lines are written. */
-.ghost { display: grid; gap: 0.75rem; margin-top: 0.5rem; }
+/* ---- home: marigold with a painted sunburst (deep indigo at night) ---- */
+
+body { --lift: #fff; }
+
+body:not(.has-lines, .recording, .busy, [data-stage]) {
+  --bg: #ffc21f;
+  --quiet: #362c66;
+  --soft: #e3b23a;
+  --edge: #14103a;
+  --focus: #14103a;
+  --record: #7d0912;
+  position: relative;
+  isolation: isolate; /* the body paints --bg behind the rays */
+}
+
+body:not(.has-lines, .recording, .busy, [data-stage]) .truck { display: block; }
+
+body:not(.has-lines, .recording, .busy, [data-stage])::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  right: 0;
+  left: 0;
+  z-index: -1;
+  height: 62rem;
+  background:
+    radial-gradient(circle at 50% 30rem, #ffe9a3 0 5rem, transparent 22rem),
+    repeating-conic-gradient(from 0deg at 50% 30rem, #ffc21f 0 6deg, #ffb70d 6deg 12deg);
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent);
+  pointer-events: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  body { --lift: #07051a; }
+
+  body:not(.has-lines, .recording, .busy, [data-stage]) {
+    --bg: #120e2e;
+    --quiet: #c6c0ea;
+    --soft: #3a3376;
+    --edge: #ffc21f;
+    --focus: #ffd45c;
+    --record: #ff9d9d;
+  }
+
+  body:not(.has-lines, .recording, .busy, [data-stage])::before {
+    background:
+      radial-gradient(circle at 50% 30rem, #2f2668 0 5rem, transparent 22rem),
+      repeating-conic-gradient(from 0deg at 50% 30rem, #120e2e 0 6deg, #19143f 6deg 12deg);
+  }
+
+  .how { border-color: #ffc21f; }
+}
+
+/* ---- a take: the talk-blue screen, listening then writing ---- */
+
+body:is(.recording, .busy) {
+  --bg: #172a7c;
+  --surface: #24389a;
+  --surface-2: #3450bd;
+  --ink: #ffffff;
+  --quiet: #dbe0ff;
+  --edge: #aab5ee;
+  --record: #ffd9d9;
+  --focus: #ffd45c;
+}
+
+body:is(.recording, .busy) main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: var(--s5);
+}
+
+body:is(.recording, .busy) :is(.hero, .demo, .how, .privacy, .prompts, .tone, .example, .streak, footer) { display: none; }
+body.busy .language { display: none; }
+body:is(.recording, .busy) .top { order: -2; justify-content: center; }
+
+/* The message (or the question being answered) heads the screen. */
+body:is(.recording, .busy) .status:not(:empty) {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+body:is(.recording, .busy) .status {
+  order: -1;
+  align-self: center;
+  max-width: 24rem;
+  margin: var(--s4) 0 0;
+  font-size: var(--t-l);
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+body:is(.recording, .busy) .controls {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: var(--s3);
+  padding-top: var(--s6);
+}
+
+body:is(.recording, .busy) .setup { margin-top: auto; padding-top: var(--s4); }
+
+body:is(.recording, .busy) .record {
+  flex-direction: column;
+  gap: var(--s5);
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1.25rem;
+  background: none;
+  box-shadow: none;
+  font-size: 1.5rem;
+  opacity: 1;
+}
+
+body:is(.recording, .busy) .record:active { transform: none; box-shadow: none; }
+
+body:is(.recording, .busy) .record .buddy {
+  width: min(68vw, 34vh, 17rem);
+  width: min(68vw, 34svh, 17rem);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+body:is(.recording, .busy) .disc { fill: var(--marigold); }
+body:is(.recording, .busy) .halo { stroke: rgb(255 255 255 / 0.2); }
+body.recording .ring { stroke: #ff5a4f; }
+body.recording .record .head { transform: rotate(-9deg); }
+
+/* Stop: large, red, with its square. */
+body.recording .record .label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 18rem;
+  min-height: 4.25rem;
+  border: 3px solid var(--navy);
+  border-radius: 1.25rem;
+  background: var(--sindoor);
+  box-shadow: inset 0 0 0 2px var(--marigold-2), 0 6px 0 var(--night);
+}
+
+body.recording .record .label::before {
+  content: "";
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 0.25rem;
+  background: #fff;
+}
+
+body.recording .record:active .label {
+  transform: translateY(4px);
+  box-shadow: inset 0 0 0 2px var(--marigold-2), 0 2px 0 var(--night);
+}
+
+body.recording .clock { font-size: 1.75rem; }
+body.recording .wave { height: 3.5rem; color: var(--marigold); }
+body.recording .language { order: 1; color: var(--quiet); }
+
+/* Writing: Mithu waits while an arc goes round, over the four cards to come. */
+body.busy .record .label { display: none; }
+
+body.busy .ring {
+  stroke: var(--marigold);
+  stroke-dasharray: 150 428;
+  transform-origin: 100px 100px;
+  animation: spin 1.3s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.ghost { display: grid; gap: 0.6rem; width: 100%; max-width: 24rem; margin: var(--s5) auto 0; }
 
 .ghost i {
   display: block;
-  height: 5.5rem;
-  border-radius: var(--radius);
+  height: 3.25rem;
+  border-radius: 0.9rem;
   background: linear-gradient(100deg, var(--surface) 30%, var(--surface-2) 50%, var(--surface) 70%);
   background-size: 300% 100%;
   animation: shimmer 1.4s linear infinite;
 }
+
+.ghost i:nth-child(even) { width: 88%; }
 
 @keyframes shimmer {
   from { background-position: 100% 0; }
   to { background-position: 0 0; }
 }
 
-/* A wide screen: the controls on the left, what comes out of them on the right. */
-@media (min-width: 900px) {
-  body:not(.has-lines):not([data-stage]) main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-    column-gap: 4rem;
-    max-width: 70rem;
-  }
+/* The tone stays in reach after the first take, so it can be changed before "Talk again". */
+body[data-stage] .tone { display: none; }
+.has-lines .tone { margin: 0.25rem 0 0.75rem; }
 
-  body:not(.has-lines):not([data-stage]) main > * { grid-column: 1 / -1; }
-  body:not(.has-lines):not([data-stage]) .home { grid-column: 1; }
-  body:not(.has-lines):not([data-stage]) .demo { grid-column: 2; margin-top: 1rem; }
-  body:not(.has-lines) .lead { font-size: 4rem; }
-  body:not(.has-lines):not([data-stage]) .demo { align-self: center; }
-  .how ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
-  .how li { flex-direction: column; align-items: center; text-align: center; }
-
+/* A short phone: the listening parrot gives up room, so the voice wave stays on screen. */
+@media (max-height: 640px) {
+  body:is(.recording, .busy) .record .buddy { width: 8.5rem; height: 8.5rem; }
 }
 
-/* A short phone screen: everything a little smaller, so starting stays in reach. */
-@media (max-height: 700px) and (max-width: 899px) {
-  .hero { margin-top: 0.25rem; }
-  .lead { font-size: 2.25rem; }
-  .sub { font-size: 0.9375rem; }
-  .controls { padding-top: 0.5rem; }
-  body:not(.has-lines) .record .buddy { width: 5.5rem; height: 5.5rem; }
-  .record .label { padding-block: 0.6rem; }
+/* ---- a phone: Start talking stays in a dock at the foot of the screen ---- */
+
+@media (max-width: 899px) {
+  body:not(.has-lines, .recording, .busy, [data-stage]) .home { display: contents; }
+
+  body:not(.has-lines, .recording, .busy, [data-stage]) main { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+
+  body:not(.has-lines, .recording, .busy, [data-stage]) .controls {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 3;
+    padding: 0.75rem 1rem calc(0.9rem + env(safe-area-inset-bottom));
+    border-top: 3px solid var(--navy);
+    background: var(--talk);
+  }
+
+  /* A message about the microphone floats just above the dock, where it can be seen. */
+  body:not(.has-lines, .recording, .busy, [data-stage]) .status:not(:empty) {
+    position: fixed;
+    top: auto;
+    right: 1rem;
+    bottom: 6.5rem;
+    left: 1rem;
+    z-index: 4;
+    margin: 0;
+    padding: 0.6rem 0.9rem;
+    border: 3px solid var(--navy);
+    border-radius: 1rem;
+    background: var(--cream);
+    color: var(--navy);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body:not(.has-lines, .recording, .busy, [data-stage]) .resend:not([hidden]) {
+    position: fixed;
+    right: 1rem;
+    bottom: 12rem;
+    left: 1rem;
+    z-index: 4;
+    border: 2px solid var(--navy);
+    background: var(--cream);
+    color: var(--navy);
+  }
+
+  html:has(body:not(.has-lines, .recording, .busy, [data-stage])) { scroll-padding-bottom: 7rem; }
+}
+
+/* A wide screen: words and the button on the left, the sample reel on the right. */
+@media (min-width: 900px) {
+  body:not(.has-lines, .recording, .busy, [data-stage]) main { max-width: 68rem; }
+
+  body:not(.has-lines, .recording, .busy, [data-stage]) .home {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-rows: repeat(8, auto) 1fr;
+    column-gap: 3rem;
+    align-content: start;
+    padding-top: var(--s6);
+  }
+
+  body:not(.has-lines, .recording, .busy, [data-stage]) .home > * { grid-column: 1; }
+  body:not(.has-lines, .recording, .busy, [data-stage]) .hero { margin-top: var(--s5); text-align: left; }
+  body:not(.has-lines, .recording, .busy, [data-stage]) .lead { font-size: clamp(3.5rem, 6.4vw, 5.25rem); }
+
+  body:not(.has-lines, .recording, .busy, [data-stage]) .sub {
+    max-width: 30rem;
+    margin: var(--s4) 0 0;
+    font-size: var(--t-l);
+  }
+
+  body:not(.has-lines, .recording, .busy, [data-stage]) .demo {
+    grid-column: 2;
+    grid-row: 1 / span 9;
+    align-self: start;
+    justify-self: center;
+    width: clamp(15rem, calc((100vh - 13rem) * 0.6), 21rem);
+    margin: 0;
+  }
+
+  body:not(.has-lines, .recording, .busy, [data-stage]) .demo-words { font-size: 1.5rem; }
+  body:not(.has-lines, .recording, .busy, [data-stage]) .demo-meaning { font-size: var(--t-s); }
+  body:not(.has-lines, .recording, .busy, [data-stage]) .controls { align-items: flex-start; margin-top: var(--s6); }
+  body:not(.has-lines, .recording, .busy, [data-stage]) .record { max-width: 21rem; }
+  body:not(.has-lines, .recording, .busy, [data-stage]) .status { text-align: left; }
+  body:not(.has-lines, .recording, .busy, [data-stage]) .setup { align-items: flex-start; }
+  body:not(.has-lines, .recording, .busy, [data-stage]) .tone { max-width: 21rem; }
+  body:not(.has-lines, .recording, .busy, [data-stage]) .tone legend { text-align: left; }
+  body:not(.has-lines, .recording, .busy, [data-stage]) .prompts { justify-content: flex-start; }
+  body:not(.has-lines, .recording, .busy, [data-stage]) .prompts-label { text-align: left; }
+  body:not(.has-lines, .recording, .busy, [data-stage]) .privacy { margin: var(--s4) 0 0; text-align: left; }
+  body:not(.has-lines, .recording, .busy, [data-stage]) .example { margin-right: auto; margin-left: -1.25rem; }
+
+  .host { top: auto; bottom: 40%; left: -8rem; width: 12rem; height: 12rem; }
+
+  .how ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s5); }
+  .how li { flex-direction: column; align-items: center; text-align: center; }
+}
+
+/* A short phone: a smaller headline, so the reel and its captions stay above the dock. */
+@media (max-height: 760px) and (max-width: 899px) {
+  .hero { margin-top: var(--s1); }
+  .lead { font-size: clamp(2rem, 9.4vw, 2.5rem); }
+  .sub { font-size: var(--t-s); }
+  .demo { margin-top: var(--s4); }
+  .host { left: -4rem; width: 5rem; height: 5rem; } /* clear of the captions */
+}
+
+/* The dock is navy: a navy focus ring would vanish on it. */
+@media (max-width: 899px) {
+  body:not(.has-lines, .recording, .busy, [data-stage]) .controls #record:focus-visible { outline-color: #ffd45c; }
 }

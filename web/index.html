@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f1ff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#150c30" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffc21f" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#120e2e" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Talk about your day. Get four short lines in your language, practise them, and record your reel with captions.">
   <title>Say after me</title>
   <link rel="stylesheet" href="/style.css">
@@ -12,63 +12,84 @@
   <link rel="stylesheet" href="/studio.css">
 </head>
 <body>
+  <svg class="truck" aria-hidden="true" focusable="false"><defs><pattern id="truck" width="48" height="16" patternUnits="userSpaceOnUse"><rect width="48" height="16" fill="#172A7C"/><path d="M0 0h24a12 11 0 0 1-24 0z" fill="#B3121F"/><path d="M24 0h24a12 11 0 0 1-24 0z" fill="#25A552"/><circle cx="12" cy="4" r="2.5" fill="#FFFCF3"/><circle cx="36" cy="4" r="2.5" fill="#FFFCF3"/><path d="M24 7l4 4.5-4 4.5-4-4.5zM0 7l4 4.5-4 4.5zM48 7l-4 4.5 4 4.5z" fill="#FFC21F"/></pattern></defs><rect width="100%" height="16" fill="url(#truck)"/></svg>
   <main>
     <header class="top">
+      <svg class="logo" viewBox="60 0 132 118" aria-hidden="true" focusable="false"><g fill="#2FBA5C" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M106 24c-10-3-17-10-18-18 9 0 18 5 23 14z"/><path d="M110 22c-4-8-3-15 2-21 5 6 7 13 5 21z"/><path d="M118 22c1-7 6-13 14-14-1 8-6 14-11 17z"/></g><path d="M70 66C70 40 90 20 118 20c28 0 46 21 46 47 0 28-20 43-46 43-28 0-48-18-48-44z" fill="#2FBA5C" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M82 54c4-14 16-23 30-24" fill="none" stroke="#8EE27A" stroke-width="5" stroke-linecap="round"/><path d="M73 80c12 24 50 34 82 14" fill="none" stroke="#14103A" stroke-width="9" stroke-linecap="round"/><path d="M76 87c14 22 48 30 76 13" fill="none" stroke="#FF5D9E" stroke-width="5" stroke-linecap="round"/><ellipse cx="121" cy="81" rx="9" ry="5" fill="#FF6FA8"/><circle cx="117" cy="56" r="16" fill="#FFC21F" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="117" cy="56" r="11.5" fill="#FFFCF3"/><circle cx="120" cy="57" r="7.5" fill="#14103A"/><circle cx="123" cy="53.5" r="3" fill="#FFFCF3"/><circle cx="117.5" cy="60.5" r="1.4" fill="#FFFCF3"/><path d="M102 37c8-7 20-7 28 0" fill="none" stroke="#14103A" stroke-width="3.5" stroke-linecap="round"/><path d="M138 74c4 14 14 18 24 12l-8-14z" fill="#3A0A12"/><path d="M136 76c0 16 14 25 28 12-9 0-15-5-18-13z" fill="#A3141F" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M140 40c22-8 46 6 48 30 1 15-6 27-16 33 1-14-5-21-17-21-8 0-15-2-19-9-7-12-7-27 4-33z" fill="#E5242E" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M172 103c7-4 12-11 14-19-4 6-9 8-15 8z" fill="#7A0C15"/><path d="M154 46c13 1 23 10 25 22" fill="none" stroke="#FF9A7E" stroke-width="5" stroke-linecap="round"/><circle cx="146" cy="50" r="3" fill="#14103A"/><path d="M137 72c8 5 16 5 24 4" fill="none" stroke="#14103A" stroke-width="3" stroke-linecap="round"/></svg>
       <h1>Say after me</h1>
       <p id="streak" class="streak" hidden></p>
     </header>
 
     <div class="home">
       <div class="intro hero">
-        <p class="lead">Make your next reel in minutes</p>
-        <p class="sub">Talk about your day. I write four lines, you practise them, then record with captions.</p>
+        <p class="lead"><span>Talk once.</span> <span>Shoot a reel.</span></p>
+        <p class="sub">Tell Mithu about your day. Get four lines in your language, say them back, film them.</p>
       </div>
 
+      <aside id="demo" class="intro demo" aria-labelledby="demo-title">
+        <svg class="host" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M84 134C62 150 34 178 10 188c22 6 62-8 94-34z" fill="#2156C9"/><path d="M98 146C86 166 68 188 46 198c28 0 56-18 74-42z" fill="#12A079"/></g><path d="M80 148C62 162 44 176 28 185M98 158C86 172 74 184 62 191" fill="none" stroke="#8FD3E8" stroke-width="2.5" stroke-linecap="round"/><path d="M76 90C62 118 66 156 96 167c14 5 34 5 46-3 20-14 26-44 16-68-6-14-20-18-34-18-20 0-40-2-48 12z" fill="#22A652" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M148 104c10 20 6 46-14 58 24-8 30-36 14-58z" fill="#9BDD5C"/><path d="M140 120c2 10 0 20-6 27" fill="none" stroke="#C9F08A" stroke-width="3.5" stroke-linecap="round"/><g class="wing"><path d="M94 104c-24 2-36 26-44 66 30-4 58-18 66-44 6-18-6-23-22-22z" fill="#0C6E40" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 170c6-14 14-24 26-30l6 14c-8 8-18 13-32 16z" fill="#2156C9"/><path d="M94 104c-24 2-36 26-44 66 30-4 58-18 66-44 6-18-6-23-22-22z" fill="none" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M102 116c-4 12-14 22-27 27M90 113c-6 7-12 12-20 16" fill="none" stroke="#FFC21F" stroke-width="4" stroke-linecap="round"/></g><path d="M40 174h134" stroke="#14103A" stroke-width="15" stroke-linecap="round"/><path d="M40 174h134" stroke="#FFC21F" stroke-width="8" stroke-linecap="round"/><path d="M52 174h6M70 174h6M148 174h6M164 174h6" stroke="#B3121F" stroke-width="8"/><g fill="#F6A090" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="94" y="166" width="8" height="15" rx="4"/><rect x="103.5" y="166" width="8" height="15" rx="4"/><rect x="124" y="166" width="8" height="15" rx="4"/><rect x="133.5" y="166" width="8" height="15" rx="4"/></g><g class="head"><g fill="#2FBA5C" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M106 24c-10-3-17-10-18-18 9 0 18 5 23 14z"/><path d="M110 22c-4-8-3-15 2-21 5 6 7 13 5 21z"/><path d="M118 22c1-7 6-13 14-14-1 8-6 14-11 17z"/></g><path d="M70 66C70 40 90 20 118 20c28 0 46 21 46 47 0 28-20 43-46 43-28 0-48-18-48-44z" fill="#2FBA5C" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M82 54c4-14 16-23 30-24" fill="none" stroke="#8EE27A" stroke-width="5" stroke-linecap="round"/><path d="M73 80c12 24 50 34 82 14" fill="none" stroke="#14103A" stroke-width="9" stroke-linecap="round"/><path d="M76 87c14 22 48 30 76 13" fill="none" stroke="#FF5D9E" stroke-width="5" stroke-linecap="round"/><ellipse cx="121" cy="81" rx="9" ry="5" fill="#FF6FA8"/><circle cx="117" cy="56" r="16" fill="#FFC21F" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="117" cy="56" r="11.5" fill="#FFFCF3"/><circle cx="120" cy="57" r="7.5" fill="#14103A"/><circle cx="123" cy="53.5" r="3" fill="#FFFCF3"/><circle cx="117.5" cy="60.5" r="1.4" fill="#FFFCF3"/><circle class="lid" cx="117" cy="56" r="17.6" fill="#2FBA5C" transform="matrix(1 0 0 0 0 38.4)"/><path d="M102 37c8-7 20-7 28 0" fill="none" stroke="#14103A" stroke-width="3.5" stroke-linecap="round"/><path d="M138 74c4 14 14 18 24 12l-8-14z" fill="#3A0A12"/><g class="talk"><path d="M136 76c0 16 14 25 28 12-9 0-15-5-18-13z" fill="#A3141F" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M140 40c22-8 46 6 48 30 1 15-6 27-16 33 1-14-5-21-17-21-8 0-15-2-19-9-7-12-7-27 4-33z" fill="#E5242E" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M172 103c7-4 12-11 14-19-4 6-9 8-15 8z" fill="#7A0C15"/><path d="M154 46c13 1 23 10 25 22" fill="none" stroke="#FF9A7E" stroke-width="5" stroke-linecap="round"/><circle cx="146" cy="50" r="3" fill="#14103A"/><path d="M137 72c8 5 16 5 24 4" fill="none" stroke="#14103A" stroke-width="3" stroke-linecap="round"/></g></svg>
+        <div id="reel" class="reel">
+          <div class="reel-screen">
+            <svg class="reel-scene" viewBox="0 0 270 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="270" height="450" fill="#8FD3E8"/><g fill="#B5E4F1"><path d="M135 150L655 150L644 258z"/><path d="M135 150L610 362L556 456z"/><path d="M135 150L483 536L395 600z"/><path d="M135 150L296 645L189 667z"/><path d="M135 150L81 667L-26 645z"/><path d="M135 150L-125 600L-213 536z"/><path d="M135 150L-286 456L-340 362z"/><path d="M135 150L-374 258L-385 150z"/><path d="M135 150L-374 42L-340 -62z"/><path d="M135 150L-286 -156L-213 -236z"/><path d="M135 150L-125 -300L-26 -345z"/><path d="M135 150L81 -367L189 -367z"/><path d="M135 150L296 -345L395 -300z"/><path d="M135 150L483 -236L556 -156z"/><path d="M135 150L610 -62L644 42z"/></g><circle cx="135" cy="138" r="40" fill="#FFC21F" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="135" cy="138" r="27" fill="#FFD45C" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-4 236q72-48 152-6t126-14v240H-4z" fill="#25A552" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M122 232q46 58-32 102t-22 120h134q-82-90-8-132t-36-86z" fill="#FFE3A0" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(36 214) scale(1.0)" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-6 0h12v56h-12z" fill="#8A4B2A"/><circle cy="-18" r="33" fill="#0A6638"/><circle cx="-2" cy="-23" r="21" fill="#25A552" stroke="none"/><g stroke="none"><circle cx="-9" cy="-29" r="4" fill="#FFC21F"/><circle cx="11" cy="-14" r="4" fill="#FF6FA8"/><circle cx="8" cy="-37" r="3.5" fill="#FFC21F"/></g></g><g transform="translate(234 228) scale(1.15)" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-6 0h12v56h-12z" fill="#8A4B2A"/><circle cy="-18" r="33" fill="#0A6638"/><circle cx="-2" cy="-23" r="21" fill="#25A552" stroke="none"/><g stroke="none"><circle cx="-9" cy="-29" r="4" fill="#FFC21F"/><circle cx="11" cy="-14" r="4" fill="#FF6FA8"/><circle cx="8" cy="-37" r="3.5" fill="#FFC21F"/></g></g><path d="M28 148q8-9 16 0 8-9 16 0M204 128q6-7 12 0 6-7 12 0" fill="none" stroke="#14103A" stroke-width="3" stroke-linecap="round"/></svg>
+            <div class="reel-seg" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+            <p class="reel-head"><span id="demo-title" class="demo-tag">Sample</span></p>
+            <ol class="demo-lines">
+            <li class="on"><p class="demo-words" lang="hi"><span class="w">आज</span> <span class="w now">सुबह</span> <span class="w">पार्क</span> <span class="w">में</span> <span class="w">टहलना</span> <span class="w">बहुत</span> <span class="w">अच्छा</span> <span class="w">लगा।</span></p><p class="demo-meaning">The walk in the park felt lovely this morning.</p></li>
+            <li><p class="demo-words" lang="hi">वहाँ बहुत सारे रंग-बिरंगे पक्षी दिखे।</p><p class="demo-meaning">So many colourful birds were there.</p></li>
+            <li><p class="demo-words" lang="hi">फिर घर आकर गरम चाय और नाश्ता किया।</p><p class="demo-meaning">Then home for hot tea and breakfast.</p></li>
+            <li><p class="demo-words" lang="hi">आपका आज का दिन कैसा रहा?</p><p class="demo-meaning">How was your day today?</p></li>
+            </ol>
+            <button id="watch-sample" class="watch-sample" type="button">Watch a sample</button>
+          </div>
+        </div>
+      </aside>
+
       <div class="controls">
-        <button id="record" class="record" type="button"><svg class="buddy" viewBox="0 0 112 112" aria-hidden="true" focusable="false"><circle class="halo" cx="56" cy="56" r="52"/><circle class="ring" cx="56" cy="56" r="52" transform="rotate(-90 56 56)"/><g transform="translate(56 56) scale(0.72) translate(-60 -60)"><path class="shade" d="M60 14C31 14 10 32 10 56c0 13 6 24 17 31l-5 21 23-12c5 1 10 2 15 2 29 0 50-18 50-42S89 14 60 14z" transform="translate(0 6)"/><path class="body" d="M60 14C31 14 10 32 10 56c0 13 6 24 17 31l-5 21 23-12c5 1 10 2 15 2 29 0 50-18 50-42S89 14 60 14z"/><g class="eyes"><circle class="white" cx="43" cy="50" r="10"/><circle class="white" cx="77" cy="50" r="10"/><circle class="pupil" cx="45" cy="52" r="5"/><circle class="pupil" cx="75" cy="52" r="5"/></g><path class="smile" d="M46 70q14 13 28 0"/><ellipse class="talk" cx="60" cy="76" rx="13" ry="9"/><ellipse class="tongue" cx="60" cy="80" rx="7" ry="3.5"/></g></svg><span class="label">Start talking</span></button>
+        <button id="record" class="record" type="button"><svg class="buddy" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle class="disc" cx="100" cy="100" r="80"/><circle class="dots" cx="100" cy="100" r="80"/><circle class="halo" cx="100" cy="100" r="92"/><g transform="translate(100 100) scale(.8) translate(-104 -102)"><g stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M84 134C62 150 34 178 10 188c22 6 62-8 94-34z" fill="#2156C9"/><path d="M98 146C86 166 68 188 46 198c28 0 56-18 74-42z" fill="#12A079"/></g><path d="M80 148C62 162 44 176 28 185M98 158C86 172 74 184 62 191" fill="none" stroke="#8FD3E8" stroke-width="2.5" stroke-linecap="round"/><path d="M76 90C62 118 66 156 96 167c14 5 34 5 46-3 20-14 26-44 16-68-6-14-20-18-34-18-20 0-40-2-48 12z" fill="#22A652" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M148 104c10 20 6 46-14 58 24-8 30-36 14-58z" fill="#9BDD5C"/><path d="M140 120c2 10 0 20-6 27" fill="none" stroke="#C9F08A" stroke-width="3.5" stroke-linecap="round"/><g class="wing"><path d="M94 104c-24 2-36 26-44 66 30-4 58-18 66-44 6-18-6-23-22-22z" fill="#0C6E40" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 170c6-14 14-24 26-30l6 14c-8 8-18 13-32 16z" fill="#2156C9"/><path d="M94 104c-24 2-36 26-44 66 30-4 58-18 66-44 6-18-6-23-22-22z" fill="none" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M102 116c-4 12-14 22-27 27M90 113c-6 7-12 12-20 16" fill="none" stroke="#FFC21F" stroke-width="4" stroke-linecap="round"/></g><path d="M40 174h134" stroke="#14103A" stroke-width="15" stroke-linecap="round"/><path d="M40 174h134" stroke="#FFC21F" stroke-width="8" stroke-linecap="round"/><path d="M52 174h6M70 174h6M148 174h6M164 174h6" stroke="#B3121F" stroke-width="8"/><g fill="#F6A090" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="94" y="166" width="8" height="15" rx="4"/><rect x="103.5" y="166" width="8" height="15" rx="4"/><rect x="124" y="166" width="8" height="15" rx="4"/><rect x="133.5" y="166" width="8" height="15" rx="4"/></g><g class="head"><g fill="#2FBA5C" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M106 24c-10-3-17-10-18-18 9 0 18 5 23 14z"/><path d="M110 22c-4-8-3-15 2-21 5 6 7 13 5 21z"/><path d="M118 22c1-7 6-13 14-14-1 8-6 14-11 17z"/></g><path d="M70 66C70 40 90 20 118 20c28 0 46 21 46 47 0 28-20 43-46 43-28 0-48-18-48-44z" fill="#2FBA5C" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M82 54c4-14 16-23 30-24" fill="none" stroke="#8EE27A" stroke-width="5" stroke-linecap="round"/><path d="M73 80c12 24 50 34 82 14" fill="none" stroke="#14103A" stroke-width="9" stroke-linecap="round"/><path d="M76 87c14 22 48 30 76 13" fill="none" stroke="#FF5D9E" stroke-width="5" stroke-linecap="round"/><ellipse cx="121" cy="81" rx="9" ry="5" fill="#FF6FA8"/><circle cx="117" cy="56" r="16" fill="#FFC21F" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="117" cy="56" r="11.5" fill="#FFFCF3"/><circle cx="120" cy="57" r="7.5" fill="#14103A"/><circle cx="123" cy="53.5" r="3" fill="#FFFCF3"/><circle cx="117.5" cy="60.5" r="1.4" fill="#FFFCF3"/><circle class="lid" cx="117" cy="56" r="17.6" fill="#2FBA5C" transform="matrix(1 0 0 0 0 38.4)"/><path d="M102 37c8-7 20-7 28 0" fill="none" stroke="#14103A" stroke-width="3.5" stroke-linecap="round"/><path d="M138 74c4 14 14 18 24 12l-8-14z" fill="#3A0A12"/><g class="talk"><path d="M136 76c0 16 14 25 28 12-9 0-15-5-18-13z" fill="#A3141F" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M140 40c22-8 46 6 48 30 1 15-6 27-16 33 1-14-5-21-17-21-8 0-15-2-19-9-7-12-7-27 4-33z" fill="#E5242E" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M172 103c7-4 12-11 14-19-4 6-9 8-15 8z" fill="#7A0C15"/><path d="M154 46c13 1 23 10 25 22" fill="none" stroke="#FF9A7E" stroke-width="5" stroke-linecap="round"/><circle cx="146" cy="50" r="3" fill="#14103A"/><path d="M137 72c8 5 16 5 24 4" fill="none" stroke="#14103A" stroke-width="3" stroke-linecap="round"/></g></g><circle class="ring" cx="100" cy="100" r="92" transform="rotate(-90 100 100)"/></svg><span class="label">Start talking</span></button>
         <span id="clock" class="clock" hidden></span>
         <canvas id="wave" class="wave" hidden aria-hidden="true"></canvas>
       </div>
       <p id="status" class="status" role="status"></p>
       <div id="ghost" class="ghost" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <button id="resend" class="resend" type="button" hidden>Send it again</button>
-      <div class="choices">
-        <div class="intro prompts" role="group" aria-labelledby="prompts-label">
-          <span id="prompts-label" class="prompts-label">Or talk about</span>
+      <div class="setup">
+        <div class="choices">
+          <label class="language">Lines in
+            <select id="language">
+              <option value="auto">my language</option>
+              <option value="hi-IN" data-name="Hindi">हिन्दी (Hindi)</option>
+              <option value="en-IN" data-name="English">English</option>
+              <option value="bn-IN" data-name="Bengali">বাংলা (Bengali)</option>
+              <option value="ta-IN" data-name="Tamil">தமிழ் (Tamil)</option>
+              <option value="te-IN" data-name="Telugu">తెలుగు (Telugu)</option>
+              <option value="gu-IN" data-name="Gujarati">ગુજરાતી (Gujarati)</option>
+              <option value="kn-IN" data-name="Kannada">ಕನ್ನಡ (Kannada)</option>
+              <option value="ml-IN" data-name="Malayalam">മലയാളം (Malayalam)</option>
+              <option value="mr-IN" data-name="Marathi">मराठी (Marathi)</option>
+              <option value="pa-IN" data-name="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
+              <option value="od-IN" data-name="Odia">ଓଡ଼ିଆ (Odia)</option>
+            </select>
+          </label>
+        </div>
+          <fieldset class="tone">
+            <legend>Tone</legend>
+            <div class="tones">
+              <label><input type="radio" name="tone" value="" checked><span>Natural</span></label>
+              <label><input type="radio" name="tone" value="fun"><span>Fun</span></label>
+              <label><input type="radio" name="tone" value="calm"><span>Calm</span></label>
+              <label><input type="radio" name="tone" value="hype"><span>Hype</span></label>
+            </div>
+          </fieldset>
+      </div>
+      <div class="intro prompts" role="group" aria-labelledby="prompts-label">
+          <span id="prompts-label" class="prompts-label">Or start with a question</span>
           <button class="prompt" type="button" data-question="What did you do today?">My day</button>
           <button class="prompt" type="button" data-question="What happens behind the scenes of what you make or do?">Behind the scenes</button>
           <button class="prompt" type="button" data-question="What tip have you learned that other people could use?">A tip I learned</button>
         </div>
-        <label class="language">Lines in
-          <select id="language">
-            <option value="auto">my language</option>
-            <option value="hi-IN" data-name="Hindi">हिन्दी (Hindi)</option>
-            <option value="en-IN" data-name="English">English</option>
-            <option value="bn-IN" data-name="Bengali">বাংলা (Bengali)</option>
-            <option value="ta-IN" data-name="Tamil">தமிழ் (Tamil)</option>
-            <option value="te-IN" data-name="Telugu">తెలుగు (Telugu)</option>
-            <option value="gu-IN" data-name="Gujarati">ગુજરાતી (Gujarati)</option>
-            <option value="kn-IN" data-name="Kannada">ಕನ್ನಡ (Kannada)</option>
-            <option value="ml-IN" data-name="Malayalam">മലയാളം (Malayalam)</option>
-            <option value="mr-IN" data-name="Marathi">मराठी (Marathi)</option>
-            <option value="pa-IN" data-name="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
-            <option value="od-IN" data-name="Odia">ଓଡ଼ିଆ (Odia)</option>
-          </select>
-        </label>
-      </div>
       <p class="privacy">Your voice goes to Sarvam AI to be turned into text. This app does not save it.</p>
       <button id="example" class="example" type="button">Try an example first</button>
     </div>
-
-    <aside id="demo" class="intro demo" aria-labelledby="demo-title">
-      <p class="demo-head"><span id="demo-title" class="demo-tag">Example</span> Four lines from a morning walk</p>
-      <ol class="demo-lines">
-        <li><p class="demo-words" lang="hi">आज सुबह पार्क में टहलना बहुत अच्छा लगा।</p><p class="demo-meaning">The walk in the park felt lovely this morning.</p><span class="demo-turn" aria-hidden="true"><b class="listen">Listen</b><b class="say">Your turn</b></span></li>
-        <li><p class="demo-words" lang="hi">वहाँ बहुत सारे रंग-बिरंगे पक्षी दिखे।</p><p class="demo-meaning">So many colourful birds were there.</p><span class="demo-turn" aria-hidden="true"><b class="listen">Listen</b><b class="say">Your turn</b></span></li>
-        <li><p class="demo-words" lang="hi">फिर घर आकर गरम चाय और नाश्ता किया।</p><p class="demo-meaning">Then home for hot tea and breakfast.</p><span class="demo-turn" aria-hidden="true"><b class="listen">Listen</b><b class="say">Your turn</b></span></li>
-        <li><p class="demo-words" lang="hi">आपका आज का दिन कैसा रहा?</p><p class="demo-meaning">How was your day today?</p><span class="demo-turn" aria-hidden="true"><b class="listen">Listen</b><b class="say">Your turn</b></span></li>
-      </ol>
-    </aside>
 
     <section class="intro how" aria-labelledby="how-title">
       <h2 id="how-title">How it works</h2>
@@ -84,7 +105,6 @@
     <section id="result" aria-labelledby="result-title" hidden>
       <div class="result-head">
         <h2 id="result-title">Your four lines</h2>
-        <button id="practise" class="practise" type="button">Practise all four</button>
       </div>
       <div class="aids" role="group" aria-label="Help with the lines">
         <button id="roman" class="aid-toggle" type="button" aria-pressed="false" hidden>English letters</button>
@@ -93,13 +113,16 @@
       </div>
       <label class="check"><input id="check" type="checkbox" checked aria-describedby="check-note"> Check what I say (uses the mic)</label>
       <div id="steps" class="steps" aria-hidden="true"></div>
+      <div id="mithu" class="mithu" aria-hidden="true"></div>
       <ol id="lines" class="lines"></ol>
+      <button id="practise" class="practise" type="button">Practise all four</button>
       <canvas id="turn-wave" class="turn-wave" hidden aria-hidden="true"></canvas>
       <p id="announce" class="announce" aria-live="polite"></p>
       <div id="delivery" class="delivery" hidden>
-        <svg class="buddy" viewBox="0 0 112 112" aria-hidden="true" focusable="false"><g transform="translate(56 56) scale(0.72) translate(-60 -60)"><path class="shade" d="M60 14C31 14 10 32 10 56c0 13 6 24 17 31l-5 21 23-12c5 1 10 2 15 2 29 0 50-18 50-42S89 14 60 14z" transform="translate(0 6)"/><path class="body" d="M60 14C31 14 10 32 10 56c0 13 6 24 17 31l-5 21 23-12c5 1 10 2 15 2 29 0 50-18 50-42S89 14 60 14z"/><g class="eyes"><circle class="white" cx="43" cy="50" r="10"/><circle class="white" cx="77" cy="50" r="10"/><circle class="pupil" cx="45" cy="52" r="5"/><circle class="pupil" cx="75" cy="52" r="5"/></g><path class="smile" d="M46 70q14 13 28 0"/><ellipse class="talk" cx="60" cy="76" rx="13" ry="9"/><ellipse class="tongue" cx="60" cy="80" rx="7" ry="3.5"/></g></svg>
+        <svg class="buddy" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M84 134C62 150 34 178 10 188c22 6 62-8 94-34z" fill="#2156C9"/><path d="M98 146C86 166 68 188 46 198c28 0 56-18 74-42z" fill="#12A079"/></g><path d="M80 148C62 162 44 176 28 185M98 158C86 172 74 184 62 191" fill="none" stroke="#8FD3E8" stroke-width="2.5" stroke-linecap="round"/><path d="M76 90C62 118 66 156 96 167c14 5 34 5 46-3 20-14 26-44 16-68-6-14-20-18-34-18-20 0-40-2-48 12z" fill="#22A652" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M148 104c10 20 6 46-14 58 24-8 30-36 14-58z" fill="#9BDD5C"/><path d="M140 120c2 10 0 20-6 27" fill="none" stroke="#C9F08A" stroke-width="3.5" stroke-linecap="round"/><g class="wing"><path d="M94 104c-24 2-36 26-44 66 30-4 58-18 66-44 6-18-6-23-22-22z" fill="#0C6E40" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 170c6-14 14-24 26-30l6 14c-8 8-18 13-32 16z" fill="#2156C9"/><path d="M94 104c-24 2-36 26-44 66 30-4 58-18 66-44 6-18-6-23-22-22z" fill="none" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M102 116c-4 12-14 22-27 27M90 113c-6 7-12 12-20 16" fill="none" stroke="#FFC21F" stroke-width="4" stroke-linecap="round"/></g><path d="M40 174h134" stroke="#14103A" stroke-width="15" stroke-linecap="round"/><path d="M40 174h134" stroke="#FFC21F" stroke-width="8" stroke-linecap="round"/><path d="M52 174h6M70 174h6M148 174h6M164 174h6" stroke="#B3121F" stroke-width="8"/><g fill="#F6A090" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="94" y="166" width="8" height="15" rx="4"/><rect x="103.5" y="166" width="8" height="15" rx="4"/><rect x="124" y="166" width="8" height="15" rx="4"/><rect x="133.5" y="166" width="8" height="15" rx="4"/></g><g class="head"><g fill="#2FBA5C" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M106 24c-10-3-17-10-18-18 9 0 18 5 23 14z"/><path d="M110 22c-4-8-3-15 2-21 5 6 7 13 5 21z"/><path d="M118 22c1-7 6-13 14-14-1 8-6 14-11 17z"/></g><path d="M70 66C70 40 90 20 118 20c28 0 46 21 46 47 0 28-20 43-46 43-28 0-48-18-48-44z" fill="#2FBA5C" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M82 54c4-14 16-23 30-24" fill="none" stroke="#8EE27A" stroke-width="5" stroke-linecap="round"/><path d="M73 80c12 24 50 34 82 14" fill="none" stroke="#14103A" stroke-width="9" stroke-linecap="round"/><path d="M76 87c14 22 48 30 76 13" fill="none" stroke="#FF5D9E" stroke-width="5" stroke-linecap="round"/><ellipse cx="121" cy="81" rx="9" ry="5" fill="#FF6FA8"/><circle cx="117" cy="56" r="16" fill="#FFC21F" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="117" cy="56" r="11.5" fill="#FFFCF3"/><circle cx="120" cy="57" r="7.5" fill="#14103A"/><circle cx="123" cy="53.5" r="3" fill="#FFFCF3"/><circle cx="117.5" cy="60.5" r="1.4" fill="#FFFCF3"/><circle class="lid" cx="117" cy="56" r="17.6" fill="#2FBA5C" transform="matrix(1 0 0 0 0 38.4)"/><path d="M102 37c8-7 20-7 28 0" fill="none" stroke="#14103A" stroke-width="3.5" stroke-linecap="round"/><path d="M138 74c4 14 14 18 24 12l-8-14z" fill="#3A0A12"/><g class="talk"><path d="M136 76c0 16 14 25 28 12-9 0-15-5-18-13z" fill="#A3141F" stroke="#14103A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M140 40c22-8 46 6 48 30 1 15-6 27-16 33 1-14-5-21-17-21-8 0-15-2-19-9-7-12-7-27 4-33z" fill="#E5242E" stroke="#14103A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M172 103c7-4 12-11 14-19-4 6-9 8-15 8z" fill="#7A0C15"/><path d="M154 46c13 1 23 10 25 22" fill="none" stroke="#FF9A7E" stroke-width="5" stroke-linecap="round"/><circle cx="146" cy="50" r="3" fill="#14103A"/><path d="M137 72c8 5 16 5 24 4" fill="none" stroke="#14103A" stroke-width="3" stroke-linecap="round"/></g></svg>
         <div>
           <h3 id="delivery-title">How you spoke</h3>
+          <ul id="chips" class="chips"></ul>
           <p id="delivery-text"></p>
         </div>
       </div>
@@ -108,7 +131,14 @@
         <p>Your lines show while you record, and as captions on the video. Nothing is uploaded.</p>
         <button id="film" class="film" type="button">Record your reel</button>
         <button id="copy" class="copy" type="button">Copy lines</button>
+        <button id="postkit" class="postkit" type="button">Caption and hashtags</button>
         <button id="missed" type="button" hidden></button>
+        <p id="kit-note" class="kit-note" role="status"></p>
+        <div id="kit" class="kit" hidden>
+          <p id="kit-caption" class="kit-caption"></p>
+          <p id="kit-tags" class="kit-tags"></p>
+          <button id="kit-copy" type="button">Copy caption</button>
+        </div>
       </div>
       <p class="ai-note">Lines are written by AI. Read them before you post.</p>
       <p id="said" class="said"></p>
@@ -121,33 +151,76 @@
     <footer>
       <details>
         <summary>About your data, the models and the fonts</summary>
-        <p>Your voice goes through this app to Sarvam AI to be turned into text: what you say at the start, and your turns while “Check what I say” is ticked. This app does not save either. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4 Flash. “English letters” comes from Sarvam 105B and “What it means” from Sarvam Mayura Translate; they are sent only the four lines, and only when you ask. “Rewrite” sends that one line to Sarvam 105B. “How you spoke” is worked out from the times speech to text gives each word of your turns. The example lines are written by hand, not by the model. “Hear mine” plays your last turn from this page’s memory; it is gone when you close the page. A video you record, and its captions, stay on this device unless you share it yourself. The days you practised are kept in this browser only. The fonts are Baloo 2, under the <a href="/fonts/OFL.txt">SIL Open Font License</a>. <a href="https://github.com/sairam0424/sarvam-yearend">Source and setup</a>.</p>
+        <p>Your voice goes through this app to Sarvam AI to be turned into text: what you say at the start, and your turns while “Check what I say” is ticked. This app does not save either. Speech to text is by Sarvam Saaras v4, the lines by Sarvam 105B, and the AI voice by Sarvam Bulbul v4 Flash. “English letters” comes from Sarvam 105B and “What it means” from Sarvam Mayura Translate; they are sent only the four lines, and only when you ask. “Rewrite” sends that one line to Sarvam 105B. “Caption and hashtags” sends the four lines to Sarvam 105B, only when you ask. The sample reel plays clips made once with the AI voice. “How you spoke” is worked out from the times speech to text gives each word of your turns. The example lines are written by hand, not by the model. “Hear mine” plays your last turn from this page’s memory; it is gone when you close the page. A video you record, and its captions, stay on this device unless you share it yourself. The days you practised are kept in this browser only. The fonts are Anek and Shrikhand, under the <a href="/fonts/OFL.txt">SIL Open Font License</a>. <a href="https://github.com/sairam0424/sarvam-yearend">Source and setup</a>.</p>
       </details>
     </footer>
   </main>
 
+  <div id="sample" class="sample" role="dialog" aria-modal="true" aria-labelledby="sample-title" hidden>
+    <div class="sample-card">
+      <div class="sample-seg" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+      <div class="sample-top">
+        <h2 id="sample-title">A sample reel</h2>
+        <button id="sample-close" type="button">Close</button>
+      </div>
+      <div id="sample-screen" class="sample-screen">
+        <div id="sample-mithu" class="sample-mithu" aria-hidden="true"></div>
+        <div class="sample-caption">
+          <p id="sample-words" class="demo-words sample-words"></p>
+          <p id="sample-meaning" class="demo-meaning"></p>
+          <p id="sample-note" class="sample-note" role="status"></p>
+        </div>
+      </div>
+      <div class="sample-langs" role="group" aria-label="Language of the sample">
+        <button type="button" data-language="hi-IN" lang="hi" aria-pressed="true">हिन्दी</button>
+        <button type="button" data-language="ta-IN" lang="ta" aria-pressed="false">தமிழ்</button>
+        <button type="button" data-language="bn-IN" lang="bn" aria-pressed="false">বাংলা</button>
+        <button type="button" data-language="en-IN" lang="en" aria-pressed="false">English</button>
+      </div>
+      <div class="sample-bar">
+        <button id="sample-play" class="sample-play" type="button">Pause</button>
+        <button id="sample-mine" class="sample-mine" type="button">Make mine</button>
+      </div>
+    </div>
+  </div>
+
   <div id="studio" class="studio" role="dialog" aria-modal="true" aria-label="Record your video" hidden>
-    <video id="studio-video" class="studio-video" autoplay muted playsinline></video>
-    <video id="studio-replay" class="studio-video" controls playsinline hidden></video>
     <div class="studio-top">
       <button id="studio-close" type="button">Close</button>
+      <ol id="studio-progress" class="studio-progress" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
       <span id="studio-title" class="studio-title" hidden>Your video</span>
       <span id="studio-time" class="studio-time" hidden></span>
     </div>
-    <div id="studio-card" class="studio-card">
-      <p id="studio-count" class="studio-count"></p>
-      <p id="studio-line" class="studio-line" aria-live="polite"></p>
-      <p id="studio-after-line" class="studio-line studio-soon" aria-hidden="true"></p>
+    <div id="studio-view" class="studio-view">
+      <video id="studio-video" class="studio-video" autoplay muted playsinline></video>
+      <video id="studio-replay" class="studio-video" controls playsinline hidden></video>
+      <!-- Where the caption will sit: drawn by the same code as the one that is recorded. -->
+      <canvas id="studio-guide" class="studio-guide" width="1" height="1" aria-hidden="true"></canvas>
+      <div id="studio-card" class="studio-card">
+        <p id="studio-count" class="studio-count"></p>
+        <p id="studio-line" class="studio-line" aria-live="polite"></p>
+        <p id="studio-after-line" class="studio-line studio-soon" aria-hidden="true"></p>
+      </div>
+      <p id="studio-countdown" class="studio-countdown" role="status" aria-live="assertive" hidden></p>
     </div>
-    <p id="studio-countdown" class="studio-countdown" role="status" aria-live="assertive" hidden></p>
     <div class="studio-bottom">
       <p id="studio-note" class="studio-note" role="status"></p>
       <div id="studio-takes" class="studio-takes" role="group" aria-label="Your takes" hidden></div>
-      <div id="studio-bar" class="studio-bar">
-        <button id="studio-take" class="studio-take" type="button">Record</button>
-        <button id="studio-next" type="button">Next line</button>
-        <button id="studio-captions" type="button" aria-pressed="true">Captions on</button>
-        <button id="studio-back" type="button" hidden>My takes</button>
+      <div id="studio-bar" class="studio-controls">
+        <div id="studio-captions" class="studio-styles" role="group" aria-label="Caption style">
+          <button type="button" data-look="label" aria-pressed="true"><span class="swatch" aria-hidden="true">Aa</span>Label</button>
+          <button type="button" data-look="bold" aria-pressed="false"><span class="swatch" aria-hidden="true">Aa</span>Bold</button>
+          <button type="button" data-look="poster" aria-pressed="false"><span class="swatch" aria-hidden="true">Aa</span>Poster</button>
+          <button type="button" data-look="off" aria-pressed="false"><span class="swatch" aria-hidden="true">&ndash;</span>Off</button>
+        </div>
+        <div class="studio-row">
+          <div class="studio-shelf">
+            <span id="studio-slots" class="studio-slots" aria-hidden="true"><i>1</i><i>2</i><i>3</i></span>
+            <button id="studio-back" type="button" hidden>My takes</button>
+          </div>
+          <button id="studio-take" class="studio-take" type="button">Record</button>
+          <button id="studio-next" class="studio-next" type="button">Next line</button>
+        </div>
       </div>
       <div id="studio-done" class="studio-bar" hidden>
         <button id="studio-share" class="studio-share" type="button" hidden>Save or share</button>

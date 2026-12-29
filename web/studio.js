@@ -43,6 +43,15 @@ const CAPTION_FPS = 30;
 const CAPTION_SIZE = 0.062; // of the picture's shorter side
 const CAPTION_WIDTH = 0.84; // of the picture, clear of the sides
 const CAPTION_HEIGHT = 0.7; // down the picture, above where apps put their own text
+// The caption styles: a dark pill, white letters with an ink edge, or a marigold card.
+const CAPTION_LOOKS = {
+  label: { weight: 700, scale: 1, leading: 1.6 },
+  bold: { weight: 800, scale: 1.2, leading: 1.45 },
+  poster: { weight: 800, scale: 1, leading: 1.5 },
+};
+const CAPTION_INK = "#14103a";
+const CAPTION_MARIGOLD = "#ffc21f";
+const MOST_CROP = 1.25; // past this the camera's whole picture is shown, with bars beside it
 
 const studio = byId("studio");
 const preview = byId("studio-video");
@@ -54,7 +63,10 @@ const studioTime = byId("studio-time");
 const countdown = byId("studio-countdown");
 const saveLink = byId("studio-save");
 const shareButton = byId("studio-share");
-const captionsButton = byId("studio-captions");
+const styleBar = byId("studio-captions");
+const styleButtons = [...styleBar.querySelectorAll("[data-look]")];
+const view = byId("studio-view");
+const guide = byId("studio-guide"); // on screen: where the caption will sit
 const backButton = byId("studio-back");
 const takesBar = byId("studio-takes");
 // Drawn on while filming, and recorded in place of the camera. It is never seen.
@@ -72,8 +84,8 @@ let shown = 0; // which of them is playing back
 let takeCount = 0; // numbers stay put when one is deleted
 let asked = null; // {what, at}: the question before deleting, while it is showing
 const canCaption = typeof captionCanvas.captureStream === "function";
-let captionsOn = canCaption;
-captionsButton.hidden = !canCaption;
+let captionStyle = canCaption ? "label" : "off";
+styleBar.hidden = !canCaption;
 let cameraLost = false;
 let sharing = false;
 let takeClock = 0;
@@ -96,6 +108,17 @@ function showCue() {
   byId("studio-after-line").textContent = next ? next.text : "";
   byId("studio-after-line").lang = webLanguage(line.language);
   nextButton.textContent = next ? "Next line" : "First line";
+  showProgress();
+  drawGuide();
+}
+
+// One part for each line: said, being said, still to come.
+function showProgress() {
+  [...byId("studio-progress").children].forEach((part, index) => {
+    part.hidden = index >= script.length;
+    part.dataset.part =
+      index < cueAt ? "done" : index === cueAt ? "now" : "next";
+  });
 }
 
 function moveCue() {
@@ -122,8 +145,18 @@ function showReplay(on) {
   showTakes();
 }
 
+// Three places for takes, filled as they are made. A tick marks one that was shared.
+function showSlots() {
+  [...byId("studio-slots").children].forEach((slot, index) => {
+    slot.classList.toggle("filled", index < takes.length);
+    slot.classList.toggle("saved", Boolean(takes[index]?.saved));
+    slot.textContent = takes[index]?.number ?? index + 1;
+  });
+}
+
 // The takes to choose between while watching, and the way back to them from the camera.
 function showTakes() {
+  showSlots();
   backButton.hidden = takes.length === 0 || Boolean(filming);
   backButton.textContent = `My takes (${takes.length})`;
   takesBar.hidden = replay.hidden || takes.length < 2;
@@ -143,6 +176,7 @@ function releaseCamera() {
   if (camera) camera.getTracks().forEach((track) => track.stop());
   camera = null;
   preview.srcObject = null;
+  clearGuide();
 }
 
 // Lets go of the video that is playing, not of the take itself.
@@ -157,6 +191,7 @@ function openTake(index, note) {
   const focused = takesBar.contains(document.activeElement);
   shown = index;
   replay.src = take.url;
+  byId("studio-title").textContent = `Take ${take.number}`;
   saveLink.href = take.url;
   saveLink.download = take.name;
   shareButton.hidden = !navigator.canShare?.({ files: [take.file] });
@@ -205,20 +240,30 @@ function deleteTake() {
 
 /* ---- captions: the line being said, drawn into the video ---- */
 
-function setCaptions(on) {
-  captionsOn = on;
-  captionsButton.setAttribute("aria-pressed", String(on));
-  captionsButton.textContent = on ? "Captions on" : "Captions off";
+function setStyle(name) {
+  captionStyle = name;
+  styleButtons.forEach((button) =>
+    button.setAttribute("aria-pressed", String(button.dataset.look === name)),
+  );
+  drawGuide();
 }
 
+// The style cannot change in the middle of a take. The row keeps its room, so the
+// picture does not jump.
+const lockStyles = (on) => styleBar.classList.toggle("locked", on);
+
 // The same letters the line has on the page, chosen by its language.
-const captionFont = (size) =>
-  `700 ${size}px ${getComputedStyle(byId("studio-line")).fontFamily}`;
+const captionFont = (size, weight) =>
+  `${weight} ${size}px ${getComputedStyle(byId("studio-line")).fontFamily}`;
 
 // A canvas does not wait for a font, so have them ready before the first frame.
 const loadCaptionFonts = () =>
   Promise.all(
-    script.map((line) => document.fonts.load(captionFont(40), line.text)),
+    script.flatMap((line) =>
+      [700, 800].map((weight) =>
+        document.fonts.load(captionFont(40, weight), line.text),
+      ),
+    ),
   ).catch(() => {});
 
 function wrapWords(pen, text, width) {
@@ -231,33 +276,94 @@ function wrapWords(pen, text, width) {
   }, []);
 }
 
-function drawCaption(pen, width, height, text) {
-  let size = Math.round(Math.min(width, height) * CAPTION_SIZE);
+// The rows of a caption and the size of its letters, for a picture this big.
+function fitCaption(pen, width, height, text, look) {
+  let size = Math.round(Math.min(width, height) * CAPTION_SIZE * look.scale);
   const room = width * CAPTION_WIDTH;
-  pen.font = captionFont(size);
+  pen.font = captionFont(size, look.weight);
   let rows = wrapWords(pen, text, room);
   // One long word can be wider than the picture: make the letters smaller until it fits.
   while (size > 16 && rows.some((row) => pen.measureText(row).width > room)) {
     size -= 2;
-    pen.font = captionFont(size);
+    pen.font = captionFont(size, look.weight);
     rows = wrapWords(pen, text, room);
   }
-  const step = size * 1.6;
-  const top = height * CAPTION_HEIGHT - (step * rows.length) / 2;
+  return { size, rows };
+}
+
+function fillBox(pen, x, y, wide, tall, radius, colour) {
+  pen.fillStyle = colour;
+  pen.beginPath();
+  if (pen.roundRect) pen.roundRect(x, y, wide, tall, radius);
+  else pen.rect(x, y, wide, tall);
+  pen.fill();
+}
+
+// What goes behind all the rows together: only the poster style has one.
+function drawPosterCard(pen, width, { size, rows }, top, step) {
+  const wide =
+    Math.max(...rows.map((row) => pen.measureText(row).width)) + size * 1.3;
+  const tall = step * rows.length + size * 0.45;
+  const x = (width - wide) / 2;
+  const y = top - size * 0.35; // the Indian scripts hang from the top of the line
+  const edge = size * 0.12;
+  const lift = size * 0.22;
+  fillBox(pen, x - edge + lift, y - edge + lift, wide + edge * 2, tall + edge * 2, size / 2, CAPTION_INK);
+  fillBox(pen, x - edge, y - edge, wide + edge * 2, tall + edge * 2, size / 2, CAPTION_INK);
+  fillBox(pen, x, y, wide, tall, size * 0.4, CAPTION_MARIGOLD);
+}
+
+function drawRow(pen, row, x, middle, size, step) {
+  if (captionStyle === "label") {
+    const wide = pen.measureText(row).width + size;
+    fillBox(pen, x - wide / 2, middle - step / 2, wide, step, size / 2, "rgb(20 16 58 / 0.85)");
+  }
+  if (captionStyle === "bold") {
+    pen.lineJoin = "round";
+    pen.lineWidth = size * 0.26;
+    pen.strokeStyle = CAPTION_INK;
+    pen.strokeText(row, x, middle);
+  }
+  pen.fillStyle = captionStyle === "poster" ? CAPTION_INK : "#fff";
+  pen.fillText(row, x, middle);
+}
+
+function drawCaption(pen, width, height, text) {
+  const look = CAPTION_LOOKS[captionStyle];
+  if (!look) return;
+  const fitted = fitCaption(pen, width, height, text, look);
+  const step = fitted.size * look.leading;
+  const top = height * CAPTION_HEIGHT - (step * fitted.rows.length) / 2;
   pen.textAlign = "center";
   pen.textBaseline = "middle";
-  rows.forEach((row, index) => {
-    const wide = pen.measureText(row).width + size;
+  if (captionStyle === "poster") drawPosterCard(pen, width, fitted, top, step);
+  fitted.rows.forEach((row, index) => {
     const middle = top + step * index + step / 2;
-    pen.fillStyle = "rgb(31 17 71 / 0.85)";
-    pen.beginPath();
-    if (pen.roundRect)
-      pen.roundRect((width - wide) / 2, middle - step / 2, wide, step, size / 2);
-    else pen.rect((width - wide) / 2, middle - step / 2, wide, step);
-    pen.fill();
-    pen.fillStyle = "#fff";
-    pen.fillText(row, width / 2, middle);
+    drawRow(pen, row, width / 2, middle, fitted.size, step);
   });
+}
+
+function clearGuide() {
+  guide.getContext("2d").clearRect(0, 0, guide.width, guide.height);
+}
+
+// The caption over the live picture, at the camera's own size, so that the screen
+// scales it exactly as it scales the picture.
+function drawGuide() {
+  const { videoWidth: width, videoHeight: height } = preview;
+  if (!width || !script.length) return clearGuide();
+  guide.width = width;
+  guide.height = height;
+  drawCaption(guide.getContext("2d"), width, height, script[cueAt].text);
+}
+
+// Fill the screen, unless that would hide much of what is being recorded.
+function fitView() {
+  const { videoWidth, videoHeight } = preview;
+  const { clientWidth, clientHeight } = view;
+  if (!videoWidth || !clientWidth || !clientHeight) return;
+  const crop = videoWidth / videoHeight / (clientWidth / clientHeight);
+  studio.classList.toggle("whole", crop > MOST_CROP || crop < 1 / MOST_CROP);
 }
 
 // The camera's picture, filling the canvas as it fills the screen, with the line over it.
@@ -277,7 +383,7 @@ function paintFrame() {
 // What to record: the camera itself, or the captioned picture with the camera's sound.
 function recordedPicture() {
   const plain = { stream: camera, captioned: false, stop: () => {} };
-  if (!captionsOn || !preview.videoWidth) return plain;
+  if (captionStyle === "off" || !preview.videoWidth) return plain;
   captionCanvas.width = preview.videoWidth;
   captionCanvas.height = preview.videoHeight;
   paintFrame();
@@ -408,6 +514,7 @@ function showCount(number) {
 
 function cancelCount() {
   counting = 0;
+  studio.classList.remove("counting");
   showCount(0);
   takeButton.textContent = "Record";
 }
@@ -418,6 +525,7 @@ async function countDown() {
   const mine = counts;
   counting = mine;
   takeButton.textContent = "Cancel";
+  studio.classList.add("counting");
   for (let number = COUNT_FROM; number > 0; number -= 1) {
     showCount(number);
     await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -425,6 +533,7 @@ async function countDown() {
   }
   counting = 0;
   showCount(0);
+  studio.classList.remove("counting");
   return true;
 }
 
@@ -489,13 +598,14 @@ function startRecorder(mine, picture) {
     picture.stop();
     filming = null;
     takeButton.textContent = "Record";
-    captionsButton.hidden = !canCaption;
+    studio.classList.remove("rolling");
+    lockStyles(false);
     if (mine !== visit) return; // the page is leaving
     if (chunks.length) return showTake(chunks, active.mimeType);
     showTakes();
     if (cameraLost || document.hidden) return showNoCamera(CAMERA_STOPPED);
     if (!picture.captioned) return say("Nothing was recorded. Try again.");
-    setCaptions(false);
+    setStyle("off");
     say(NO_CAPTIONS);
   });
   active.start(1000);
@@ -513,13 +623,14 @@ function beginTake() {
   } catch {
     picture?.stop();
     takeButton.textContent = "Record"; // the countdown left it saying "Cancel"
-    if (!captionsOn) return showNoCamera(CAMERA_STOPPED);
-    setCaptions(false);
+    if (captionStyle === "off") return showNoCamera(CAMERA_STOPPED);
+    setStyle("off");
     say(NO_CAPTIONS);
     return;
   }
   takeButton.textContent = "Stop";
-  captionsButton.hidden = true; // it cannot change in the middle of a take
+  studio.classList.add("rolling");
+  lockStyles(true);
   showTakes();
   say(picture.captioned ? CAPTIONED_NOTE : FILMING_NOTE);
   showTakeTime();
@@ -555,6 +666,7 @@ function openStudio() {
   keepScreenOn();
   byId("studio-close").focus();
   startCamera();
+  loadCaptionFonts().then(drawGuide);
 }
 
 function closeStudio() {
@@ -631,7 +743,15 @@ backButton.addEventListener("click", () => {
   releaseCamera();
   openTake(Math.min(shown, takes.length - 1), DONE_NOTE);
 });
-captionsButton.addEventListener("click", () => setCaptions(!captionsOn));
+styleButtons.forEach((button) =>
+  button.addEventListener("click", () => setStyle(button.dataset.look)),
+);
+// The camera's picture arrives, or turns with the phone.
+preview.addEventListener("resize", () => {
+  fitView();
+  drawGuide();
+});
+window.addEventListener("resize", fitView);
 takeButton.addEventListener("click", pressTake);
 nextButton.addEventListener("click", moveCue);
 byId("studio-card").addEventListener("click", moveCue);

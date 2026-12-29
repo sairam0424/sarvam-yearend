@@ -1,5 +1,6 @@
-"""The web server: the page, four lines from a recording, speech for a line, the check
-of a line said back, and a line in English letters or with its meaning.
+"""The web server: the page and its sample, four lines from a recording, speech for a
+line, the check of a line said back, a line in English letters or with its meaning, and a
+caption with hashtags for the reel.
 
 On a person's own computer it listens to that computer only. A public copy (see
 sayafterme/guard.py) listens for the host's proxy and puts limits on every call.
@@ -13,7 +14,7 @@ import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from . import config, guard, heard, lines, rewrite
+from . import config, guard, heard, lines, postkit, rewrite
 from .guard import Refused
 from .examples import EXAMPLES, MEANINGS_IN
 from .sarvam import SarvamError, UnusableReply, media_type
@@ -21,24 +22,31 @@ from .sarvam import SarvamError, UnusableReply, media_type
 log = logging.getLogger("sayafterme")
 
 HOST = "127.0.0.1"
-# Baloo 2 for Latin letters and the Indian scripts, under the SIL Open Font License
-# (web/fonts/OFL.txt). One file per script, so a visitor downloads only what their lines
-# need. A changed file needs a new name, because the browser keeps a font for a year.
+# Shrikhand for Latin headlines and Anek for everything else, under the SIL Open Font License
+# (web/fonts/OFL.txt). One file per script, so a visitor downloads only what their lines need.
+# A changed file needs a new name, because the browser keeps a font for a year.
 FONTS = (
-    "baloo-latin-500",
-    "baloo-latin-800",
-    "baloo-devanagari-700",
-    "baloo-bengali-700",
-    "baloo-tamil-700",
-    "baloo-telugu-700",
-    "baloo-gujarati-700",
-    "baloo-kannada-700",
-    "baloo-malayalam-700",
-    "baloo-gurmukhi-700",
-    "baloo-odia-700",
+    "shrikhand-latin-400",
+    "anek-latin-var",
+    "anek-devanagari-var",
+    "anek-bengali-var",
+    "anek-tamil-var",
+    "anek-telugu-var",
+    "anek-gujarati-var",
+    "anek-kannada-var",
+    "anek-malayalam-var",
+    "anek-gurmukhi-var",
+    "anek-odia-var",
 )
 SCRIPTS = ("app.js", "check.js", "extras.js", "studio.js")
 SHEETS = ("style.css", "home.css", "studio.css")
+# "Watch a sample" (web/sample): four lines in each of these, with their audio.
+SAMPLE_LANGUAGES = ("hi", "en", "ta", "bn")
+SAMPLE_AUDIO = tuple(
+    f"sample/{language}-{number}.mp3"
+    for language in SAMPLE_LANGUAGES
+    for number in range(1, lines.LINE_COUNT + 1)
+)
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
     **{f"/{name}": (name, "text/javascript; charset=utf-8") for name in SCRIPTS},
@@ -48,6 +56,8 @@ STATIC = {
         f"/fonts/{face}-v6.woff2": (f"fonts/{face}-v6.woff2", "font/woff2")
         for face in FONTS
     },
+    "/sample/sample.json": ("sample/sample.json", "application/json; charset=utf-8"),
+    **{f"/{name}": (name, "audio/mpeg") for name in SAMPLE_AUDIO},
 }
 KEPT_BY_THE_BROWSER = "public, max-age=31536000, immutable"
 API_PATHS = (
@@ -57,6 +67,7 @@ API_PATHS = (
     "/api/reading",
     "/api/example",
     "/api/rewrite",
+    "/api/postkit",
 )
 METHODS = ("GET", "HEAD", "POST")
 SECURITY_HEADERS = {
@@ -79,6 +90,7 @@ def write_lines(
     content_type: str,
     wanted_language: str,
     show_detail: bool = True,
+    tone: str = "",
 ) -> dict:
     """Recording in, four lines out."""
     transcript, spoken = client.transcribe(audio, content_type)
@@ -90,10 +102,10 @@ def write_lines(
     language = wanted_language
     if language == config.AUTO_LANGUAGE:
         language = spoken if spoken in config.LANGUAGES else config.FALLBACK_LANGUAGE
-    messages = lines.build_messages(transcript, config.LANGUAGES[language][0])
+    messages = lines.build_messages(transcript, config.LANGUAGES[language][0], tone)
     for attempt in (1, 2):
         try:
-            found = lines.parse_lines(client.chat(messages, strict=attempt == 2))
+            written = lines.parse_lines(client.chat(messages, strict=attempt == 2))
         except (ValueError, UnusableReply) as error:
             # %r: text from outside must not be able to write terminal escapes.
             why = getattr(error, "detail", "") or str(error)
@@ -107,7 +119,7 @@ def write_lines(
             "transcript": transcript,
             "spoken_language": spoken,
             "language": language,
-            "lines": found,
+            "lines": lines.apply_tone(written, tone, language),
         }
     raise Refused(502, "Could not write your lines. Try again.")
 
@@ -126,6 +138,23 @@ def rewrite_line(
         why = getattr(error, "detail", "") or str(error)
         log.info("unusable rewrite: %r", why if show_detail else "")
         raise Refused(502, "Could not change that line. Try again.") from error
+
+
+def write_post_kit(client, said: list, language: str, show_detail: bool = True) -> dict:
+    """Four lines in, a caption and hashtags out. Asked once, as a rewrite is."""
+    messages = postkit.build_messages(said, config.LANGUAGES[language][0])
+    try:
+        reply = client.chat(messages, max_tokens=postkit.MAX_TOKENS)
+        return postkit.parse(reply, said, language)
+    except (ValueError, UnusableReply) as error:
+        # %r: text from outside must not be able to write terminal escapes.
+        why = getattr(error, "detail", "") or str(error)
+        log.info("unusable post kit: %r", why if show_detail else "")
+        raise Refused(502, "Could not write your caption. Try again.") from error
+
+
+def _is_a_line(text, most: int = config.MAX_LINE_CHARS) -> bool:
+    return isinstance(text, str) and bool(text.strip()) and len(text) <= most
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -216,6 +245,7 @@ class Handler(BaseHTTPRequestHandler):
             "/api/reading": (self._reading, config.MAX_JSON_BYTES),
             "/api/example": (self._example, config.MAX_JSON_BYTES),
             "/api/rewrite": (self._rewrite, config.MAX_JSON_BYTES),
+            "/api/postkit": (self._postkit, config.MAX_POSTKIT_BYTES),
         }
         route, limit = routes.get(url.path, (None, config.MAX_JSON_BYTES))
         # Read first: refusing with bytes still unread can reset the connection.
@@ -269,10 +299,18 @@ class Handler(BaseHTTPRequestHandler):
         language = query.get("language", [config.AUTO_LANGUAGE])[0]
         if language != config.AUTO_LANGUAGE and language not in config.LANGUAGES:
             raise Refused(400, "That language is not supported.")
+        tone = query.get("tone", [""])[0]
+        if tone and tone not in lines.TONES:
+            raise Refused(400, "That tone is not available.")
         site = self.server.site
         with self._metered("lines", guard.RECORDING_COST):
             written = write_lines(
-                self.server.client, body, kind, language, show_detail=site is None
+                self.server.client,
+                body,
+                kind,
+                language,
+                show_detail=site is None,
+                tone=tone,
             )
         self._send_json(200, self._signed(written))
 
@@ -285,11 +323,7 @@ class Handler(BaseHTTPRequestHandler):
             text, language = data["text"], data["language"]
         except (ValueError, KeyError, TypeError) as error:
             raise Refused(400, "Send a text and a language.") from error
-        if (
-            not isinstance(text, str)
-            or not text.strip()
-            or len(text) > config.MAX_SPEAK_CHARS
-        ):
+        if not _is_a_line(text, config.MAX_SPEAK_CHARS):
             raise Refused(400, "The line is empty or too long.")
         if not isinstance(language, str) or language not in config.LANGUAGES:
             raise Refused(400, "That language is not supported.")
@@ -398,6 +432,37 @@ class Handler(BaseHTTPRequestHandler):
             )
         signed = {"token": site.guard.sign(found, language)} if site else {}
         self._send_json(200, {"text": found, **signed})
+
+    def _lines_sent(self, body: bytes):
+        """([(line, its token), ...], their language) from JSON, or a refusal."""
+        if media_type(self.headers.get("Content-Type", "")) != "application/json":
+            raise Refused(415, "Send JSON.")
+        try:
+            data = json.loads(body)
+            language = data["language"]
+            sent = [(entry["text"], entry.get("token")) for entry in data["lines"]]
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            raise Refused(400, "Send your lines and a language.") from error
+        if len(sent) != lines.LINE_COUNT or not all(_is_a_line(t) for t, _ in sent):
+            raise Refused(400, "Send four lines, none of them empty or too long.")
+        if not isinstance(language, str) or language not in config.LANGUAGES:
+            raise Refused(400, "That language is not supported.")
+        return sent, language
+
+    def _postkit(self, body: bytes, query: dict):
+        """A caption and hashtags for the four lines."""
+        sent, language = self._lines_sent(body)
+        for text, token in sent:
+            self._check_signed(token, text, language)
+        said = [text for text, _ in sent]
+        site = self.server.site
+        # It shares the reading aids' limit and price, with a floor for its longer reply.
+        by_length = sum(map(len, said)) * guard.READING_COST_PER_CHAR
+        with self._metered("reading", max(by_length, guard.POSTKIT_MIN_COST)):
+            kit = write_post_kit(
+                self.server.client, said, language, show_detail=site is None
+            )
+        self._send_json(200, kit)
 
     def _reading(self, body: bytes, query: dict):
         """A line in English letters, or what it means in another language."""

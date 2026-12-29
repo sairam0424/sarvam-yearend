@@ -18,6 +18,11 @@ const MIC_ERRORS = {
 };
 
 const SMALLEST_LINE_PX = 17;
+const SMALLEST_STAGE_PX = 22;
+// What the foot of the practice stage takes: Stop, the time left, the voice and the switch.
+const STAGE_FOOT_PX = 200;
+// A word's share of the voice's time goes by its letters and numbers.
+const SPOKEN_LETTER = /[\p{L}\p{N}]/gu;
 const SLOW_RATE = 0.75;
 // Said to a screen reader, since the text lands under lines it may have passed.
 const AID_ARRIVED = {
@@ -230,6 +235,12 @@ function noteTheWait() {
   return () => timers.forEach(clearTimeout);
 }
 
+// The picked tone. "Natural" has no value and sends nothing.
+function toneQuery() {
+  const tone = document.querySelector('input[name="tone"]:checked')?.value;
+  return tone ? `&tone=${encodeURIComponent(tone)}` : "";
+}
+
 async function requestLines(recording) {
   if (!recording.size) {
     hideResult(false);
@@ -250,7 +261,7 @@ async function requestLines(recording) {
   const wanted = languageSelect.value;
   try {
     const response = await fetch(
-      `/api/lines?language=${encodeURIComponent(wanted)}`,
+      `/api/lines?language=${encodeURIComponent(wanted)}${toneQuery()}`,
       {
         method: "POST",
         headers: { "Content-Type": recording.type || "audio/webm" },
@@ -596,13 +607,26 @@ async function toggleAid(aid) {
     : AID_ARRIVED[aid];
 }
 
+// The very large type of the practice stage must also end above its foot.
+function tooTall(words) {
+  if (!document.body.dataset.stage || !words.clientWidth) return false;
+  const bottom = words.closest(".line").getBoundingClientRect().bottom;
+  return bottom + window.scrollY > window.innerHeight - STAGE_FOOT_PX;
+}
+
 // A long word in an Indian script can be wider than a phone: make the line a little
 // smaller before the browser splits the word.
 function fitWords(words) {
   words.style.fontSize = "";
   words.style.overflowWrap = "normal";
   let size = parseFloat(getComputedStyle(words).fontSize);
-  while (size > SMALLEST_LINE_PX && words.scrollWidth > words.clientWidth) {
+  const smallest = document.body.dataset.stage
+    ? SMALLEST_STAGE_PX
+    : SMALLEST_LINE_PX;
+  while (
+    size > smallest &&
+    (words.scrollWidth > words.clientWidth || tooTall(words))
+  ) {
     size -= 1;
     words.style.fontSize = `${size}px`;
   }
@@ -611,7 +635,50 @@ function fitWords(words) {
 
 const fitAll = () => lines.forEach((line) => fitWords(line.words));
 
+/* ---- following the voice word by word ---- */
+
+// The line in spans, one to a word, each with the share of the audio at which it ends.
+function startReading(line) {
+  const parts = line.text.split(/(\s+)/).filter(Boolean);
+  const weights = parts.map((part) =>
+    /\S/.test(part) ? Math.max(1, (part.match(SPOKEN_LETTER) || []).length) : 0,
+  );
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  const nodes = parts.map((part, index) =>
+    weights[index] ? element("span", "w", part) : part,
+  );
+  let done = 0;
+  line.reading = nodes.flatMap((node, index) => {
+    if (!weights[index]) return [];
+    done += weights[index];
+    return [{ node, end: done / total }];
+  });
+  line.words.replaceChildren(...nodes);
+}
+
+function markWord(line, share) {
+  if (!line.reading) return;
+  const current =
+    line.reading.find((word) => share < word.end) || line.reading.at(-1);
+  line.reading.forEach((word) =>
+    word.node.classList.toggle("now", word === current),
+  );
+}
+
+// Back to plain text. A line that was not being read keeps whatever marks it has.
+function endReading(line) {
+  if (!line.reading) return;
+  line.reading = null;
+  line.words.textContent = line.text;
+}
+
 /* ---- listen, then your turn ---- */
+
+// Mithu is the face of the voice on the listening screen: the same drawing as on the
+// delivery card, so that it is in the page only once.
+byId("mithu").append(
+  document.querySelector("#delivery .buddy").cloneNode(true),
+);
 
 function silentWav() {
   // A 44-byte WAV header and a tenth of a second of silence (8 kHz, 8-bit, mono).
@@ -644,6 +711,7 @@ function unlockPlayer() {
 }
 
 function setCue(line, state) {
+  if (state !== "listen") endReading(line);
   line.item.dataset.state = state;
   line.turn.textContent =
     { wait: "Getting the voice", listen: "Listen", say: "Your turn" }[state] ||
@@ -739,7 +807,12 @@ async function takeTurn(line, signal, listening) {
     await player.play();
     if (signal.aborted) return false;
     setCue(line, "listen");
-    const heard = () => player.currentTime / player.duration || 0;
+    startReading(line);
+    const heard = () => {
+      const share = player.currentTime / player.duration || 0;
+      markWord(line, share);
+      return share;
+    };
     if (!(await showPhase(line, signal, heard, ended))) return false;
     // As it was heard: "Slower voice" stretches it.
     line.voiceSeconds = Number.isFinite(player.duration)
@@ -841,8 +914,9 @@ async function practiseAll(chosen) {
   stopPlayback();
   notePractice();
   offerMissed();
-  // Show the next step below the last line, whose result is still on its way.
-  byId("film").scrollIntoView({ block: "nearest" });
+  // Show the summary, or else the next step, while the last result is still on its way.
+  const next = nextStep();
+  next.scrollIntoView({ block: next.id === "film" ? "nearest" : "start" });
   const unchecked =
     wanted && checkBox.checked && !listening
       ? " Your turns were not checked, because the microphone is not available."

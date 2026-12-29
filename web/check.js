@@ -21,6 +21,7 @@ let openTurn = null; // the turn that holds the microphone, if one does
 // language. Past these shares of the voice's time, a turn is called faster or slower.
 const FASTER_THAN_VOICE = 0.7;
 const SLOWER_THAN_VOICE = 1.4;
+const PICKED_UP_WELL = 0.85; // this share of the words makes the chip a tick
 const PACE_WORDS = {
   faster: "Faster than the voice",
   same: "About the voice’s pace",
@@ -154,16 +155,16 @@ function clearMarks(line) {
   line.words.textContent = line.text;
   line.spoke = null;
   line.pace = "";
+  line.tally = null;
   report(line, []);
   offerMissed();
   showDelivery();
 }
 
 function showMarks(line, result) {
-  // A result that lands after practice must not push the next step off the screen.
-  const film = byId("film");
-  const { top, bottom } = film.getBoundingClientRect();
-  const filmShown = !practising && top >= 0 && bottom <= window.innerHeight;
+  // A result that lands after practice must not push the summary or the next step away.
+  const { top } = nextStep().getBoundingClientRect();
+  const anchored = !practising && top >= 0 && top < window.innerHeight;
   const spans = result.words.map(([word, mark]) =>
     element("span", MARK_CLASSES.get(mark) || "", word),
   );
@@ -180,6 +181,11 @@ function showMarks(line, result) {
       : "Every word I could check was picked up.";
   const heard = ["Sarvam heard: ", inItsLanguage(line, result.transcript)];
   line.spoke = (result.caught && result.delivery) || null;
+  // Words that could not be compared fairly are marked neither way, and are not counted.
+  line.tally = {
+    got: result.words.filter(([, mark]) => mark === true).length,
+    judged: result.words.filter(([, mark]) => typeof mark === "boolean").length,
+  };
   // Said in part, a line takes less time than the voice took: judge only a whole one.
   line.pace = missed.length > 1 ? "" : paceOf(line.spoke, line.voiceSeconds);
   const note = line.spoke ? spokenNote(line) : "";
@@ -194,7 +200,7 @@ function showMarks(line, result) {
   line.missed = !result.caught || missed.length > 0;
   offerMissed();
   showDelivery();
-  if (filmShown) film.scrollIntoView({ block: "nearest" });
+  if (anchored) nextStep().scrollIntoView({ block: "nearest" });
 }
 
 function paceOf(spoke, voiceSeconds) {
@@ -239,18 +245,8 @@ function deliveryTitle(fast, slow, same) {
   return same && !fast && !slow ? "Nice pace!" : "How you spoke";
 }
 
-// What the turns checked so far had in common. Speed and pauses come first: listeners
-// judge fluency by them far more than by "um"s.
-function showDelivery() {
-  const card = byId("delivery");
-  const checked = lines.filter((line) => line.spoke);
-  card.hidden = checked.length === 0;
-  if (!checked.length) return;
-  const paced = (pace) => checked.filter((line) => line.pace === pace);
-  const fast = paced("faster");
-  const slow = paced("slower");
-  const paused = checked.filter((line) => line.spoke.pauses);
-  const added = checked.reduce(
+const addedUp = (chosen) =>
+  chosen.reduce(
     (all, line) =>
       Object.entries(line.spoke.fillers).reduce(
         (sum, [word, times]) => ({
@@ -261,23 +257,93 @@ function showDelivery() {
       ),
     {},
   );
-  byId("delivery-title").textContent = deliveryTitle(
-    fast.length,
-    slow.length,
-    paced("same").length,
-  );
-  const notes = [
-    fast.length &&
-      `${numbersOf(fast)} came out faster than the voice: give each word room.`,
-    slow.length &&
-      `${numbersOf(slow)} came out slower than the voice: try again in one breath.`,
-    paused.length && `Long pause in ${numbersOf(paused).toLowerCase()}.`,
-    Object.keys(added).length && `Fillers heard: ${fillerList(added)}.`,
+
+// What the checked turns had in common, as far as it was heard.
+function gather(checked) {
+  const paced = (pace) => checked.filter((line) => line.pace === pace);
+  const total = (count) => checked.reduce((sum, line) => sum + count(line), 0);
+  return {
+    fast: paced("faster"),
+    slow: paced("slower"),
+    same: paced("same"),
+    paused: checked.filter((line) => line.spoke.pauses),
+    pauses: total((line) => line.spoke.pauses),
+    added: fillerList(addedUp(checked)),
+    got: total((line) => line.tally.got),
+    judged: total((line) => line.tally.judged),
+    missed: lines.filter((line) => line.missed), // one not caught has nothing spoken
+  };
+}
+
+function paceChip({ fast, slow, same }) {
+  if (fast.length && slow.length) return ["try", "Pace: up and down"];
+  if (fast.length) return ["try", "Faster than the voice"];
+  if (slow.length) return ["try", "Slower than the voice"];
+  return same.length && ["good", "About the voice’s pace"];
+}
+
+// Plain facts, each either fine or worth another try. No score.
+function deliveryChips(heard, checked) {
+  const { got, judged, paused, pauses, added } = heard;
+  return [
+    // Speech to text misses a word now and then: most of them picked up is a good turn.
+    judged && [
+      got >= judged * PICKED_UP_WELL ? "good" : "try",
+      `Words picked up: ${got} of ${judged}`,
+    ],
+    paceChip(heard),
+    pauses
+      ? [
+          "try",
+          `${counted(pauses, "long pause")} in ${numbersOf(paused).toLowerCase()}`,
+        ]
+      : ["good", "No long pauses"],
+    added ? ["try", `Fillers heard: ${added}`] : ["good", "No fillers"],
+    checked < lines.length && ["", `From ${checked} of ${lines.length} lines`],
   ].filter(Boolean);
-  if (!notes.length) notes.push("No long pauses or fillers picked up.");
-  if (checked.length < lines.length)
-    notes.push(`From ${checked.length} of ${lines.length} lines.`);
-  byId("delivery-text").textContent = notes.join(" ");
+}
+
+// The one thing worth trying next. Speed and pauses come first: listeners judge fluency by
+// them far more than by "um"s.
+function deliveryTip({ fast, slow, paused, added, missed }) {
+  if (fast.length)
+    return `${numbersOf(fast)} came out faster than the voice: give each word room.`;
+  if (slow.length)
+    return `${numbersOf(slow)} came out slower than the voice: try again in one breath.`;
+  if (paused.length)
+    return `Long pause in ${numbersOf(paused).toLowerCase()}: hear it once more, then say it straight through.`;
+  if (missed.length)
+    return `Say ${numbersOf(missed).toLowerCase()} once more: not every word was picked up.`;
+  if (added)
+    return `Fillers heard: ${added}. A short silence sounds better.`;
+  return "Nothing to fix there. Say it to your camera just like that.";
+}
+
+// What to look at once practice is over: the summary of the turns, or else the camera.
+const nextStep = () =>
+  byId("delivery").hidden ? byId("film") : byId("delivery");
+
+// The summary over all the lines checked so far.
+function showDelivery() {
+  const card = byId("delivery");
+  const checked = lines.filter((line) => line.spoke);
+  card.hidden = checked.length === 0;
+  if (!checked.length) return;
+  const heard = gather(checked);
+  const chips = deliveryChips(heard, checked.length);
+  // All four lines, and nothing to try again: worth a small celebration.
+  const allGood =
+    checked.length === lines.length &&
+    !heard.missed.length &&
+    chips.every(([kind]) => kind === "good");
+  card.classList.toggle("celebrate", allGood);
+  byId("delivery-title").textContent = allGood
+    ? "All four, nicely said!"
+    : deliveryTitle(heard.fast.length, heard.slow.length, heard.same.length);
+  byId("chips").replaceChildren(
+    ...chips.map(([kind, text]) => element("li", kind, text)),
+  );
+  byId("delivery-text").textContent = deliveryTip(heard);
 }
 
 // Sends one turn and marks its line. Not awaited: the next line plays meanwhile.
