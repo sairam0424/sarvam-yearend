@@ -4,7 +4,7 @@ Talk once, shoot a reel. Tell Mithu, the parrot, about your day, get four short 
 language (or one you are learning), hear each one, say it back, then record yourself saying them,
 with the lines burned into the video as captions.
 
-**[Try it live](https://say-after-me.onrender.com)** · **[Watch the demo video](https://drive.google.com/file/d/1YzGUDUG1PILIFQEnIt5IMV_2RE4yYnZi/view?usp=sharing)** (made before the say-back check, the camera step and the current design were added)
+**[Try it live](https://say-after-me.onrender.com)** · **[Watch the demo video](https://drive.google.com/file/d/1SEsPAnXdbd35z8Gds8LwHTVvcVNYFHfa/view?usp=sharing)** (2 minutes)
 
 The live copy runs on a free host. It asks for its own front page every 10 minutes so the host
 does not put it to sleep. If you still see a 502 page, reload every minute or so:
