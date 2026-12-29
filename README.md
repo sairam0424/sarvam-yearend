@@ -7,7 +7,8 @@ with the lines burned into the video as captions.
 **[Try it live](https://say-after-me.onrender.com)** · **[Watch the demo video](https://drive.google.com/file/d/1YzGUDUG1PILIFQEnIt5IMV_2RE4yYnZi/view?usp=sharing)** (made before the say-back check, the camera step and the current design were added)
 
 The live copy runs on a free host. It asks for its own front page every 10 minutes so the host
-does not put it to sleep. If you still see a 502 page, wait a minute and reload.
+does not put it to sleep. If you still see a 502 page, reload every minute or so:
+waking has taken up to about four minutes.
 
 Posting a video is hard when you don't know what to say. This is a practice tool for that
 moment: it turns what you already told it into lines short enough to say in one breath,
@@ -35,10 +36,11 @@ Solo build for the Sarvam AI Year-End Hackathon, 25 to 30 December 2026.
 5. With **Check what I say** ticked, words that were picked up get a solid underline, words
    that were not get a dotted one, and **Sarvam heard** shows what was written down. Some words
    are left unmarked, and if very little matches, nothing is marked.
-6. **English letters** and **What it means** show each line in Latin letters, or in the language
-   you spoke. **Slower voice** reads at three quarters of the speed and leaves longer to answer.
+6. **English letters** shows each line in Latin letters (not offered for English lines). If
+   the lines are in a different language from the one you spoke, **What it means** shows each one
+   in the language you spoke. **Slower voice** reads at three quarters of the speed and leaves longer to answer.
    **Hear mine** plays your last checked turn back to you. **Rewrite** makes one line
-   **Punchier**, **Shorter** or **Easier to say** without adding anything new, and **Undo**
+   **Punchier**, **Shorter** or **Easier to say** (the model is told to add nothing new), and **Undo**
    brings the old words back. After a checked turn the line says whether you were faster or
    slower than the voice, whether you paused for long, and any "um"s; **How you spoke** sums
    that up for all four. There is no score.
@@ -87,18 +89,19 @@ speak a language outside this list, the lines come in English.
 - **English letters** come from the chat model. Sarvam's Transliterate endpoint, tried with
   real calls, swapped in words from other languages on lines that were not Hindi or Marathi.
 - **How you spoke** uses the time speech to text gives each word of your turn. Pace is compared
-  with the AI voice reading the same line, because no single speed fits every language. A filler
-  counts only when the line itself does not have it.
-- A rewritten line is checked before you see it: same script, no number the old line did not
-  have, a statement still a statement and a question still a question, short enough to say in
-  one go.
+  with the AI voice reading the same line, because no single speed fits every language. A filler that
+  the line itself has counts only for the extra times you say it.
+- A rewritten line is checked before you see it: it still uses your line's script, it has no new
+  number written in digits, a statement is still a statement and a question still a question, and
+  it is at most 200 characters. The model is also told to keep it to at most 12 words and to add
+  nothing new.
 - The camera step uses only the browser: it draws the captions, records, plays back, saves and
   shares without any request to the server.
 - **Watch a sample** plays voice clips made once from hand-written lines (`web/sample/`), so it
   calls no model. Its word-by-word highlight uses the word times speech to text gave for those
   clips; on your own lines the highlight is estimated from the letters in each word.
-- A caption is checked before you see it: your lines' language and script, no new numbers, no
-  links or @ names, three to six hashtags.
+- A caption is checked before you see it: your lines' script, no new numbers written in digits,
+  no @ names or links written with `://` or `www.`, and three to six hashtags.
 - The page uses Anek (Ek Type) in Latin and nine Indian scripts and Shrikhand for the Latin
   headlines, served by the app itself, under the SIL Open Font License (`web/fonts/OFL.txt`).
 
@@ -224,7 +227,8 @@ English letters and meanings add less than 1 more, so 400 is around 150 to 200 p
 ## Change how it behaves
 
 - `sayafterme/line_style.py` holds the sentences that tell the chat model how lines should
-  sound.
+  sound; the extra sentences for the Fun, Calm and Hype tones are `TONES` in
+  `sayafterme/lines.py`.
 - `sayafterme/word_match.py` decides when a word speech to text heard counts as the word in the
   line. Today a word counts when it is the same once case, punctuation and a few ways of writing
   one sound have been evened out. A word heard as two, or two heard as one, also counts (that
